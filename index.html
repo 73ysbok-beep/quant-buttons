@@ -52,6 +52,15 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#e5e7eb;color:#0b0f14;font-weight:600;font-size:15px;padding:12px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 .muted{color:var(--muted);font-size:13px}
+.macro{border-color:#334155;background:linear-gradient(180deg,#141a22,#10161d)}
+.mstage{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.mcode{font-size:40px;font-weight:800;line-height:1}
+.mlv{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kv div{background:#0e141b;border-radius:10px;padding:8px 10px}.kv span{display:block;color:var(--muted);font-size:12px}.kv b{font-size:16px}
+.wbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.wleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.wleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
+.ev{font-size:13px;color:var(--muted);margin-top:8px}.ev b{color:var(--ink)}.malert{background:#3b0d0d;color:#fecaca;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;margin:6px 0}
+.hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
+button.btc{background:#d97706}button.slate2{background:#1e293b}
+
 details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
@@ -80,6 +89,17 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 </div>
 
 <div id="app" hidden>
+  <div class="card macro">
+    <h2>거시경제 리포트 <span class="badge" id="b-macro">확인 중</span></h2>
+    <div id="macroBody"><p class="muted">불러오는 중…</p></div>
+    <button class="slate2" id="btn-macro" style="margin-top:10px">지금 거시 리포트 갱신</button>
+  </div>
+
+  <div class="card">
+    <h2>비트코인 종합 판단 <span class="badge" id="b-btc">확인 중</span></h2>
+    <div id="btcBody"></div>
+    <button class="btc" id="btn-btc" style="margin-top:10px">비트코인 분석 실행</button>
+  </div>
   <div class="card">
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
     <p>지금 시점의 선매수 판정과 통합 판정을 텔레그램으로 받아요. 매일 14:50 판정은 버튼 없이도 자동으로 와요.</p>
@@ -151,7 +171,7 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, backtest:/backtest/i};
+const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, backtest:/backtest/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -197,7 +217,7 @@ async function connect() {
 }
 function renderMap(all) {
   const opts = all.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
-  const names = {preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", backtest: "백테스트"};
+  const names = {macro: "거시 리포트", btc: "비트코인", preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", backtest: "백테스트"};
   $("wfMap").innerHTML = Object.keys(names).map(k => `<label for="map-${k}">${names[k]}</label><select id="map-${k}"><option value="">(없음)</option>${opts}</select>`).join("");
   for (const k of Object.keys(names)) {
     const sel = $("map-" + k); sel.value = wf[k] ? wf[k].id : "";
@@ -223,7 +243,7 @@ async function run(key, inputs = {}) {
   btn.disabled = true; btn.textContent = "요청 보내는 중…";
   try {
     await gh(`/repos/${cfg.repo}/actions/workflows/${w.id}/dispatches`, {method: "POST", body: JSON.stringify({ref: branch, inputs})});
-    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
+    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : key === "macro" ? "거시 리포트를 만들고 있어요. 1~2분 뒤 텔레그램과 이 화면에 반영돼요." : key === "btc" ? "비트코인 분석 중이에요. 3~5분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
     pollUntil = Date.now() + 6 * 60e3; setTimeout(loadRuns, 4000);
   } catch (e) { toast(explain(e), 5000); }
   btn.textContent = label; badges();
@@ -286,6 +306,69 @@ $("btn-pension").addEventListener("click", () => {
 
 });
 
+
+/* ---------- 거시 리포트 · 비트코인 (저장소의 JSON 읽기: 토큰에 Contents 읽기 권한 필요) ---------- */
+async function readJson(path) {
+  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${path}?ref=${branch}&t=${Date.now()}`, {headers: {"Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}});
+  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const LVC = {Low: ["#052e1a", "#86efac", "낮음"], Medium: ["#3a2a05", "#fde68a", "보통"], High: ["#3b0d0d", "#fca5a5", "높음"]};
+const SC = {A: "#38bdf8", B: "#22c55e", C: "#f43f5e", D: "#a78bfa", E: "#f97316", F: "#facc15"};
+const AC = {VOO: ["#3b82f6", "미국주식"], TLT: ["#a78bfa", "장기채"], GLD: ["#facc15", "금"], BTC: ["#f97316", "BTC"], SGOV: ["#64748b", "단기채·현금"]};
+const permMsg = '<p class="muted">거시 리포트를 화면에 보여 주려면 GitHub 토큰에 <b style="color:var(--ink)">Contents 읽기(Read-only)</b> 권한을 추가해야 해요. 토큰 설정 → quant-buttons 토큰 → Edit → Permissions에서 Contents를 Read-only로 바꾸면 돼요. 텔레그램 리포트는 권한과 상관없이 와요.</p>';
+async function loadMacro() {
+  const box = $("macroBody");
+  try {
+    const m = await readJson("macro_state.json");
+    const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(st.code || "X")[0]] || "#94a3b8";
+    const ind = Object.fromEntries((m.indicators || []).map(i => [i.name, i]));
+    const pick = (n, lbl) => { const i = ind[n]; return `<div><span>${esc(lbl)}</span><b>${!i || i.v === null ? "확인 불가" : esc((typeof i.v === "number" ? (Math.abs(i.v) >= 100 ? i.v.toLocaleString("ko-KR") : i.v) : i.v)) + esc(i.u)}</b></div>`; };
+    const fw = m.weights.final;
+    const bar = Object.keys(AC).map(k => `<div style="width:${fw[k]}%;background:${AC[k][0]}" title="${AC[k][1]} ${fw[k]}%"></div>`).join("");
+    const leg = Object.keys(AC).map(k => `<span><i style="background:${AC[k][0]}"></i>${AC[k][1]} ${fw[k]}%</span>`).join("");
+    const pw = m.weights.pension;
+    box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}
+      <div class="mstage"><div class="mcode" style="color:${col}">${esc(st.code)}</div><div><div style="font-weight:700;font-size:17px">${esc(st.name)}</div>
+      <span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div></div>
+      <p class="muted" style="margin:0">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
+      <div class="kv">${pick("CPI 전년비", "CPI 전년비")}${pick("근원 PCE 전년비(연준 목표 2%)", "근원 PCE")}${pick("실업률", "실업률")}${pick("미 국채 10년", "미 10년물")}
+        ${pick("장단기 금리차 10Y-2Y", "10Y-2Y")}${pick("VIX", "VIX")}${pick("하이일드 OAS", "하이일드 OAS")}${pick("미국 M2 전년비", "M2 전년비")}</div>
+      <div class="muted">권장 비중 (국면·리스크 반영)</div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
+      <div class="muted" style="margin-top:6px">퇴직연금용: 주식 ${pw.VOO}% · 금 ${pw.GLD}% · 장기채 ${pw.TLT}% · MMF ${pw.SGOV}%</div>
+      <div class="ev">📅 ${(m.events || []).slice(0, 3).map(e => `<b>${esc(e.date.slice(5))}</b> ${esc(e.name)}`).join(" · ")}</div>
+      <div class="muted" style="margin-top:6px">${esc(m.updated)} KST 기준 · 매일 아침 점검, 매주 일요일 자동 갱신</div>`;
+  } catch (e) {
+    box.innerHTML = e.status === 403 ? permMsg : e.status === 404 ? '<p class="muted">아직 거시 리포트가 없어요. 아래 버튼을 눌러 처음 만들어 주세요.</p>' : `<p class="err">${esc(explain(e))}</p>`;
+  }
+}
+function halvingLocal(nextIso) {
+  const last = new Date("2024-04-20T00:00:00Z"), next = new Date(nextIso || "2028-04-15T00:00:00Z"), now = new Date();
+  const d = Math.floor((now - last) / 864e5), n = Math.max(0, Math.floor((next - now) / 864e5)), tot = Math.max(1, Math.floor((next - last) / 864e5));
+  const name = n <= 500 ? "직전기" : d <= 180 ? "직후기" : d < 365 ? "직후기 후반" : d <= 550 ? "중반기" : d <= 730 ? "말기(고점권)" : "말기~직전기 준비기";
+  const segs = [["직후기", 0, 180, "#38bdf8"], ["직후기 후반", 180, 365, "#22d3ee"], ["중반기", 365, 550, "#22c55e"], ["말기", 550, 730, "#f43f5e"], ["준비기", 730, Math.max(tot - 500, 731), "#a78bfa"], ["직전기", Math.max(tot - 500, 731), tot, "#facc15"]];
+  return {d, n, name, pos: Math.min(100, d / tot * 100), segs, tot};
+}
+async function loadBtc() {
+  let b = null;
+  try { b = await readJson("btc_state.json"); } catch (e) { b = null; }
+  const next = b && b.halving && b.halving.next_est ? b.halving.next_est + "-15T00:00:00Z" : null;
+  const h = halvingLocal(next);
+  const segs = h.segs.filter(s => s[2] > s[1]).map(s => `<div style="width:${(s[2] - s[1]) / h.tot * 100}%;background:${s[3]}" title="${s[0]}"></div>`).join("");
+  let html = `<div style="font-size:15px">반감기 <b style="color:#facc15;font-size:18px">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간</div>
+    <div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>
+    <div class="wleg">${h.segs.map(s => `<span><i style="background:${s[3]}"></i>${s[0]}</span>`).join("")}</div>
+    <p class="muted" style="margin:6px 0 0">4차 반감기(2024-04-20) +${h.d}일 · 다음 반감기까지 약 ${h.n}일</p>`;
+  if (b && b.combo) {
+    const c = b.combo;
+    html += `<div class="kv"><div><span>종합 의견</span><b>${esc(c.opinion)}</b></div><div><span>종합 점수 · 권장 비중</span><b>${c.total > 0 ? "+" : ""}${c.total} · ${c.weight}%</b></div></div>
+      <div class="muted">${esc(b.updated)} KST 분석 · 매주 일요일 자동</div>`;
+  } else html += '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
+  $("btcBody").innerHTML = html;
+}
+$("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
+$("btn-btc").addEventListener("click", () => run("btc"));
+
 $("btn-preclose").addEventListener("click", () => run("preclose"));
 $("btn-preopen").addEventListener("click", () => run("preopen"));
 $("btn-quant").addEventListener("click", () => {
@@ -313,11 +396,11 @@ $("saveBtn").addEventListener("click", async () => {
 function tick() { const k = kst(); $("clock").textContent = `KST ${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; if (cfg && Object.keys(wf).length) badges(); }
 async function start() {
   $("setupCard").hidden = true; $("app").hidden = false; renderChips();
-  try { if (!Object.keys(wf).length) await connect(); loadRuns(); }
+  try { if (!Object.keys(wf).length) await connect(); loadRuns(); loadMacro(); loadBtc(); }
   catch (e) { toast(explain(e), 6000); if (e.status === 401) { $("app").hidden = true; $("setupCard").hidden = false; } }
 }
 tick(); setInterval(tick, 20000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); loadMacro(); loadBtc(); } });
 if (cfg && cfg.token) { $("repo").value = cfg.repo; start(); } else { $("setupCard").hidden = false; }
 }
 </script>
