@@ -38,6 +38,10 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.rlist{margin:4px 0 12px}.ritem{display:block;width:100%;text-align:left;min-height:40px;padding:8px 12px;margin:5px 0;background:#1f2937;color:var(--ink);border-radius:10px;font-size:15px;font-weight:500}
+.ritem span{color:var(--muted)}.sum{background:#0e141b;border:1px solid #232c38;border-radius:12px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.6}
+.sum .h{font-weight:800;font-size:15.5px;margin-bottom:4px}.sum .t{color:var(--muted);font-size:13px;margin-top:6px}.sum ul{margin:6px 0 0;padding-left:18px}.sum li{margin:3px 0}
+.sum summary{color:#a5b4fc;font-weight:700;cursor:pointer;margin-top:4px}.sum pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;margin:6px 0 0;color:var(--ink)}
 .chip{font-size:14px;font-weight:600;min-height:36px;width:auto;padding:0 12px;background:#1f2937;color:var(--ink);border-radius:99px}
 .lock{background:#2b1d05;border:1px solid #5c3d0a;color:#fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
@@ -98,33 +102,13 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
   <div class="card macro">
     <h2>거시경제 리포트 <span class="badge" id="b-macro">확인 중</span></h2>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
-    <button class="slate2" id="btn-macro" style="margin-top:10px">지금 거시 리포트 갱신</button>
-  </div>
-
-  <div class="card">
-    <h2>비트코인 종합 판단 <span class="badge" id="b-btc">확인 중</span></h2>
-    <div id="btcBody"></div>
-    <button class="btc" id="btn-btc" style="margin-top:10px">비트코인 분석 실행</button>
-  </div>
-  <div class="card">
-    <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
-    <p>지금 시점의 선매수 판정과 통합 판정을 텔레그램으로 받아요. 매일 14:50 판정은 버튼 없이도 자동으로 와요.</p>
-    <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
-    <button id="btn-preclose">지금 판정 받기</button>
-  </div>
-
-  <div class="card">
-    <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
-    <p>종목코드나 티커를 넣고 누르면 7단계 분석 보고서가 텔레그램으로 와요.</p>
-    <label for="ticker">종목코드 / 티커</label>
-    <input id="ticker" placeholder="예: 069500, 005930, NVDA" autocapitalize="characters" autocomplete="off" spellcheck="false">
-    <div class="chips" id="chips"></div>
-    <button class="green" id="btn-quant">분석 시작</button>
+    <button class="slate2" id="btn-macro" style="margin-top:10px">세계거시경제현황</button>
   </div>
 
   <div class="card">
     <h2>퇴직연금 주간 브리핑 <span class="badge" id="b-pension">확인 중</span></h2>
     <p>8대 ETF와 비트코인 추세, 금리·크레딧, 리밸런싱 가이드를 만들어요. 매주 일요일 아침 9시에는 자동으로 와요.</p>
+    <div id="pensionBody"></div>
     <details id="pfBox"><summary>보유 비중 · 한국 선행지표 수정</summary>
       <div id="wFields"></div>
       <div class="sumline" id="wSum"></div>
@@ -142,14 +126,40 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
   </div>
 
   <div class="card">
+    <h2>비트코인 종합 판단 <span class="badge" id="b-btc">확인 중</span></h2>
+    <div id="btcBody"></div>
+    <button class="btc" id="btn-btc" style="margin-top:10px">비트코인 분석 실행</button>
+  </div>
+
+  <div class="card">
+    <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
+    <p>종목코드나 티커를 넣고 누르면 7단계 분석 보고서가 텔레그램으로 와요.</p>
+    <label for="ticker">종목코드 / 티커</label>
+    <input id="ticker" placeholder="예: 069500, 005930, NVDA" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <div class="rlist" id="chips"></div>
+    <div id="quantBody"></div>
+    <button class="green" id="btn-quant">분석 시작</button>
+  </div>
+
+  <div class="card">
+    <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
+    <p>지금 시점의 선매수 판정과 통합 판정을 텔레그램으로 받아요. 매일 14:50 판정은 버튼 없이도 자동으로 와요.</p>
+    <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
+    <div id="precloseBody"></div>
+    <button id="btn-preclose">지금 판정 받기</button>
+  </div>
+
+  <div class="card">
     <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
     <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
+    <div id="preopenBody"></div>
     <button class="slate" id="btn-preopen">아침 청산 알림 받기</button>
   </div>
 
   <div class="card">
     <h2>백테스트 <span class="badge" id="b-backtest">확인 중</span></h2>
     <p>결과 보고서는 실행 화면의 Artifacts와 텔레그램으로 와요. 10~20분 걸려요.</p>
+    <div id="backtestBody"></div>
     <details><summary>설정 바꾸기</summary>
       <div class="row">
         <div><label for="years">장기 검증 기간(년)</label><input id="years" inputmode="numeric" value="10"></div>
@@ -159,6 +169,7 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
     <div style="height:10px"></div>
     <button class="amber" id="btn-backtest">백테스트 실행</button>
   </div>
+
 
   <div class="card">
     <h2>최근 실행 <button class="ghost" id="refreshBtn" style="width:auto;padding:0 14px">새로고침</button></h2>
@@ -184,7 +195,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("qb_" + k, JSON.stringify(v)); } catch (e) {} }
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let cfg = store.get("cfg", null), wf = {}, branch = "main", pollTimer = null, pollUntil = 0;
+let cfg = store.get("cfg", null), wf = {}, branch = "main", pollTimer = null, pollUntil = 0, wasLive = false, pendingQuant = null, quantHist = [];
 
 function toast(msg, ms = 3500) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms); }
 function kst(d = new Date()) { return new Date(d.getTime() + 9 * 3600e3); }
@@ -266,17 +277,19 @@ async function loadRuns() {
       return `<li><span class="dot ${cls}"></span><div class="t"><b>${esc(r.name)}</b>${esc(kstStr(new Date(r.created_at)))} · ${esc(how)} · ${esc(st)}</div><a href="${esc(r.html_url)}" target="_blank" rel="noopener">보기</a></li>`;
     }).join("") || '<li class="muted">실행 기록이 없어요.</li>';
     clearTimeout(pollTimer);
+    if (wasLive && !live) loadAll();            // 실행이 끝나면 결과 요약 다시 읽기
+    wasLive = live;
     if (live || Date.now() < pollUntil) pollTimer = setTimeout(loadRuns, 10000);
   } catch (e) { $("runs").innerHTML = `<li class="err">${esc(explain(e))}</li>`; }
 }
 
 function renderChips() {
-  const base = ["069500", "005930", "000660", "396500", "QQQ", "NVDA"];
-  const recent = store.get("recent", []);
-  const all = [...new Set([...recent, ...base])].slice(0, 9);
-  $("chips").innerHTML = all.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  const recent = store.get("recent", []).slice(0, 5);
+  const names = store.get("qnames", {});
+  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 결과 요약 · 다시 분석은 아래 버튼)</div>` + recent.map(t =>
+    `<button class="ritem" data-t="${esc(t)}"><b>${esc(t)}</b>${names[t] ? ` <span>(${esc(names[t])})</span>` : ""}</button>`).join("") : "";
 }
-$("chips").addEventListener("click", e => { const t = e.target.closest(".chip"); if (t) $("ticker").value = t.dataset.t; });
+$("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
 $("ticker").value = store.get("recent", [])[0] || "";
 
 const PF = [["0048J0","KODEX 미국머니마켓액티브","safe",45],["476760","ACE 미국30년국채액티브","safe",0],["411060","ACE KRX금현물","risk",33],
@@ -390,6 +403,63 @@ async function loadBtc() {
   } else html += '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
   $("btcBody").innerHTML = html;
 }
+/* ---------- 실행 결과 요약 (봇이 저장한 *_state.json) ---------- */
+const ago = t => { if (!t) return ""; const d = (Date.now() - new Date(t.replace(" ", "T") + ":00+09:00")) / 6e4; return d < 60 ? `${Math.max(1, Math.round(d))}분 전` : d < 1440 ? `${Math.round(d / 60)}시간 전` : `${Math.round(d / 1440)}일 전`; };
+const sumBox = (head, body, t, more) => `<div class="sum"><div class="h">${head}</div>${body}${more ? `<details><summary>자세히</summary>${more}</details>` : ""}<div class="t">${esc(t)} KST · ${ago(t)}</div></div>`;
+const chkHtml = cs => (cs || []).length ? "<b>👀 체크포인트</b>" + cs.map((c, i) => `<p>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</p>`).join("") : "";
+async function tryJson(p) { try { return await readJson(p); } catch (e) { return e.status === 403 ? {__perm: true} : null; } }
+async function loadPension() {
+  const s = await tryJson("pension_state.json"), box = $("pensionBody");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  const acts = (s.actions || []).length ? "<ul>" + s.actions.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : "<p style='margin:6px 0'>이번 주 매매 없음 — 비중 유지</p>";
+  box.innerHTML = sumBox("📌 " + esc(s.head), `<b>✅ 이번 주 매매</b>${acts}`, s.updated, (s.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(s.checks));
+}
+function showQuant(t) {
+  const box = $("quantBody");
+  const h = t ? quantHist.find(x => x.input === t || x.sym === t) : quantHist[0];
+  if (!h || (t && pendingQuant === t && h.time < (store.get("qsent", {})[t] || ""))) {
+    box.innerHTML = t && pendingQuant === t ? '<p class="muted">분석 중이에요. 끝나면 여기에 요약이 나와요 (1~3분).</p>' : ""; return;
+  }
+  box.innerHTML = sumBox(`📈 ${esc(h.name)} (${esc(h.sym)}) · ${esc(h.price)}`,
+    `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
+     <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>`, h.time,
+    (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
+}
+async function loadQuant() {
+  const s = await tryJson("quant_state.json");
+  if (!s || s.__perm) { if (s) $("quantBody").innerHTML = permMsg; return; }
+  quantHist = s.history || [];
+  const names = store.get("qnames", {});
+  quantHist.forEach(h => { if (h.name && h.name !== h.sym) { names[h.input] = h.name; names[h.sym] = h.name; } });
+  store.set("qnames", names); renderChips();
+  const t = pendingQuant || $("ticker").value.trim().toUpperCase() || null;
+  showQuant(t);
+  if (pendingQuant && quantHist.some(x => x.input === pendingQuant && x.time >= (store.get("qsent", {})[pendingQuant] || ""))) pendingQuant = null;
+}
+async function loadPreclose() {
+  const s = await tryJson("kospi_state.json"), box = $("precloseBody");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  const c = s.combo, pos = c && c.position, num = v => Number(v).toLocaleString("ko-KR");
+  box.innerHTML = sumBox(`🎯 장 마감 점수 ${s.score > 0 ? "+" : ""}${esc(s.score)} · ${esc(s.action)}`,
+    `<p style="margin:4px 0">추천: ${esc(s.etf || "—")}${s.weight ? ` · 비중 ${esc(s.weight)}%` : ""}${s.entry ? ` · 진입 ${num(s.entry)} / 손절 ${num(s.sl)}` : ""}</p>
+     ${c ? `<p style="margin:4px 0"><b>통합 판정(C3):</b> ${esc(c.action)} <span class="muted">· 국면 ${esc(c.regime_ko || "")}</span></p>` : ""}
+     ${pos ? `<p class="muted" style="margin:4px 0">모의 보유 중 · 평가 ${pos.unreal_pct > 0 ? "+" : ""}${esc(pos.unreal_pct)}%</p>` : ""}`,
+    s.updated, `<p>${esc(s.filter || "")}</p>` + (c ? `<p>${esc(c.detail || "")}</p>` + (c.perf ? `<p class="muted">모의 누적 ${c.perf.ret_pct > 0 ? "+" : ""}${esc(c.perf.ret_pct)}% · ${esc(c.perf.n)}회 · 승률 ${esc(c.perf.win ?? "—")}% · MDD ${esc(c.perf.mdd_pct)}%</p>` : "") : ""));
+}
+async function loadBacktest() {
+  const s = await tryJson("backtest_state.json"), box = $("backtestBody");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  const lines = (s.text || "").split("\n").filter(x => x.trim());
+  box.innerHTML = sumBox("🧪 최근 백테스트 결과", `<pre>${esc(lines.slice(0, 8).join("\n"))}</pre>`, s.updated, lines.length > 8 ? `<pre>${esc(lines.slice(8).join("\n"))}</pre>` : "");
+}
+async function loadPreopen() {
+  const s = await tryJson("preopen_state.json"), box = $("preopenBody");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  box.innerHTML = sumBox("🌅 " + esc(s.head || "개장 전 청산 판단"), `<pre>${esc(s.text || "")}</pre>`, s.updated);
+}
+function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadBacktest(); }
+$("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
+
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
 $("btn-btc").addEventListener("click", () => run("btc"));
 
@@ -398,7 +468,8 @@ $("btn-preopen").addEventListener("click", () => run("preopen"));
 $("btn-quant").addEventListener("click", () => {
   const t = $("ticker").value.trim().toUpperCase();
   if (!/^[A-Z0-9.^=\-]{1,15}$/.test(t)) { toast("종목코드나 티커를 확인해 주세요."); $("ticker").focus(); return; }
-  store.set("recent", [t, ...store.get("recent", []).filter(x => x !== t)].slice(0, 5)); renderChips();
+  store.set("recent", [t, ...store.get("recent", []).filter(x => x !== t)].slice(0, 5)); pendingQuant = t; renderChips(); showQuant(t);
+  const qs = store.get("qsent", {}); qs[t] = kst().toISOString().slice(0, 16).replace("T", " "); store.set("qsent", qs); showQuant(t);
   run("quant", {ticker: t});
 });
 $("btn-backtest").addEventListener("click", () => {
@@ -420,11 +491,11 @@ $("saveBtn").addEventListener("click", async () => {
 function tick() { const k = kst(); $("clock").textContent = `KST ${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; if (cfg && Object.keys(wf).length) badges(); }
 async function start() {
   $("setupCard").hidden = true; $("app").hidden = false; renderChips();
-  try { if (!Object.keys(wf).length) await connect(); loadRuns(); loadMacro(); loadBtc(); }
+  try { if (!Object.keys(wf).length) await connect(); loadRuns(); loadAll(); }
   catch (e) { toast(explain(e), 6000); if (e.status === 401) { $("app").hidden = true; $("setupCard").hidden = false; } }
 }
 tick(); setInterval(tick, 20000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); loadMacro(); loadBtc(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); loadAll(); } });
 if (cfg && cfg.token) { $("repo").value = cfg.repo; start(); } else { $("setupCard").hidden = false; }
 }
 </script>
