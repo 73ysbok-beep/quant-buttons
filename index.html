@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>퀀트 봇 버튼</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* 증권사 앱처럼: 검은 바탕, 흰 글씨, 상승 초록·하락 빨강, 큰 버튼 */
+:root{--bg:#0b0f14;--card:#141a22;--line:#232c38;--ink:#f3f5f8;--muted:#8a96a8;--acc:#3b82f6;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
+header img{width:36px;height:36px;border-radius:9px}
+h1{font-size:21px;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 4px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+.badge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#1f2937;color:var(--muted);white-space:nowrap}
+.badge.ok{background:#052e1a;color:var(--good)}.badge.no{background:#3b0d0d;color:#fca5a5}
+button{font:inherit;font-weight:800;font-size:17px;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button:active{transform:scale(.985)}
+button:disabled{background:#2a3340;color:#6b7686;cursor:not-allowed}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:15px;min-height:44px;font-weight:600}
+button.green{background:#16a34a}button.amber{background:#b45309}button.slate{background:#334155}
+input,select{font:inherit;font-size:17px;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e141b;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.chip{font-size:14px;font-weight:600;min-height:36px;width:auto;padding:0 12px;background:#1f2937;color:var(--ink);border-radius:99px}
+.lock{background:#2b1d05;border:1px solid #5c3d0a;color:#fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
+.runs{list-style:none;margin:0;padding:0}
+.runs li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.runs li:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
+.dot.s{background:var(--good)}.dot.f{background:var(--bad)}.dot.r{background:var(--warn);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.3}}
+.runs .t{flex:1;font-size:14px}.runs .t b{display:block;font-size:15px}
+.runs a{color:var(--acc);font-size:13px;text-decoration:none;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#e5e7eb;color:#0b0f14;font-weight:600;font-size:15px;padding:12px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.muted{color:var(--muted);font-size:13px}
+.err{color:#fca5a5;font-size:14px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="icon-192.png" alt="">
+  <div><h1>퀀트 봇 버튼</h1><div class="sub" id="clock">KST</div></div>
+</header>
+
+<div class="card" id="setupCard" hidden>
+  <h2>처음 한 번만 설정해요</h2>
+  <p>GitHub 토큰은 이 휴대폰 브라우저에만 저장되고, GitHub 말고는 어디에도 보내지 않아요.</p>
+  <label for="repo">저장소 (소유자/이름)</label>
+  <input id="repo" value="73ysbok-beep/kospi_bot" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <label for="token">GitHub 토큰</label>
+  <input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div style="height:12px"></div>
+  <button id="saveBtn">저장하고 연결 확인</button>
+  <div class="err" id="setupErr"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="card">
+    <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
+    <p>지금 시점의 선매수 판정과 통합 판정을 텔레그램으로 받아요. 매일 14:50 판정은 버튼 없이도 자동으로 와요.</p>
+    <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
+    <button id="btn-preclose">지금 판정 받기</button>
+  </div>
+
+  <div class="card">
+    <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
+    <p>종목코드나 티커를 넣고 누르면 7단계 분석 보고서가 텔레그램으로 와요.</p>
+    <label for="ticker">종목코드 / 티커</label>
+    <input id="ticker" placeholder="예: 069500, 005930, NVDA" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <div class="chips" id="chips"></div>
+    <button class="green" id="btn-quant">분석 시작</button>
+  </div>
+
+  <div class="card">
+    <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
+    <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
+    <button class="slate" id="btn-preopen">아침 청산 알림 받기</button>
+  </div>
+
+  <div class="card">
+    <h2>백테스트 <span class="badge" id="b-backtest">확인 중</span></h2>
+    <p>결과 보고서는 실행 화면의 Artifacts와 텔레그램으로 와요. 10~20분 걸려요.</p>
+    <details><summary>설정 바꾸기</summary>
+      <div class="row">
+        <div><label for="years">장기 검증 기간(년)</label><input id="years" inputmode="numeric" value="10"></div>
+        <div><label for="cost">왕복 비용(%)</label><input id="cost" inputmode="decimal" value="0.01"></div>
+      </div>
+    </details>
+    <div style="height:10px"></div>
+    <button class="amber" id="btn-backtest">백테스트 실행</button>
+  </div>
+
+  <div class="card">
+    <h2>최근 실행 <button class="ghost" id="refreshBtn" style="width:auto;padding:0 14px">새로고침</button></h2>
+    <ul class="runs" id="runs"><li class="muted">불러오는 중…</li></ul>
+  </div>
+
+  <details class="card"><summary>설정 · 워크플로 연결 확인</summary>
+    <div id="wfMap" class="muted" style="margin:8px 0"></div>
+    <button class="ghost" id="resetBtn">토큰 다시 입력하기</button>
+  </details>
+</div>
+<div id="toast"></div>
+</main>
+
+<script>
+{
+const API = "https://api.github.com";
+const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
+const MATCH = {preclose:/pre-?close/i, quant:/quant/i, preopen:/pre-?open/i, backtest:/backtest/i};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("qb_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cfg = store.get("cfg", null), wf = {}, branch = "main", pollTimer = null, pollUntil = 0;
+
+function toast(msg, ms = 3500) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms); }
+function kst(d = new Date()) { return new Date(d.getTime() + 9 * 3600e3); }
+function kstStr(d) { const k = kst(d); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; }
+function inLockWindow() {
+  const k = kst(), day = k.toISOString().slice(0, 10), wd = k.getUTCDay(), m = k.getUTCHours() * 60 + k.getUTCMinutes();
+  return wd >= 1 && wd <= 5 && !HOLIDAYS.has(day) && m >= 870 && m < 930;
+}
+
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path, {...opt, headers: {"Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? {"Content-Type": "application/json"} : {})}});
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.message || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+function explain(e) {
+  if (e.status === 401) return "토큰이 틀렸거나 만료됐어요. 토큰을 다시 입력해 주세요.";
+  if (e.status === 403) return "토큰에 Actions 실행 권한(Read and write)이 없어요.";
+  if (e.status === 404) return "저장소를 찾지 못했어요. 저장소 이름과 토큰의 저장소 권한을 확인해 주세요.";
+  if (e.status === 422) return "이 워크플로는 수동 실행이 꺼져 있거나(Disable) 입력값이 맞지 않아요.";
+  return "오류: " + e.message;
+}
+
+async function connect() {
+  const repo = await gh(`/repos/${cfg.repo}`);
+  branch = repo.default_branch || "main";
+  const list = await gh(`/repos/${cfg.repo}/actions/workflows?per_page=100`);
+  const saved = store.get("wfmap", {});
+  wf = {};
+  for (const key of Object.keys(MATCH)) {
+    const pick = list.workflows.find(w => w.id === saved[key]) || list.workflows.find(w => MATCH[key].test(w.name) || MATCH[key].test(w.path));
+    if (pick) wf[key] = pick;
+  }
+  renderMap(list.workflows);
+}
+function renderMap(all) {
+  const opts = all.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
+  const names = {preclose: "KOSPI 판정", quant: "퀀트 분석", preopen: "청산 봇", backtest: "백테스트"};
+  $("wfMap").innerHTML = Object.keys(names).map(k => `<label for="map-${k}">${names[k]}</label><select id="map-${k}"><option value="">(없음)</option>${opts}</select>`).join("");
+  for (const k of Object.keys(names)) {
+    const sel = $("map-" + k); sel.value = wf[k] ? wf[k].id : "";
+    sel.addEventListener("change", () => { const m = store.get("wfmap", {}); m[k] = Number(sel.value) || null; store.set("wfmap", m); wf[k] = all.find(w => w.id === Number(sel.value)); badges(); });
+  }
+  badges();
+}
+function badges() {
+  for (const k of Object.keys(MATCH)) {
+    const b = $("b-" + k), w = wf[k];
+    if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true; continue; }
+    const off = w.state !== "active";
+    b.textContent = off ? "꺼져 있음" : "준비됨"; b.className = "badge " + (off ? "no" : "ok");
+    $("btn-" + k).disabled = off || (k === "preclose" && inLockWindow());
+  }
+  $("lockMsg").hidden = !inLockWindow();
+}
+
+async function run(key, inputs = {}) {
+  const w = wf[key]; if (!w) return;
+  if (key === "preclose" && inLockWindow()) { toast("14:30~15:30에는 수동 판정을 막아 뒀어요."); return; }
+  const btn = $("btn-" + key), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "요청 보내는 중…";
+  try {
+    await gh(`/repos/${cfg.repo}/actions/workflows/${w.id}/dispatches`, {method: "POST", body: JSON.stringify({ref: branch, inputs})});
+    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
+    pollUntil = Date.now() + 6 * 60e3; setTimeout(loadRuns, 4000);
+  } catch (e) { toast(explain(e), 5000); }
+  btn.textContent = label; badges();
+}
+
+async function loadRuns() {
+  try {
+    const j = await gh(`/repos/${cfg.repo}/actions/runs?per_page=10`);
+    const live = j.workflow_runs.some(r => r.status !== "completed");
+    $("runs").innerHTML = j.workflow_runs.map(r => {
+      const cls = r.status !== "completed" ? "r" : (r.conclusion === "success" ? "s" : (r.conclusion === "failure" ? "f" : ""));
+      const st = r.status !== "completed" ? "실행 중" : ({success: "성공", failure: "실패", cancelled: "취소", skipped: "건너뜀"}[r.conclusion] || r.conclusion);
+      const how = r.event === "schedule" ? "자동" : (r.event === "workflow_dispatch" ? "수동" : r.event);
+      return `<li><span class="dot ${cls}"></span><div class="t"><b>${esc(r.name)}</b>${esc(kstStr(new Date(r.created_at)))} · ${esc(how)} · ${esc(st)}</div><a href="${esc(r.html_url)}" target="_blank" rel="noopener">보기</a></li>`;
+    }).join("") || '<li class="muted">실행 기록이 없어요.</li>';
+    clearTimeout(pollTimer);
+    if (live || Date.now() < pollUntil) pollTimer = setTimeout(loadRuns, 10000);
+  } catch (e) { $("runs").innerHTML = `<li class="err">${esc(explain(e))}</li>`; }
+}
+
+function renderChips() {
+  const base = ["069500", "005930", "000660", "396500", "QQQ", "NVDA"];
+  const recent = store.get("recent", []);
+  const all = [...new Set([...recent, ...base])].slice(0, 9);
+  $("chips").innerHTML = all.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+}
+$("chips").addEventListener("click", e => { const t = e.target.closest(".chip"); if (t) $("ticker").value = t.dataset.t; });
+$("ticker").value = store.get("recent", [])[0] || "";
+
+$("btn-preclose").addEventListener("click", () => run("preclose"));
+$("btn-preopen").addEventListener("click", () => run("preopen"));
+$("btn-quant").addEventListener("click", () => {
+  const t = $("ticker").value.trim().toUpperCase();
+  if (!/^[A-Z0-9.^=\-]{1,15}$/.test(t)) { toast("종목코드나 티커를 확인해 주세요."); $("ticker").focus(); return; }
+  store.set("recent", [t, ...store.get("recent", []).filter(x => x !== t)].slice(0, 5)); renderChips();
+  run("quant", {ticker: t});
+});
+$("btn-backtest").addEventListener("click", () => {
+  const y = $("years").value.trim() || "10", c = $("cost").value.trim() || "0.01";
+  if (!/^\d{1,2}$/.test(y) || !/^\d*\.?\d+$/.test(c)) { toast("기간과 비용 숫자를 확인해 주세요."); return; }
+  run("backtest", {years: y, cost_pct: c});
+});
+$("refreshBtn").addEventListener("click", loadRuns);
+$("resetBtn").addEventListener("click", () => { $("repo").value = cfg ? cfg.repo : $("repo").value; $("token").value = ""; $("app").hidden = true; $("setupCard").hidden = false; });
+$("saveBtn").addEventListener("click", async () => {
+  const repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), token = $("token").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $("setupErr").textContent = "저장소와 토큰을 모두 입력해 주세요."; return; }
+  cfg = {repo, token}; $("saveBtn").disabled = true; $("setupErr").textContent = "";
+  try { await connect(); store.set("cfg", cfg); start(); }
+  catch (e) { $("setupErr").textContent = explain(e); }
+  $("saveBtn").disabled = false;
+});
+
+function tick() { const k = kst(); $("clock").textContent = `KST ${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; if (cfg && Object.keys(wf).length) badges(); }
+async function start() {
+  $("setupCard").hidden = true; $("app").hidden = false; renderChips();
+  try { if (!Object.keys(wf).length) await connect(); loadRuns(); }
+  catch (e) { toast(explain(e), 6000); if (e.status === 401) { $("app").hidden = true; $("setupCard").hidden = false; } }
+}
+tick(); setInterval(tick, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); } });
+if (cfg && cfg.token) { $("repo").value = cfg.repo; start(); } else { $("setupCard").hidden = false; }
+}
+</script>
+</body>
+</html>
