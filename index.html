@@ -32,7 +32,7 @@ button{font:inherit;font-weight:800;font-size:17px;width:100%;min-height:54px;bo
 button:active{transform:scale(.985)}
 button:disabled{background:#2a3340;color:#6b7686;cursor:not-allowed}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:15px;min-height:44px;font-weight:600}
-button.green{background:#16a34a}button.amber{background:#b45309}button.slate{background:#334155}
+button.green{background:#16a34a}button.violet{background:#7c3aed}button.amber{background:#b45309}button.slate{background:#334155}
 input,select{font:inherit;font-size:17px;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e141b;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
@@ -52,6 +52,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#e5e7eb;color:#0b0f14;font-weight:600;font-size:15px;padding:12px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 .muted{color:var(--muted);font-size:13px}
+details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
+.wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
+.sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)}.chk input{width:22px;min-height:22px}
 .err{color:#fca5a5;font-size:14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -93,6 +97,25 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
   </div>
 
   <div class="card">
+    <h2>퇴직연금 주간 브리핑 <span class="badge" id="b-pension">확인 중</span></h2>
+    <p>8대 ETF와 비트코인 추세, 금리·크레딧, 리밸런싱 가이드를 만들어요. 매주 일요일 아침 9시에는 자동으로 와요.</p>
+    <details id="pfBox"><summary>보유 비중 · 한국 선행지표 수정</summary>
+      <div id="wFields"></div>
+      <div class="sumline" id="wSum"></div>
+      <label>선행지수 순환변동치 (통계청 산업활동동향)</label>
+      <div class="row"><input id="cli" inputmode="decimal" placeholder="예: 101.2"><input id="cliMonth" placeholder="기준월 2026-10"></div>
+      <select id="cliTrend" style="margin-top:8px"><option value="">3개월 방향 선택</option><option>3개월 연속 상승</option><option>3개월 연속 하락</option><option>혼조</option></select>
+      <label>일평균 수출 (관세청 수출입동향)</label>
+      <div class="row"><input id="expD" inputmode="decimal" placeholder="억달러 27.5"><input id="expY" inputmode="decimal" placeholder="전년비 % 8.3"></div>
+      <input id="expM" placeholder="기준월 2026-11" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="pfSave" checked> 저장해서 다음 주 자동 브리핑에도 쓰기</label>
+      <p class="muted" style="margin:6px 0 0">이 칸을 고친 경우에만 값을 보내요. 고치지 않으면 저장된 값을 그대로 써요.</p>
+    </details>
+    <div style="height:12px"></div>
+    <button class="violet" id="btn-pension">주간 브리핑 만들기</button>
+  </div>
+
+  <div class="card">
     <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
     <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
     <button class="slate" id="btn-preopen">아침 청산 알림 받기</button>
@@ -128,7 +151,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {preclose:/pre-?close/i, quant:/quant/i, preopen:/pre-?open/i, backtest:/backtest/i};
+const MATCH = {preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, backtest:/backtest/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -174,7 +197,7 @@ async function connect() {
 }
 function renderMap(all) {
   const opts = all.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
-  const names = {preclose: "KOSPI 판정", quant: "퀀트 분석", preopen: "청산 봇", backtest: "백테스트"};
+  const names = {preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", backtest: "백테스트"};
   $("wfMap").innerHTML = Object.keys(names).map(k => `<label for="map-${k}">${names[k]}</label><select id="map-${k}"><option value="">(없음)</option>${opts}</select>`).join("");
   for (const k of Object.keys(names)) {
     const sel = $("map-" + k); sel.value = wf[k] ? wf[k].id : "";
@@ -200,7 +223,7 @@ async function run(key, inputs = {}) {
   btn.disabled = true; btn.textContent = "요청 보내는 중…";
   try {
     await gh(`/repos/${cfg.repo}/actions/workflows/${w.id}/dispatches`, {method: "POST", body: JSON.stringify({ref: branch, inputs})});
-    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
+    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
     pollUntil = Date.now() + 6 * 60e3; setTimeout(loadRuns, 4000);
   } catch (e) { toast(explain(e), 5000); }
   btn.textContent = label; badges();
@@ -229,6 +252,39 @@ function renderChips() {
 }
 $("chips").addEventListener("click", e => { const t = e.target.closest(".chip"); if (t) $("ticker").value = t.dataset.t; });
 $("ticker").value = store.get("recent", [])[0] || "";
+
+const PF = [["0048J0","KODEX 미국머니마켓액티브","safe",45],["476760","ACE 미국30년국채액티브","safe",0],["411060","ACE KRX금현물","risk",33],
+  ["489250","KODEX 미국배당다우존스","risk",12],["379800","KODEX 미국S&P500","risk",5],["379810","KODEX 미국나스닥100","risk",5],
+  ["069500","KODEX 200","risk",0],["395160","KODEX AI반도체TOP2플러스","risk",0]];
+let wDirty = false, mDirty = false;
+const savedW = store.get("pfw", null);
+$("wFields").innerHTML = PF.map(([c, n, k, d]) => `<div class="wrow"><span>${esc(n)} <b style="color:${k === "risk" ? "#fca5a5" : "#86efac"};font-size:12px">${k === "risk" ? "위험" : "안전"}</b></span><input id="w-${c}" inputmode="decimal" value="${savedW && savedW[c] !== undefined ? savedW[c] : d}" aria-label="${esc(n)} 비중(%)"></div>`).join("");
+function wRead() { return Object.fromEntries(PF.map(([c]) => [c, Number($("w-" + c).value) || 0])); }
+function wCheck() {
+  const w = wRead(); let risk = 0, safe = 0; PF.forEach(([c, , k]) => k === "risk" ? risk += w[c] : safe += w[c]);
+  const tot = risk + safe, ok = risk <= 70 && safe >= 30 && Math.abs(tot - 100) < 0.01;
+  const el = $("wSum"); el.style.background = ok ? "#052e1a" : "#3b0d0d"; el.style.color = ok ? "#86efac" : "#fca5a5";
+  el.textContent = `위험 ${risk}% (≤70) · 안전 ${safe}% (≥30) · 합계 ${tot}% ${ok ? "✓ 규정 충족" : "⚠ 규정 위반"}`;
+  return ok;
+}
+$("wFields").addEventListener("input", () => { wDirty = true; wCheck(); store.set("pfw", wRead()); });
+const MF = {cli: "cli", cliMonth: "cli_month", cliTrend: "cli_trend", expD: "exp_daily", expY: "exp_yoy", expM: "exp_month"};
+const savedM = store.get("pfm", {});
+Object.keys(MF).forEach(id => { if (savedM[id] !== undefined) $(id).value = savedM[id]; $(id).addEventListener("input", () => { mDirty = true; const m = {}; Object.keys(MF).forEach(k => m[k] = $(k).value); store.set("pfm", m); }); $(id).addEventListener("change", () => { mDirty = true; }); });
+wCheck();
+$("btn-pension").addEventListener("click", () => {
+  const inputs = {save: $("pfSave").checked ? "true" : "false"};
+  if (wDirty) { if (!wCheck()) { toast("보유 비중이 70/30 규정이나 합계 100%에 맞지 않아요."); $("pfBox").open = true; return; } inputs.weights = JSON.stringify(wRead()); }
+  if (mDirty) {
+    const m = {}; const num = v => v.trim() === "" ? undefined : Number(v);
+    m.cli = num($("cli").value); m.cli_month = $("cliMonth").value.trim(); m.cli_trend = $("cliTrend").value;
+    m.exp_daily = num($("expD").value); m.exp_yoy = num($("expY").value); m.exp_month = $("expM").value.trim();
+    if ([m.cli, m.exp_daily, m.exp_yoy].some(v => v !== undefined && Number.isNaN(v))) { toast("선행지표 숫자를 확인해 주세요."); return; }
+    inputs.kr_macro = JSON.stringify(m);
+  }
+  run("pension", inputs);
+
+});
 
 $("btn-preclose").addEventListener("click", () => run("preclose"));
 $("btn-preopen").addEventListener("click", () => run("preopen"));
