@@ -71,6 +71,8 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)}.chk input{width:22px;min-height:22px}
 .err{color:#fca5a5;font-size:14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sybox{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);border-radius:12px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.6}
+.sybox p{margin:6px 0}.syh{font-weight:800;font-size:15.5px}.sybox summary{cursor:pointer;color:#a5b4fc;font-weight:700;margin-top:4px}.syc{margin-top:8px}.syc div{margin:5px 0}
 </style>
 </head>
 <body>
@@ -321,6 +323,12 @@ const LVC = {Low: ["#052e1a", "#86efac", "낮음"], Medium: ["#3a2a05", "#fde68a
 const SC = {A: "#fbbf24", B: "#22c55e", C: "#f43f5e", D: "#a78bfa", E: "#f97316", F: "#facc15"};
 const AC = {VOO: ["#3b82f6", "미국주식"], TLT: ["#a78bfa", "장기채"], GLD: ["#facc15", "금"], BTC: ["#f97316", "BTC"], SGOV: ["#64748b", "단기채·현금"]};
 const permMsg = '<p class="muted">거시 리포트를 화면에 보여 주려면 GitHub 토큰에 <b style="color:var(--ink)">Contents 읽기(Read-only)</b> 권한을 추가해야 해요. 토큰 설정 → quant-buttons 토큰 → Edit → Permissions에서 Contents를 Read-only로 바꾸면 돼요. 텔레그램 리포트는 권한과 상관없이 와요.</p>';
+function story(sy) {
+  if (!sy || !sy.para) return "";
+  return `<div class="sybox"><div class="syh">📌 ${esc(sy.head)}</div><p>${esc(sy.para[0])}</p>
+    <details><summary>쉬운 설명 더 보기</summary>${sy.para.slice(1).map(x => `<p>${esc(x)}</p>`).join("")}
+    ${(sy.checks || []).length ? `<div class="syc"><b>👀 이번 주 체크포인트</b>${sy.checks.map((c, i) => `<div>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</div>`).join("")}</div>` : ""}</details></div>`;
+}
 async function loadMacro() {
   const box = $("macroBody");
   try {
@@ -344,6 +352,7 @@ async function loadMacro() {
     box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}
       <div class="mstage"><div class="mcode" style="color:${col}">${esc(st.code)}</div><div><div style="font-weight:700;font-size:17px">${esc(st.name)}</div>
       <span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div></div>
+      ${story(m.story)}
       <p class="muted" style="margin:0">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
       ${cyc}
       <div class="kv">${pick("CPI 전년비", "CPI 전년비")}${pick("근원 PCE 전년비(연준 목표 2%)", "근원 PCE")}${pick("실업률", "실업률")}${pick("미 국채 10년", "미 10년물")}
@@ -376,6 +385,7 @@ async function loadBtc() {
   if (b && b.combo) {
     const c = b.combo;
     html += `<div class="kv"><div><span>종합 의견</span><b>${esc(c.opinion)}</b></div><div><span>종합 점수 · 권장 비중</span><b>${c.total > 0 ? "+" : ""}${c.total} · ${c.weight}%</b></div></div>
+      ${story(b.story)}
       <div class="muted">${esc(b.updated)} KST 분석 · 매주 일요일 자동</div>`;
   } else html += '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
   $("btcBody").innerHTML = html;
