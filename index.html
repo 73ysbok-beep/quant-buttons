@@ -58,6 +58,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kv div{background:#0e141b;border-radius:10px;padding:8px 10px}.kv span{display:block;color:var(--muted);font-size:12px}.kv b{font-size:16px}
 .wbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.wleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.wleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
 .ev{font-size:13px;color:var(--muted);margin-top:8px}.ev b{color:var(--ink)}.malert{background:#3b0d0d;color:#fecaca;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;margin:6px 0}
+.cyc{margin:12px 0 4px}.cgrp{display:flex;font-size:11px;color:var(--muted);margin-bottom:3px}.cgrp div{text-align:center;overflow:hidden;white-space:nowrap}
+.cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#0b0f14;opacity:.35}
+.cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
+.cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
@@ -314,7 +318,7 @@ async function readJson(path) {
   return r.json();
 }
 const LVC = {Low: ["#052e1a", "#86efac", "낮음"], Medium: ["#3a2a05", "#fde68a", "보통"], High: ["#3b0d0d", "#fca5a5", "높음"]};
-const SC = {A: "#38bdf8", B: "#22c55e", C: "#f43f5e", D: "#a78bfa", E: "#f97316", F: "#facc15"};
+const SC = {A: "#fbbf24", B: "#22c55e", C: "#f43f5e", D: "#a78bfa", E: "#f97316", F: "#facc15"};
 const AC = {VOO: ["#3b82f6", "미국주식"], TLT: ["#a78bfa", "장기채"], GLD: ["#facc15", "금"], BTC: ["#f97316", "BTC"], SGOV: ["#64748b", "단기채·현금"]};
 const permMsg = '<p class="muted">거시 리포트를 화면에 보여 주려면 GitHub 토큰에 <b style="color:var(--ink)">Contents 읽기(Read-only)</b> 권한을 추가해야 해요. 토큰 설정 → quant-buttons 토큰 → Edit → Permissions에서 Contents를 Read-only로 바꾸면 돼요. 텔레그램 리포트는 권한과 상관없이 와요.</p>';
 async function loadMacro() {
@@ -328,10 +332,20 @@ async function loadMacro() {
     const bar = Object.keys(AC).map(k => `<div style="width:${fw[k]}%;background:${AC[k][0]}" title="${AC[k][1]} ${fw[k]}%"></div>`).join("");
     const leg = Object.keys(AC).map(k => `<span><i style="background:${AC[k][0]}"></i>${AC[k][1]} ${fw[k]}%</span>`).join("");
     const pw = m.weights.pension;
+    const ORDER = [["E1","인상 개시"],["E2","인상 가속"],["E3","인상 말기"],["A1","피크·동결"],["A2","동결 지속"],["F1","고금리 고착"],["F2","인하 준비"],
+                   ["B1","인하 개시"],["B2","인하 확산"],["C1","경제위기"],["C2","위기 지속"],["D1","정상화"],["D2","인하 후 동결"]];
+    const NEXT = {E1:["E2"],E2:["E3"],E3:["A1"],A1:["A2","F2"],A2:["F1","F2"],F1:["F2"],F2:["B1"],B1:["B2"],B2:["D2","D1"],C1:["C2"],C2:["D1","E1"],D1:["E1"],D2:["B1","D1"]};
+    const GRP = [["인상기",3,"#f97316"],["동결기",4,"#facc15"],["인하기",2,"#22c55e"],["위기",2,"#f43f5e"],["정상화",2,"#a78bfa"]];
+    const nx = NEXT[st.code] || [];
+    const nameOf = c => (ORDER.find(o => o[0] === c) || [c, ""])[1];
+    const cyc = `<div class="cyc"><div class="cgrp">${GRP.map(g => `<div style="width:${g[1] / 13 * 100}%;color:${g[2]}">${g[0]}</div>`).join("")}</div>
+      <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
+      <div class="cnote">지금 <b style="color:${col}">${esc(st.code)} ${esc(st.name)}</b> → 다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
     box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}
       <div class="mstage"><div class="mcode" style="color:${col}">${esc(st.code)}</div><div><div style="font-weight:700;font-size:17px">${esc(st.name)}</div>
       <span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div></div>
       <p class="muted" style="margin:0">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
+      ${cyc}
       <div class="kv">${pick("CPI 전년비", "CPI 전년비")}${pick("근원 PCE 전년비(연준 목표 2%)", "근원 PCE")}${pick("실업률", "실업률")}${pick("미 국채 10년", "미 10년물")}
         ${pick("장단기 금리차 10Y-2Y", "10Y-2Y")}${pick("VIX", "VIX")}${pick("하이일드 OAS", "하이일드 OAS")}${pick("미국 M2 전년비", "M2 전년비")}</div>
       <div class="muted">권장 비중 (국면·리스크 반영)</div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
