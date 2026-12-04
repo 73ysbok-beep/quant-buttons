@@ -59,7 +59,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .wbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.wleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.wleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
 .ev{font-size:13px;color:var(--muted);margin-top:8px}.ev b{color:var(--ink)}.malert{background:#3b0d0d;color:#fecaca;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;margin:6px 0}
 .cyc{margin:12px 0 4px}.cgrp{display:flex;font-size:11px;color:var(--muted);margin-bottom:3px}.cgrp div{text-align:center;overflow:hidden;white-space:nowrap}
-.cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#0b0f14;opacity:.35}
+.cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:10px;letter-spacing:-.3px;font-weight:700;color:#0b0f14;opacity:.35}
 .cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
 .cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
@@ -333,12 +333,12 @@ async function loadMacro() {
     const leg = Object.keys(AC).map(k => `<span><i style="background:${AC[k][0]}"></i>${AC[k][1]} ${fw[k]}%</span>`).join("");
     const pw = m.weights.pension;
     const ORDER = [["E1","인상 개시"],["E2","인상 가속"],["E3","인상 말기"],["A1","피크·동결"],["A2","동결 지속"],["F1","고금리 고착"],["F2","인하 준비"],
-                   ["B1","인하 개시"],["B2","인하 확산"],["C1","경제위기"],["C2","위기 지속"],["D1","정상화"],["D2","인하 후 동결"]];
-    const NEXT = {E1:["E2"],E2:["E3"],E3:["A1"],A1:["A2","F2"],A2:["F1","F2"],F1:["F2"],F2:["B1"],B1:["B2"],B2:["D2","D1"],C1:["C2"],C2:["D1","E1"],D1:["E1"],D2:["B1","D1"]};
-    const GRP = [["인상기",3,"#f97316"],["동결기",4,"#facc15"],["인하기",2,"#22c55e"],["위기",2,"#f43f5e"],["정상화",2,"#a78bfa"]];
+                   ["B1","인하 개시"],["B2","인하 확산"],["B2+","후반 연장"],["C1","경제위기"],["C2","위기 지속"],["D1","정상화"],["D2","인하 후 동결"]];
+    const NEXT = {E1:["E2"],E2:["E3"],E3:["A1"],A1:["A2","F2"],A2:["F1","F2"],F1:["F2"],F2:["B1"],B1:["B2"],B2:["D2","D1","B2+"],"B2+":["E1","D2"],C1:["C2"],C2:["D1","E1"],D1:["E1"],D2:["B1","D1"]};
+    const GRP = [["인상기",3,"#f97316"],["동결기",4,"#facc15"],["인하기",3,"#22c55e"],["위기",2,"#f43f5e"],["정상화",2,"#a78bfa"]];
     const nx = NEXT[st.code] || [];
     const nameOf = c => (ORDER.find(o => o[0] === c) || [c, ""])[1];
-    const cyc = `<div class="cyc"><div class="cgrp">${GRP.map(g => `<div style="width:${g[1] / 13 * 100}%;color:${g[2]}">${g[0]}</div>`).join("")}</div>
+    const cyc = `<div class="cyc"><div class="cgrp">${GRP.map(g => `<div style="width:${g[1] / ORDER.length * 100}%;color:${g[2]}">${g[0]}</div>`).join("")}</div>
       <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
       <div class="cnote">지금 <b style="color:${col}">${esc(st.code)} ${esc(st.name)}</b> → 다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
     box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}
