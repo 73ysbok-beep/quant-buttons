@@ -75,6 +75,7 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)}.chk input{width:22px;min-height:22px}
 .err{color:#fca5a5;font-size:14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.psvg{margin:8px 0;border-radius:10px;overflow:hidden}.psvg svg{display:block;width:100%;height:auto}
 details.more{margin-top:6px}details.more>summary{list-style:none;color:#a5b4fc;font-weight:700;font-size:14.5px;padding:8px 0}
 details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"자세히 보기 ▼"}details.more[open]>summary::after{content:"접기 ▲"}
 .mbody{font-size:14.5px;line-height:1.65;color:var(--ink)}.mbody p{color:var(--ink);font-size:14.5px;margin:8px 0}
@@ -152,8 +153,8 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
     <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
     <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
     <button class="green" id="btn-quant" style="margin-top:8px">분석 시작</button>
-    <div class="rlist" id="chips"></div>
     <div id="quantBody"></div>
+    <div class="rlist" id="chips"></div>
   </div>
 
   <div class="card" id="c-preclose">
@@ -299,7 +300,7 @@ async function loadRuns() {
 function renderChips() {
   const recent = store.get("recent", []).slice(0, 5);
   const names = store.get("qnames", {});
-  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 결과 요약 · 다시 분석은 위 버튼)</div>` + recent.map(t =>
+  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 위에 결과 요약)</div>` + recent.map(t =>
     `<button class="ritem" data-t="${esc(t)}"><b>${esc(t)}</b>${names[t] ? ` <span>(${esc(names[t])})</span>` : ""}</button>`).join("") : "";
 }
 $("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
@@ -420,11 +421,12 @@ async function loadBtc() {
   let html = `<div style="font-size:15px">반감기 <b style="color:#facc15;font-size:18px">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간</div>
     <div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>`;
   if (b && b.combo) {
-    const c = b.combo, sy = b.story || {};
+    const c = b.combo, sy = b.story || {}, pq = (b.quant && b.quant.pattern) || {};
     const views = (sy.para || []).filter(x => x.startsWith("⏱") || x.startsWith("📅"));
     html += `<div class="kv"><div><span>종합 의견</span><b>${esc(c.opinion)}</b></div><div><span>점수 · 권장 비중</span><b>${c.total > 0 ? "+" : ""}${c.total} · ${c.weight}%</b></div></div>
       ${views.map(v => `<p class="lead" style="margin:4px 0">${esc(v.split(" — ")[0])}</p>`).join("")}
-      ${more(legend + (sy.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(sy.checks))}
+      ${pq.summary ? `<p class="lead" style="margin:4px 0">📐 ${esc(pq.summary.replace("이 종목", "비트코인"))}</p>` : ""}
+      ${more((pq.svg ? `<div class="psvg">${pq.svg}</div>` : "") + legend + (sy.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(sy.checks))}
       <div class="t2">${esc(b.updated)} KST · ${ago(b.updated)} · 매주 일요일 자동</div>`;
   } else html += legend + '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
   $("btcBody").innerHTML = html;
@@ -451,7 +453,8 @@ function showQuant(t) {
   box.innerHTML = sumBox(`📈 ${esc(h.name)} (${esc(h.sym)}) · ${esc(h.price)}`,
     `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
      <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>
-     ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}`, h.time,
+     ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}
+     ${h.pattern_svg ? `<div class="psvg">${h.pattern_svg}</div>` : ""}`, h.time,
     (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
 }
 async function loadQuant() {
