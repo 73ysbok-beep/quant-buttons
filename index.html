@@ -450,7 +450,8 @@ function showQuant(t) {
   }
   box.innerHTML = sumBox(`📈 ${esc(h.name)} (${esc(h.sym)}) · ${esc(h.price)}`,
     `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
-     <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>`, h.time,
+     <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>
+     ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}`, h.time,
     (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
 }
 async function loadQuant() {
