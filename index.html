@@ -312,7 +312,7 @@ function renderChips() {
 $("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
 $("ticker").value = store.get("recent", [])[0] || "";
 
-const PF = [["0048J0","KODEX 미국머니마켓액티브","safe",45],["476760","ACE 미국30년국채액티브","safe",0],["411060","ACE KRX금현물","risk",33],
+const PF = [["0048J0","KODEX 미국머니마켓액티브","safe",45],["476760","ACE 미국30년국채액티브","safe",0],["0052S0","1Q 미국S&P500미국채혼합50(주식 50%)","safe",0],["411060","ACE KRX금현물","risk",33],
   ["489250","KODEX 미국배당다우존스","risk",12],["379800","KODEX 미국S&P500","risk",5],["379810","KODEX 미국나스닥100","risk",5],
   ["069500","KODEX 200","risk",0],["395160","KODEX AI반도체TOP2플러스","risk",0]];
 let wDirty = false, mDirty = false;
