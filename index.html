@@ -38,7 +38,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-.rlist{margin:4px 0 12px}.ritem{display:block;width:100%;text-align:left;min-height:40px;padding:8px 12px;margin:5px 0;background:#1f2937;color:var(--ink);border-radius:10px;font-size:15px;font-weight:500}
+.rlist{margin:4px 0 8px}.ritem{display:block;width:100%;text-align:left;min-height:32px;padding:4px 12px;margin:3px 0;background:#1f2937;color:var(--ink);border-radius:10px;font-size:15px;font-weight:500}
 .ritem span{color:var(--muted)}.sum{background:#0e141b;border:1px solid #232c38;border-radius:12px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.6}
 .sum .h{font-weight:800;font-size:15.5px;margin-bottom:4px}.sum .t{color:var(--muted);font-size:13px;margin-top:6px}.sum ul{margin:6px 0 0;padding-left:18px}.sum li{margin:3px 0}
 .sum summary{color:#a5b4fc;font-weight:700;cursor:pointer;margin-top:4px}.sum pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;margin:6px 0 0;color:var(--ink)}
@@ -80,10 +80,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .mbody{font-size:14.5px;line-height:1.65;color:var(--ink)}.mbody p{color:var(--ink);font-size:14.5px;margin:8px 0}
 button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font-weight:700;margin-top:8px}
 .lead{color:var(--ink)!important;font-size:14.5px!important;line-height:1.6;margin:8px 0 2px!important}.t2{color:var(--muted);font-size:12.5px;margin-top:4px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px 10px;padding:8px 14px 8px;border-bottom:1px solid var(--line)}
-.top header{margin:0 0 8px}.quick{display:flex;flex-wrap:wrap;gap:6px}
-.quick button{width:auto;min-height:32px;padding:0 11px;font-size:13px;font-weight:700;border-radius:99px;background:#1f2937;color:var(--ink)}
-.card{scroll-margin-top:150px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px 8px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
+.top header{margin:0 0 5px;gap:8px}.top header img{width:24px;height:24px;border-radius:6px}.top h1{font-size:16px}.top .sub{font-size:12px;margin-left:auto}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.quick button{width:100%;min-height:26px;padding:0 2px;font-size:12px;font-weight:700;border-radius:8px;background:#1f2937;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{scroll-margin-top:var(--toph,110px)}
+.card>button,.card>div>button.slate2{min-height:48px;font-size:16px}
+.card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
 .sybox{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);border-radius:12px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.6}
 .sybox p{margin:6px 0}.syh{font-weight:800;font-size:15.5px}.sybox summary{cursor:pointer;color:#a5b4fc;font-weight:700;margin-top:4px}.syc{margin-top:8px}.syc div{margin:5px 0}
 </style>
@@ -93,11 +96,11 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 <div class="top">
 <header>
   <img src="icon-192.png" alt="">
-  <div><h1>퀀트 봇 버튼</h1><div class="sub" id="clock">KST</div></div>
+  <h1>퀀트 봇 버튼</h1><div class="sub" id="clock">KST</div>
 </header>
 <nav class="quick" id="quick" hidden>
-  <button data-go="c-macro">🌐 거시</button><button data-go="c-pension">💼 주간브리핑</button><button data-go="c-btc">₿ 비트코인</button>
-  <button data-go="c-quant">📈 종목퀀트</button><button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-backtest">🧪 백테스트</button>
+  <button data-go="c-macro">🌐 거시</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
+  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-backtest">🧪 백테스트</button><button data-go="c-runs">🕘 실행기록</button>
 </nav>
 </div>
 
@@ -122,7 +125,6 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 
   <div class="card" id="c-pension">
     <h2>퇴직연금 주간 브리핑 <span class="badge" id="b-pension">확인 중</span></h2>
-    <p>8대 ETF와 비트코인 추세, 금리·크레딧, 리밸런싱 가이드를 만들어요. 매주 일요일 아침 9시에는 자동으로 와요.</p>
     <div id="pensionBody"></div>
     <details id="pfBox"><summary>보유 비중 · 한국 선행지표 수정</summary>
       <div id="wFields"></div>
@@ -148,17 +150,14 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 
   <div class="card" id="c-quant">
     <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
-    <p>종목코드나 티커를 넣고 누르면 7단계 분석 보고서가 텔레그램으로 와요.</p>
-    <label for="ticker">종목코드 / 티커</label>
-    <input id="ticker" placeholder="예: 069500, 005930, NVDA" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <button class="green" id="btn-quant" style="margin-top:8px">분석 시작</button>
     <div class="rlist" id="chips"></div>
     <div id="quantBody"></div>
-    <button class="green" id="btn-quant">분석 시작</button>
   </div>
 
   <div class="card" id="c-preclose">
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
-    <p>지금 시점의 선매수 판정과 통합 판정을 텔레그램으로 받아요. 매일 14:50 판정은 버튼 없이도 자동으로 와요.</p>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
     <div id="precloseBody"></div>
     <button id="btn-preclose">지금 판정 받기</button>
@@ -173,7 +172,6 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 
   <div class="card" id="c-backtest">
     <h2>백테스트 <span class="badge" id="b-backtest">확인 중</span></h2>
-    <p>결과 보고서는 실행 화면의 Artifacts와 텔레그램으로 와요. 10~20분 걸려요.</p>
     <div id="backtestBody"></div>
     <details><summary>설정 바꾸기</summary>
       <div class="row">
@@ -186,7 +184,7 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
   </div>
 
 
-  <div class="card">
+  <div class="card" id="c-runs">
     <h2>최근 실행 <button class="ghost" id="refreshBtn" style="width:auto;padding:0 14px">새로고침</button></h2>
     <ul class="runs" id="runs"><li class="muted">불러오는 중…</li></ul>
   </div>
@@ -301,7 +299,7 @@ async function loadRuns() {
 function renderChips() {
   const recent = store.get("recent", []).slice(0, 5);
   const names = store.get("qnames", {});
-  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 결과 요약 · 다시 분석은 아래 버튼)</div>` + recent.map(t =>
+  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 결과 요약 · 다시 분석은 위 버튼)</div>` + recent.map(t =>
     `<button class="ritem" data-t="${esc(t)}"><b>${esc(t)}</b>${names[t] ? ` <span>(${esc(names[t])})</span>` : ""}</button>`).join("") : "";
 }
 $("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
@@ -480,13 +478,15 @@ async function loadBacktest() {
   const s = await tryJson("backtest_state.json"), box = $("backtestBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
   const lines = (s.text || "").split("\n").filter(x => x.trim());
-  box.innerHTML = sumBox("🧪 최근 백테스트 결과", `<pre>${esc(lines.slice(0, 8).join("\n"))}</pre>`, s.updated, lines.length > 8 ? `<pre>${esc(lines.slice(8).join("\n"))}</pre>` : "");
+  box.innerHTML = sumBox("🧪 최근 백테스트 결과", `<pre>${esc(lines.slice(0, 4).join("\n"))}</pre>`, s.updated, lines.length > 4 ? `<pre>${esc(lines.slice(4).join("\n"))}</pre>` : "");
 }
 async function loadPreopen() {
   const s = await tryJson("preopen_state.json"), box = $("preopenBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
   box.innerHTML = sumBox("🌅 " + esc(s.head || "개장 전 청산 판단"), `<pre>${esc(s.text || "")}</pre>`, s.updated);
 }
+function setTopH() { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", (t.offsetHeight + 6) + "px"); }
+window.addEventListener("resize", setTopH);
 $("quick").addEventListener("click", e => {
   const b = e.target.closest("button[data-go]"); if (!b) return;
   const c = $(b.dataset.go); c.scrollIntoView({behavior: "smooth", block: "start"});
@@ -525,7 +525,7 @@ $("saveBtn").addEventListener("click", async () => {
 
 function tick() { const k = kst(); $("clock").textContent = `KST ${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; if (cfg && Object.keys(wf).length) badges(); }
 async function start() {
-  $("setupCard").hidden = true; $("app").hidden = false; $("quick").hidden = false; renderChips();
+  $("setupCard").hidden = true; $("app").hidden = false; $("quick").hidden = false; setTopH(); renderChips();
   try { if (!Object.keys(wf).length) await connect(); loadRuns(); loadAll(); }
   catch (e) { toast(explain(e), 6000); if (e.status === 401) { $("app").hidden = true; $("setupCard").hidden = false; } }
 }
