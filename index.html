@@ -184,6 +184,7 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
     <button class="amber" id="btn-backtest">백테스트 실행</button>
     <div id="gatesBody"></div>
     <button class="slate" id="btn-cycle" style="margin-top:8px">🔄 금리 사이클 자산배분 검증 (약 5분)</button>
+    <button class="slate" id="btn-crash" style="margin-top:8px">🛡 폭락 방어 장치 검증 (약 5분)</button>
     <button class="slate" id="btn-accum" style="margin-top:8px">🧺 바닥 매집 검증 실행 (8개 자산 · 약 5분)</button>
     <button class="slate" id="btn-gates" style="margin-top:8px">🪜 주봉 관문 검증 실행 (5개 자산 · 약 5분)</button>
   </div>
@@ -264,11 +265,11 @@ function badges() {
   for (const k of Object.keys(MATCH)) {
     const b = $("b-" + k) || {}, w = wf[k];
     if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true;
-      if (k === "gates") { $("btn-" + k).textContent = "🪜 주봉 관문 검증 — gates-study.yml을 올리면 켜져요"; $("btn-accum").disabled = true; $("btn-cycle").disabled = true; } continue; }
+      if (k === "gates") { $("btn-" + k).textContent = "🪜 주봉 관문 검증 — gates-study.yml을 올리면 켜져요"; $("btn-accum").disabled = true; $("btn-cycle").disabled = true; $("btn-crash").disabled = true; } continue; }
     const off = w.state !== "active";
     b.textContent = off ? "꺼져 있음" : "준비됨"; b.className = "badge " + (off ? "no" : "ok");
     $("btn-" + k).disabled = off || (k === "preclose" && inLockWindow());
-    if (k === "gates") { $("btn-accum").disabled = off; $("btn-cycle").disabled = off; }
+    if (k === "gates") { $("btn-accum").disabled = off; $("btn-cycle").disabled = off; $("btn-crash").disabled = off; }
   }
   $("lockMsg").hidden = !inLockWindow();
 }
@@ -499,7 +500,7 @@ async function loadGates() {
   const lines = (s.text || "").split("\n").filter(x => x.trim());
   const head = lines.find(x => x.startsWith("📌")) || lines[0] || "";
   const l0 = lines[0] || "";
-  const ttl = l0.startsWith("🔄") ? "🔄 금리 사이클 자산배분 검증" : l0.startsWith("🧺") ? "🧺 바닥 매집 검증" : "🪜 주봉 관문 검증";
+  const ttl = l0.startsWith("🛡") ? "🛡 폭락 방어 장치 검증" : l0.startsWith("🔄") ? "🔄 금리 사이클 자산배분 검증" : l0.startsWith("🧺") ? "🧺 바닥 매집 검증" : "🪜 주봉 관문 검증";
   box.innerHTML = sumBox(ttl, `<p style="margin:4px 0">${esc(head.replace("📌 ", ""))}</p>`, s.updated, `<pre>${esc(lines.slice(3).join("\n"))}</pre>`);
 }
 async function loadPreopen() {
@@ -543,6 +544,11 @@ $("btn-cycle").addEventListener("click", () => {
   const c = $("cost").value.trim() || "0.10";
   if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
   run("gates", {mode: "cycle", cost_pct: c, start: "2000-01-01"}, "btn-cycle");
+});
+$("btn-crash").addEventListener("click", () => {
+  const c = $("cost").value.trim() || "0.10";
+  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
+  run("gates", {mode: "crash", cost_pct: c, start: "2000-01-01"}, "btn-crash");
 });
 $("btn-accum").addEventListener("click", () => {
   const c = $("cost").value.trim() || "0.10";
