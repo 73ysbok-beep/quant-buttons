@@ -182,6 +182,8 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
     </details>
     <div style="height:10px"></div>
     <button class="amber" id="btn-backtest">백테스트 실행</button>
+    <div id="gatesBody"></div>
+    <button class="slate" id="btn-gates" style="margin-top:8px">🪜 주봉 관문 검증 실행 (5개 자산 · 약 5분)</button>
   </div>
 
 
@@ -202,7 +204,7 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, backtest:/backtest/i};
+const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, backtest:/backtest/i, gates:/gates/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -258,8 +260,9 @@ function renderMap(all) {
 }
 function badges() {
   for (const k of Object.keys(MATCH)) {
-    const b = $("b-" + k), w = wf[k];
-    if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true; continue; }
+    const b = $("b-" + k) || {}, w = wf[k];
+    if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true;
+      if (k === "gates") $("btn-" + k).textContent = "🪜 주봉 관문 검증 — gates-study.yml을 올리면 켜져요"; continue; }
     const off = w.state !== "active";
     b.textContent = off ? "꺼져 있음" : "준비됨"; b.className = "badge " + (off ? "no" : "ok");
     $("btn-" + k).disabled = off || (k === "preclose" && inLockWindow());
@@ -274,7 +277,7 @@ async function run(key, inputs = {}) {
   btn.disabled = true; btn.textContent = "요청 보내는 중…";
   try {
     await gh(`/repos/${cfg.repo}/actions/workflows/${w.id}/dispatches`, {method: "POST", body: JSON.stringify({ref: branch, inputs})});
-    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : key === "macro" ? "거시 리포트를 만들고 있어요. 1~2분 뒤 텔레그램과 이 화면에 반영돼요." : key === "btc" ? "비트코인 분석 중이에요. 3~5분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
+    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "gates" ? "주봉 관문 검증을 시작했어요. 5분쯤 뒤 텔레그램과 이 화면에 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : key === "macro" ? "거시 리포트를 만들고 있어요. 1~2분 뒤 텔레그램과 이 화면에 반영돼요." : key === "btc" ? "비트코인 분석 중이에요. 3~5분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
     pollUntil = Date.now() + 6 * 60e3; setTimeout(loadRuns, 4000);
   } catch (e) { toast(explain(e), 5000); }
   btn.textContent = label; badges();
@@ -421,12 +424,13 @@ async function loadBtc() {
   let html = `<div style="font-size:15px">반감기 <b style="color:#facc15;font-size:18px">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간</div>
     <div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>`;
   if (b && b.combo) {
-    const c = b.combo, sy = b.story || {}, pq = (b.quant && b.quant.pattern) || {};
+    const c = b.combo, sy = b.story || {}, pq = (b.quant && b.quant.pattern) || {}, gq = (b.quant && b.quant.gates) || {};
     const views = (sy.para || []).filter(x => x.startsWith("⏱") || x.startsWith("📅"));
     html += `<div class="kv"><div><span>종합 의견</span><b>${esc(c.opinion)}</b></div><div><span>점수 · 권장 비중</span><b>${c.total > 0 ? "+" : ""}${c.total} · ${c.weight}%</b></div></div>
       ${views.map(v => `<p class="lead" style="margin:4px 0">${esc(v.split(" — ")[0])}</p>`).join("")}
+      ${gq.summary ? `<p class="lead" style="margin:4px 0">🪜 주봉 관문: ${esc(gq.summary)}</p>` : ""}
       ${pq.summary ? `<p class="lead" style="margin:4px 0">📐 ${esc(pq.summary.replace("이 종목", "비트코인"))}</p>` : ""}
-      ${more((pq.svg ? `<div class="psvg">${pq.svg}</div>` : "") + legend + (sy.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(sy.checks))}
+      ${more((gq.svg ? `<div class="psvg">${gq.svg}</div>` : "") + (pq.svg ? `<div class="psvg">${pq.svg}</div>` : "") + legend + (sy.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(sy.checks))}
       <div class="t2">${esc(b.updated)} KST · ${ago(b.updated)} · 매주 일요일 자동</div>`;
   } else html += legend + '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
   $("btcBody").innerHTML = html;
@@ -454,8 +458,9 @@ function showQuant(t) {
     `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
      <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>
      ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}
-     ${h.pattern_svg ? `<div class="psvg">${h.pattern_svg}</div>` : ""}`, h.time,
-    (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
+     ${h.pattern_svg ? `<div class="psvg">${h.pattern_svg}</div>` : ""}
+     ${h.gates ? `<p style="margin:4px 0">🪜 <b>주봉 관문</b> ${esc(h.gates)}</p>` : ""}`, h.time,
+    (h.gates_svg ? `<div class="psvg">${h.gates_svg}</div>` : "") + (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
 }
 async function loadQuant() {
   const s = await tryJson("quant_state.json");
@@ -484,6 +489,13 @@ async function loadBacktest() {
   const lines = (s.text || "").split("\n").filter(x => x.trim());
   box.innerHTML = sumBox("🧪 최근 백테스트 결과", `<pre>${esc(lines.slice(0, 4).join("\n"))}</pre>`, s.updated, lines.length > 4 ? `<pre>${esc(lines.slice(4).join("\n"))}</pre>` : "");
 }
+async function loadGates() {
+  const s = await tryJson("gates_state.json"), box = $("gatesBody");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  const lines = (s.text || "").split("\n").filter(x => x.trim());
+  const head = lines.find(x => x.startsWith("📌")) || lines[0] || "";
+  box.innerHTML = sumBox("🪜 주봉 관문 검증", `<p style="margin:4px 0">${esc(head.replace("📌 ", ""))}</p>`, s.updated, `<pre>${esc(lines.slice(3).join("\n"))}</pre>`);
+}
 async function loadPreopen() {
   const s = await tryJson("preopen_state.json"), box = $("preopenBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
@@ -496,7 +508,7 @@ $("quick").addEventListener("click", e => {
   const c = $(b.dataset.go); c.scrollIntoView({behavior: "smooth", block: "start"});
   c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1200);
 });
-function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadBacktest(); }
+function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
@@ -515,6 +527,11 @@ $("btn-backtest").addEventListener("click", () => {
   const y = $("years").value.trim() || "10", c = $("cost").value.trim() || "0.01";
   if (!/^\d{1,2}$/.test(y) || !/^\d*\.?\d+$/.test(c)) { toast("기간과 비용 숫자를 확인해 주세요."); return; }
   run("backtest", {years: y, cost_pct: c});
+});
+$("btn-gates").addEventListener("click", () => {
+  const c = $("cost").value.trim() || "0.10";
+  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
+  run("gates", {cost_pct: c, start: "2000-01-01"});
 });
 $("refreshBtn").addEventListener("click", loadRuns);
 $("resetBtn").addEventListener("click", () => { $("repo").value = cfg ? cfg.repo : $("repo").value; $("token").value = ""; $("app").hidden = true; $("setupCard").hidden = false; });
