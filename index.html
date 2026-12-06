@@ -89,6 +89,13 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 .card{scroll-margin-top:var(--toph,110px)}
 .card>button,.card>div>button.slate2{min-height:48px;font-size:16px}
 .card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
+.p3wrap{max-height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.p3day{border-bottom:1px solid var(--line);padding:8px 8px 10px}.p3day:last-child{border-bottom:0}
+.p3date{font-weight:800;font-size:13px;margin-bottom:6px}
+.p3grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.p3c{background:#0f141b;border-radius:8px;padding:6px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.p3c b{color:var(--ink)}.p3c .h{font-size:11px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.p3ok{color:#86efac}.p3no{color:#fca5a5}.p3head{position:sticky;top:0;background:var(--card);display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:6px 8px;font-size:11px;font-weight:800;border-bottom:1px solid var(--line);z-index:1}
 .sybox{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);border-radius:12px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.6}
 .sybox p{margin:6px 0}.syh{font-weight:800;font-size:15.5px}.sybox summary{cursor:pointer;color:#a5b4fc;font-weight:700;margin-top:4px}.syc{margin-top:8px}.syc div{margin:5px 0}
 </style>
@@ -169,8 +176,9 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
   <div class="card" id="c-paper">
     <h2>삼성·하이닉스 3단계 모의 <span class="badge" id="b-paper">기록 중</span></h2>
     <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 시가. 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
+    <div id="paperDays"></div>
     <div id="paperBody"></div>
-    <button class="slate" id="btn-paperload">기록 새로 읽기</button>
+    <button class="slate" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
   </div>
 
   <div class="card" id="c-backtest">
@@ -525,10 +533,18 @@ async function loadPaper() {
     <tr><td>2단계 19:30 보유/매도 판단</td>${st.map(x => `<td class="r">${pc(x.stage2)}</td>`).join("")}</tr>
     <tr><td>19:30 애프터 매수 → 시가 상승 (선물 상승일)</td>${st.map(x => `<td class="r">${pc(x.after_only)}</td>`).join("")}</tr>
     <tr class="eff"><td>모의 누적(3단계 · 비용 차감)</td>${st.map(x => `<td class="r">${x.ret3_sum == null ? "—" : (x.ret3_sum > 0 ? "+" : "") + x.ret3_sum + "%"}</td>`).join("")}</tr></table>`;
-  const rc = (s.recent || []).map(r => {
-    const res = Object.entries(r.res || {}).map(([n, v]) => v == null ? "" : `${n.replace("SK", "")} ${v > 0 ? "+" : ""}${v}%`).filter(Boolean).join(" · ");
-    return `<li>${esc((r.date || "").slice(5))} ${esc(r.time || "")} · 점수 ${r.score == null ? "—" : (r.score > 0 ? "+" : "") + r.score}${r.buy ? " 🟢매수" : ""} · 선물 ${r.nq == null ? "—" : (r.nq > 0 ? "+" : "") + r.nq + "%"} → ${esc(r.stage2 || "—")}${res ? " · 애프터→시가 " + esc(res) : ""}</li>`; }).join("");
-  box.innerHTML = sumBox("🌙 단계별 적중률", tb, s.updated, rc ? `<ul class="rbw">${rc}</ul>` : "");
+  box.innerHTML = sumBox("📊 누적 현황 · 단계별 적중률", tb, s.updated);
+  const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v + "%";
+  const mark = v => v == null ? "" : (v ? ' <span class="p3ok">✅</span>' : ' <span class="p3no">❌</span>');
+  const won = v => v == null ? "—" : Math.round(v).toLocaleString();
+  const days = (s.recent || []).map(r => {
+    const st = Object.entries(r.stocks || {});
+    const c1 = `<div class="p3c"><div class="h">① 14:50 판정</div>점수 <b>${r.score == null ? "—" : (r.score > 0 ? "+" : "") + r.score}</b><br>${r.buy ? '<b class="p3ok">🟢 매수(종가)</b>' : "관망 · 매수 없음"}<br>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} ${won(v.close)}`).join("<br>")}</div>`;
+    const c2 = `<div class="p3c"><div class="h">② ${esc(r.time || "19:30")} 애프터</div>선물 <b>${sg(r.nq)}</b> → <b class="${r.stage2 === "보유" ? "p3ok" : "p3no"}">${esc(r.stage2 || "—")}</b><br>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} ${won(v.nxt)} (${sg(v.after_chg)})`).join("<br>")}</div>`;
+    const c3 = r.next_date ? `<div class="p3c"><div class="h">③ ${esc(r.next_date.slice(5))} 09:07 시가</div>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} 시가 ${sg(v.gap)}${mark(r.buy ? v.hit1 : null)}<br>&nbsp;애프터→시가 ${sg(v.after_to_open)}${r.buy && v.r3 != null ? `<br>&nbsp;모의 <b class="${v.r3 > 0 ? "p3ok" : "p3no"}">${sg(v.r3)}</b>` : ""}`).join("<br>")}</div>`
+      : `<div class="p3c"><div class="h">③ 다음 날 09:07</div>시가 기록 대기 중</div>`;
+    return `<div class="p3day"><div class="p3date">${esc(r.date)}</div><div class="p3grid">${c1}${c2}${c3}</div></div>`; }).join("");
+  $("paperDays").innerHTML = days ? `<div class="p3date" style="margin-top:6px">📅 일일 진행 현황</div><div class="p3wrap" style="margin-bottom:10px"><div class="p3head"><span>① 15시 판정</span><span>② 19:30 판단</span><span>③ 다음 날 결과</span></div>${days}</div>` : "";
 }
 $("btn-paperload").addEventListener("click", () => { loadPaper(); toast("기록을 다시 읽었어요."); });
 function setTopH() { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", (t.offsetHeight + 6) + "px"); }
