@@ -134,14 +134,27 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 
 <div class="card" id="setupCard" hidden>
   <h2>처음 한 번만 설정해요</h2>
-  <p>GitHub 토큰은 이 휴대폰 브라우저에만 저장되고, GitHub 말고는 어디에도 보내지 않아요.</p>
+  <p>GitHub 토큰은 이 기기 브라우저에만 저장되고, GitHub 말고는 어디에도 보내지 않아요. 잠금 비밀번호를 정하면 토큰이 비밀번호로 암호화돼 저장돼요.</p>
   <label for="repo">저장소 (소유자/이름)</label>
   <input id="repo" value="73ysbok-beep/kospi_bot" autocapitalize="off" autocomplete="off" spellcheck="false">
   <label for="token">GitHub 토큰</label>
   <input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocomplete="off" spellcheck="false">
+  <label for="pin1">잠금 비밀번호 (선택 · 여러 사람이 쓰는 기기라면 꼭 설정)</label>
+  <input id="pin1" type="password" placeholder="비워 두면 잠금 없이 사용" autocomplete="new-password">
+  <input id="pin2" type="password" placeholder="비밀번호 한 번 더" autocomplete="new-password" style="margin-top:6px">
   <div style="height:12px"></div>
   <button id="saveBtn">저장하고 연결 확인</button>
   <div class="err" id="setupErr"></div>
+</div>
+
+<div class="card" id="lockCard" hidden>
+  <h2>🔒 잠겨 있어요</h2>
+  <p>이 기기에 설정한 비밀번호를 입력하면 열려요.</p>
+  <input id="pinIn" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <div style="height:10px"></div>
+  <button id="unlockBtn">열기</button>
+  <div class="err" id="lockErr"></div>
+  <button class="ghost" id="forgotBtn" style="margin-top:10px">비밀번호를 잊었어요 (토큰 다시 입력)</button>
 </div>
 
 <div id="app" hidden>
@@ -228,6 +241,15 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
   <details class="card"><summary>설정 · 워크플로 연결 확인</summary>
     <div id="wfMap" class="muted" style="margin:8px 0"></div>
     <button class="ghost" id="resetBtn">토큰 다시 입력하기</button>
+    <div style="height:12px"></div>
+    <b>🔒 이 기기 잠금</b> <span class="muted" id="lockState"></span>
+    <input id="pinSet1" type="password" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password" style="margin-top:6px">
+    <input id="pinSet2" type="password" placeholder="새 비밀번호 한 번 더" autocomplete="new-password" style="margin-top:6px">
+    <div class="row" style="margin-top:8px">
+      <button class="slate" id="pinSetBtn">잠금 설정·변경</button>
+      <button class="ghost" id="pinOffBtn">잠금 해제</button>
+    </div>
+    <button class="ghost" id="lockNowBtn" style="margin-top:8px">지금 잠그기</button>
   </details>
 </div>
 <div id="toast"></div>
@@ -616,24 +638,77 @@ $("btn-accum").addEventListener("click", () => {
 });
 $("refreshBtn").addEventListener("click", loadRuns);
 $("resetBtn").addEventListener("click", () => { $("repo").value = cfg ? cfg.repo : $("repo").value; $("token").value = ""; $("app").hidden = true; $("setupCard").hidden = false; });
+// ---- 잠금 비밀번호: 토큰을 비밀번호로 암호화해 이 기기에만 저장 (PBKDF2 → AES-GCM). 비밀번호 없이는 토큰을 꺼낼 수 없음
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pinKey(pin, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+async function sealToken(token, pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, await pinKey(pin, salt), new TextEncoder().encode(token));
+  return {salt: b64(salt), iv: b64(iv), ct: b64(ct)};
+}
+async function openToken(enc, pin) {
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: ub64(enc.iv)}, await pinKey(pin, ub64(enc.salt)), ub64(enc.ct));
+  return new TextDecoder().decode(pt);
+}
+const isLocked = () => !!(store.get("cfg", null) || {}).enc;
+function showLock() { $("setupCard").hidden = true; $("app").hidden = true; $("quick").hidden = true; $("lockCard").hidden = false; $("pinIn").value = ""; $("lockErr").textContent = ""; setTimeout(() => $("pinIn").focus(), 50); }
+function lockNow() { location.reload(); }                       // 메모리의 토큰을 지우고 잠금 화면으로
+function lockStateText() { const t = $("lockState"); if (t) t.textContent = isLocked() ? "· 설정됨 (10분 쉬면 자동 잠금)" : "· 꺼짐"; $("lockNowBtn").hidden = !isLocked(); $("pinOffBtn").hidden = !isLocked(); }
+$("unlockBtn").addEventListener("click", async () => {
+  const saved = store.get("cfg", null), pin = $("pinIn").value;
+  if (!saved || !saved.enc || !pin) return;
+  $("unlockBtn").disabled = true;
+  try { cfg = {repo: saved.repo, token: await openToken(saved.enc, pin)}; $("lockCard").hidden = true; $("repo").value = cfg.repo; start(); }
+  catch (e) { $("lockErr").textContent = "비밀번호가 맞지 않아요."; }
+  $("unlockBtn").disabled = false;
+});
+$("pinIn").addEventListener("keydown", e => { if (e.key === "Enter") $("unlockBtn").click(); });
+$("forgotBtn").addEventListener("click", () => { if (!confirmReset()) return; store.set("cfg", {repo: (store.get("cfg", {}) || {}).repo || ""}); location.reload(); });
+function confirmReset() { $("lockErr").textContent = "저장된 토큰을 지웠어요. 토큰을 다시 입력해 주세요."; return true; }
+$("pinSetBtn").addEventListener("click", async () => {
+  const a = $("pinSet1").value, b = $("pinSet2").value;
+  if (!cfg || !cfg.token) { toast("먼저 연결해 주세요."); return; }
+  if (a.length < 4) { toast("비밀번호는 4자 이상으로 해 주세요."); return; }
+  if (a !== b) { toast("두 비밀번호가 달라요."); return; }
+  store.set("cfg", {repo: cfg.repo, enc: await sealToken(cfg.token, a)});
+  $("pinSet1").value = $("pinSet2").value = ""; lockStateText(); toast("잠금을 설정했어요. 다음부터 비밀번호로 열려요.");
+});
+$("pinOffBtn").addEventListener("click", () => {
+  if (!cfg || !cfg.token) return;
+  store.set("cfg", {repo: cfg.repo, token: cfg.token}); lockStateText(); toast("잠금을 해제했어요.");
+});
+$("lockNowBtn").addEventListener("click", lockNow);
+// 자동 잠금: 잠금 모드에서 10분 동안 조작이 없거나, 다른 앱으로 갔다가 10분 뒤 돌아오면 다시 잠금
+let lastAct = Date.now(), hiddenAt = 0;
+["click", "keydown", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, {passive: true}));
+setInterval(() => { if (isLocked() && cfg && cfg.token && Date.now() - lastAct > 10 * 60e3) lockNow(); }, 30e3);
+document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else if (isLocked() && cfg && cfg.token && hiddenAt && Date.now() - hiddenAt > 10 * 60e3) lockNow(); });
+
 $("saveBtn").addEventListener("click", async () => {
   const repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), token = $("token").value.trim();
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $("setupErr").textContent = "저장소와 토큰을 모두 입력해 주세요."; return; }
+  const p1 = $("pin1").value, p2 = $("pin2").value;
+  if (p1 && p1.length < 4) { $("setupErr").textContent = "잠금 비밀번호는 4자 이상으로 해 주세요."; return; }
+  if (p1 !== p2) { $("setupErr").textContent = "두 비밀번호가 달라요."; return; }
   cfg = {repo, token}; $("saveBtn").disabled = true; $("setupErr").textContent = "";
-  try { await connect(); store.set("cfg", cfg); start(); }
+  try { await connect(); store.set("cfg", p1 ? {repo, enc: await sealToken(token, p1)} : cfg); $("pin1").value = $("pin2").value = ""; start(); }
   catch (e) { $("setupErr").textContent = explain(e); }
   $("saveBtn").disabled = false;
 });
 
 function tick() { const k = kst(); $("clock").textContent = `KST ${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; if (cfg && Object.keys(wf).length) badges(); }
 async function start() {
-  $("setupCard").hidden = true; $("app").hidden = false; $("quick").hidden = false; setTopH(); renderChips();
+  $("setupCard").hidden = true; $("lockCard").hidden = true; $("app").hidden = false; $("quick").hidden = false; setTopH(); renderChips(); lockStateText();
   try { if (!Object.keys(wf).length) await connect(); loadRuns(); loadAll(); }
   catch (e) { toast(explain(e), 6000); if (e.status === 401) { $("app").hidden = true; $("setupCard").hidden = false; } }
 }
 tick(); setInterval(tick, 20000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg) { tick(); loadRuns(); loadAll(); } });
-if (cfg && cfg.token) { $("repo").value = cfg.repo; start(); } else { $("setupCard").hidden = false; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg && cfg.token) { tick(); loadRuns(); loadAll(); } });
+if (cfg && cfg.enc) { cfg = null; showLock(); }
+else if (cfg && cfg.token) { $("repo").value = cfg.repo; start(); } else { if (cfg && cfg.repo) $("repo").value = cfg.repo; cfg = null; $("setupCard").hidden = false; }
 }
 </script>
 </body>
