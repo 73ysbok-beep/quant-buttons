@@ -84,7 +84,8 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
   #app:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
   #app>.card{margin-bottom:0}
   #c-macro,#c-paper,#app>details{grid-column:1/-1}
-  #c-paper{display:grid;grid-template-columns:1.5fr 1fr;column-gap:16px;align-items:start}
+  #app:not([hidden]){grid-auto-flow:row dense}
+  #c-paper{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   #c-paper>h2,#c-paper>p,#c-paper>button{grid-column:1/-1}
   #paperDays .p3wrap{max-height:62vh}
   #c-paper .p3c{font-size:13px}#c-paper .p3c .h{font-size:12.5px}#c-paper .p3head{font-size:12.5px}
@@ -93,6 +94,7 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 @media (min-width:1500px){
   main{max-width:1680px}
   #app:not([hidden]){grid-template-columns:repeat(3,1fr)}
+  #c-paper{grid-column:span 2}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .psvg{margin:8px 0;border-radius:10px;overflow:hidden}.psvg svg{display:block;width:100%;height:auto}
