@@ -394,7 +394,7 @@ async function loadMacro() {
       <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
       <div class="cnote">지금 <b style="color:${col}">${esc(st.code)} ${esc(st.name)}</b> → 다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
     const sy = m.story || {};
-    box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}
+    box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}${m.guard && m.guard.on && !(m.changes || []).some(c => c.includes("긴급")) ? `<div class="malert">🛡 긴급 모드 켜짐${m.guard.since ? " (" + esc(m.guard.since) + "부터)" : ""} — 주식을 절반으로 줄인 비중이에요</div>` : ""}
       <div class="mstage"><div class="mcode" style="color:${col}">${esc(st.code)}</div><div><div style="font-weight:700;font-size:17px">${esc(st.name)}</div>
       <span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div></div>
       ${cyc}
