@@ -102,7 +102,7 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
 </header>
 <nav class="quick" id="quick" hidden>
   <button data-go="c-macro">🌐 거시</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
-  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-backtest">🧪 백테스트</button><button data-go="c-runs">🕘 실행기록</button>
+  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-backtest">🧪 백테스트</button><button data-go="c-runs">🕘 실행기록</button>
 </nav>
 </div>
 
@@ -164,6 +164,13 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
     <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
     <div id="preopenBody"></div>
     <button class="slate" id="btn-preopen">아침 청산 알림 받기</button>
+  </div>
+
+  <div class="card" id="c-paper">
+    <h2>삼성·하이닉스 3단계 모의 <span class="badge" id="b-paper">기록 중</span></h2>
+    <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 시가. 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
+    <div id="paperBody"></div>
+    <button class="slate" id="btn-paperload">기록 새로 읽기</button>
   </div>
 
   <div class="card" id="c-backtest">
@@ -507,6 +514,23 @@ async function loadPreopen() {
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
   box.innerHTML = sumBox("🌅 " + esc(s.head || "개장 전 청산 판단"), `<pre>${esc(s.text || "")}</pre>`, s.updated);
 }
+async function loadPaper() {
+  const s = await tryJson("paper_state.json"), box = $("paperBody"), b = $("b-paper");
+  if (!s || s.__perm) { box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 거래일 19:30부터 쌓여요.</p>'; return; }
+  b.textContent = `${s.days}/${s.target}일`; b.className = "badge " + (s.days >= s.target ? "ok" : "");
+  const pc = r => !r || !r.n ? "—" : `${r.hit}/${r.n}일 <b>${r.pct}%</b>`;
+  const st = Object.values(s.stocks || {});
+  const tb = `<table class="rbt"><tr><th>맞힌 날</th>${st.map(x => `<th class="r">${esc(x.name)}</th>`).join("")}</tr>
+    <tr><td>1단계 14:50 매수 → 다음 날 시가 상승</td>${st.map(x => `<td class="r">${pc(x.stage1)}</td>`).join("")}</tr>
+    <tr><td>2단계 19:30 보유/매도 판단</td>${st.map(x => `<td class="r">${pc(x.stage2)}</td>`).join("")}</tr>
+    <tr><td>19:30 애프터 매수 → 시가 상승 (선물 상승일)</td>${st.map(x => `<td class="r">${pc(x.after_only)}</td>`).join("")}</tr>
+    <tr class="eff"><td>모의 누적(3단계 · 비용 차감)</td>${st.map(x => `<td class="r">${x.ret3_sum == null ? "—" : (x.ret3_sum > 0 ? "+" : "") + x.ret3_sum + "%"}</td>`).join("")}</tr></table>`;
+  const rc = (s.recent || []).map(r => {
+    const res = Object.entries(r.res || {}).map(([n, v]) => v == null ? "" : `${n.replace("SK", "")} ${v > 0 ? "+" : ""}${v}%`).filter(Boolean).join(" · ");
+    return `<li>${esc((r.date || "").slice(5))} ${esc(r.time || "")} · 점수 ${r.score == null ? "—" : (r.score > 0 ? "+" : "") + r.score}${r.buy ? " 🟢매수" : ""} · 선물 ${r.nq == null ? "—" : (r.nq > 0 ? "+" : "") + r.nq + "%"} → ${esc(r.stage2 || "—")}${res ? " · 애프터→시가 " + esc(res) : ""}</li>`; }).join("");
+  box.innerHTML = sumBox("🌙 단계별 적중률", tb, s.updated, rc ? `<ul class="rbw">${rc}</ul>` : "");
+}
+$("btn-paperload").addEventListener("click", () => { loadPaper(); toast("기록을 다시 읽었어요."); });
 function setTopH() { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", (t.offsetHeight + 6) + "px"); }
 window.addEventListener("resize", setTopH);
 $("quick").addEventListener("click", e => {
@@ -514,7 +538,7 @@ $("quick").addEventListener("click", e => {
   const c = $(b.dataset.go); c.scrollIntoView({behavior: "smooth", block: "start"});
   c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1200);
 });
-function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadBacktest(); loadGates(); }
+function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
