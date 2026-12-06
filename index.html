@@ -621,6 +621,7 @@ async function loadPaper() {
   const st = Object.values(s.stocks || {});
   const tb = `<table class="rbt"><tr><th>맞힌 날</th>${st.map(x => `<th class="r">${esc(x.name)}</th>`).join("")}</tr>
     <tr><td>1단계 14:50 매수 → 다음 날 시가 상승</td>${st.map(x => `<td class="r">${pc(x.stage1)}</td>`).join("")}</tr>
+    <tr><td>14:50 하락 신호(−3↓) → 다음 날 시가 하락</td>${st.map(x => `<td class="r">${pc(x.down)}</td>`).join("")}</tr>
     <tr><td>2단계 19:30 보유/매도 판단</td>${st.map(x => `<td class="r">${pc(x.stage2)}</td>`).join("")}</tr>
     <tr><td>19:30 애프터 매수 → 시가 상승 (선물 상승일)</td>${st.map(x => `<td class="r">${pc(x.after_only)}</td>`).join("")}</tr>
     <tr class="eff"><td>모의 누적(3단계 · 비용 차감)</td>${st.map(x => `<td class="r">${x.ret3_sum == null ? "—" : (x.ret3_sum > 0 ? "+" : "") + x.ret3_sum + "%"}</td>`).join("")}</tr></table>`;
@@ -630,9 +631,9 @@ async function loadPaper() {
   const won = v => v == null ? "—" : Math.round(v).toLocaleString();
   const days = (s.recent || []).map(r => {
     const st = Object.entries(r.stocks || {});
-    const c1 = `<div class="p3c"><div class="h">① 14:50 판정</div>점수 <b>${r.score == null ? "—" : (r.score > 0 ? "+" : "") + r.score}</b><br>${r.buy ? '<b class="p3ok">🟢 매수(종가)</b>' : "관망 · 매수 없음"}<br>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} ${won(v.close)}`).join("<br>")}</div>`;
+    const c1 = `<div class="p3c"><div class="h">① 14:50 판정</div>점수 <b>${r.score == null ? "—" : (r.score > 0 ? "+" : "") + r.score}</b><br>${r.buy ? '<b class="p3ok">🟢 매수(종가)</b>' : (r.down ? '<b class="p3no">🔴 하락 신호(기록만)</b>' : "관망 · 매수 없음")}<br>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} ${won(v.close)}`).join("<br>")}</div>`;
     const c2 = `<div class="p3c"><div class="h">② ${esc(r.time || "19:30")} 애프터</div>선물 <b>${sg(r.nq)}</b> → <b class="${r.stage2 === "보유" ? "p3ok" : "p3no"}">${esc(r.stage2 || "—")}</b><br>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} ${won(v.nxt)} (${sg(v.after_chg)})`).join("<br>")}</div>`;
-    const c3 = r.next_date ? `<div class="p3c"><div class="h">③ ${esc(r.next_date.slice(5))} 09:07 시가</div>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} 시가 ${sg(v.gap)}${mark(r.buy ? v.hit1 : null)}<br>&nbsp;애프터→시가 ${sg(v.after_to_open)}${r.buy && v.r3 != null ? `<br>&nbsp;모의 <b class="${v.r3 > 0 ? "p3ok" : "p3no"}">${sg(v.r3)}</b>` : ""}`).join("<br>")}</div>`
+    const c3 = r.next_date ? `<div class="p3c"><div class="h">③ ${esc(r.next_date.slice(5))} 09:07 시가</div>${st.map(([n, v]) => `${esc(n.replace("SK", ""))} 시가 ${sg(v.gap)}${mark((r.buy || r.down) ? v.hit1 : null)}<br>&nbsp;애프터→시가 ${sg(v.after_to_open)}${r.buy && v.r3 != null ? `<br>&nbsp;모의 <b class="${v.r3 > 0 ? "p3ok" : "p3no"}">${sg(v.r3)}</b>` : ""}`).join("<br>")}</div>`
       : `<div class="p3c"><div class="h">③ 다음 날 09:07</div>시가 기록 대기 중</div>`;
     return `<div class="p3day"><div class="p3date">${esc(r.date)}</div><div class="p3grid">${c1}${c2}${c3}</div></div>`; }).join("");
   $("paperDays").innerHTML = days ? `<div class="p3date" style="margin-top:6px">📅 일일 진행 현황</div><div class="p3wrap" style="margin-bottom:10px"><div class="p3head"><span>① 15시 판정</span><span>② 19:30 판단</span><span>③ 다음 날 결과</span></div>${days}</div>` : "";
