@@ -81,7 +81,7 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
   main .top{margin:0 -24px 14px;padding:8px 24px}
   .top .quick{grid-template-columns:repeat(8,1fr);gap:6px}.top .quick button{min-height:32px;font-size:13px}
   #setupCard{max-width:560px;margin:0 auto 12px}
-  #app:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #app:not([hidden]){display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
   #app>.card{margin-bottom:0}
   #c-macro,#c-paper,#app>details{grid-column:1/-1}
   #app:not([hidden]){grid-auto-flow:row dense}
@@ -93,8 +93,6 @@ details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:
 }
 @media (min-width:1500px){
   main{max-width:1680px}
-  #app:not([hidden]){grid-template-columns:repeat(3,1fr)}
-  #c-paper{grid-column:span 2}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .psvg{margin:8px 0;border-radius:10px;overflow:hidden}.psvg svg{display:block;width:100%;height:auto}
