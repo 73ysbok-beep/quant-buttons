@@ -71,9 +71,10 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
 details#pfBox summary,details#cycBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
-.cwt{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.cwt th,.cwt td{padding:5px 3px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
-.cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal}.cwt th{color:var(--muted);font-weight:600}
-.cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
+.cwt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
+.cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:12.5px}.cwt td:first-child span{display:block;font-size:10.5px;color:var(--muted);line-height:1.2}
+.cwt th{color:var(--muted);font-weight:600;font-size:11.5px}
+.cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt tr.now td span{color:#c7d2fe}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)}.chk input{width:22px;min-height:22px}
@@ -476,22 +477,36 @@ const CYC_W = [["1-1","인상 개시",20,13,16,5,46],["1-2","인상 가속",20,1
   ["2-1","첫 동결",50,23,6,11,10],["2-2","동결 지속",60,19,6,11,4],["2-3","인하 준비",63,12,14,10,0],
   ["3-1","첫 인하",48,22,15,15,0],["3-2","인하 확산 ⚠️",40,23,26,11,0],["3-3","인하 후 미세 재인상",50,3,16,11,20],
   ["4-1","인하 후 동결",40,13,6,7,34],["4-2","인상 예고",40,13,6,11,30],["C-1","위기 발발",0,43,16,1,40],["C-2","위기 후 회복",57,3,25,15,0]];
+let CYC_M = null, CYC_SPLIT = null;
+function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·나스닥·다우 비율대로 나눔(봇이 실제로 쓰는 방식)
+  const g = n => (rows || []).filter(r => r.name.includes(n)).reduce((t, r) => t + (r.cur || 0), 0);
+  const sp = g("미국S&P500"), nq = g("나스닥"), dw = g("다우"), t = sp + nq + dw;
+  return t > 0 ? [sp / t, nq / t, dw / t] : [1, 0, 0];
+}
+function setCycSplit(rows) { CYC_SPLIT = eqSplit(rows); renderCycleTable(null); }
 function renderCycleTable(m) {
+  if (m) CYC_M = m; m = CYC_M;
   const code = m && m.stage ? m.stage.code : null;
-  const max = [2, 3, 4, 5, 6].map(i => Math.max(...CYC_W.map(r => r[i])));
-  const rows = CYC_W.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td>${r[0]} ${esc(r[1])}${r[0] === code ? " ◀ 지금" : ""}</td>${
-    [2, 3, 4, 5, 6].map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}</tr>`).join("");
+  const sp = CYC_SPLIT || [1, 0, 0];
+  const split = v => sp.map(x => Math.round(v * x));
+  const rowsV = CYC_W.map(r => [r[0], r[1], ...split(r[2]), r[3], r[4], r[5], r[6]]);
+  const max = [2, 3, 4, 5, 6, 7, 8].map(i => Math.max(...rowsV.map(r => r[i])));
+  const H = `<tr><th>단계</th><th>S&amp;P</th><th>나스닥</th><th>다우</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>`;
+  const rows = rowsV.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td><b>${r[0]}</b><span>${esc(r[1])}</span></td>${
+    [2, 3, 4, 5, 6, 7, 8].map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}</tr>`).join("");
   let now = "";
   if (m && m.weights) {
     const f = m.weights.final || {}, p = m.weights.pension || {};
     const v = x => x === undefined || x === null ? "–" : (+x).toFixed(1).replace(/\.0$/, "");
-    now = `<table class="cwt" style="margin-top:10px"><tr><th>지금 실제 목표</th><th>주식</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>
-      <tr><td>거시경제 봇 (전체)</td><td>${v(f.VOO)}</td><td>${v(f.TLT)}</td><td>${v(f.GLD)}</td><td>${v(f.BTC)}</td><td>${v(f.SGOV)}</td></tr>
-      <tr><td>퇴직연금 브리핑</td><td>${v(p.VOO)}</td><td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>–</td><td>${v(p.SGOV)}</td></tr></table>
+    const e3 = x => sp.map(k => v(x * k));
+    now = `<table class="cwt" style="margin-top:10px"><tr><th>실제 목표</th><th>S&amp;P</th><th>나스닥</th><th>다우</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>
+      <tr><td>거시경제 봇</td>${e3(f.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(f.TLT)}</td><td>${v(f.GLD)}</td><td>${v(f.BTC)}</td><td>${v(f.SGOV)}</td></tr>
+      <tr><td>퇴직연금</td>${e3(p.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>–</td><td>${v(p.SGOV)}</td></tr></table>
       <p class="muted" style="margin:6px 0 0">퇴직연금: BTC 불가·위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
   }
-  $("cycTable").innerHTML = `<table class="cwt"><tr><th>단계</th><th>주식</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>${rows}</table>
-    <p class="muted" style="margin:6px 0 0">단위 %. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
+  const pct = sp.map(x => Math.round(x * 100));
+  $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
+    <p class="muted" style="margin:6px 0 0">단위 %. 봇은 단계별로 '주식' 전체 비중만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
 }
 renderCycleTable(null);
 
@@ -573,6 +588,7 @@ async function loadPension() {
   const s = await tryJson("pension_state.json"), box = $("pensionBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
   const A = s.actions || [], R = s.rebal || null;
+  try { setCycSplit(R && R.rows); } catch (e) {}
   let rb = "";
   if (R && R.rows && R.rows.length) {
     const f = v => (Math.round(v * 10) / 10) + "%";
