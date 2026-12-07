@@ -69,6 +69,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
+small.u{display:block;font-size:.82em;font-weight:500;opacity:.85;line-height:1.15}
+.rbt.nums td.r{font-size:15.5px}.rbt.nums th{vertical-align:bottom;line-height:1.25}.rbt.nums td:first-child{width:46%;line-height:1.35}.rbt .tag{font-size:11.5px;white-space:nowrap}
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
 details#pfBox summary,details#cycBox summary,details#verBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
 .cwt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px 5px 4px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
@@ -512,7 +514,7 @@ function renderCycleTable(m) {
   const rowsV = CYC_W.map(r => { const [e, t, g, c] = nb(r); return [r[0], r[1], ...round100([...sp.map(k => e * k), t, g, c])]; });
   const IDX = [2, 3, 4, 5, 6, 7];
   const max = IDX.map(i => Math.max(...rowsV.map(r => r[i])));
-  const H = `<tr><th>단계</th><th>S&amp;P</th><th>나스닥</th><th>다우</th><th>장기채</th><th>금</th><th>현금</th></tr>`;
+  const H = `<tr><th>단계</th>${["S&amp;P", "나스닥", "다우", "장기채", "금", "현금"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>`;
   const rows = rowsV.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td><b>${r[0]}</b><span>${esc(r[1])}</span></td>${
     IDX.map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}</tr>`).join("");
   let now = "";
@@ -521,14 +523,14 @@ function renderCycleTable(m) {
     const v = x => x === undefined || x === null ? "–" : (+x).toFixed(1).replace(/\.0$/, "");
     const e3 = x => sp.map(k => v(x * k));
     const kb = 100 / (100 - (f.BTC || 0));
-    now = `<table class="cwt" style="margin-top:10px"><tr><th>실제 목표</th><th>S&amp;P</th><th>나스닥</th><th>다우</th><th>장기채</th><th>금</th><th>현금</th></tr>
+    now = `<table class="cwt" style="margin-top:10px"><tr><th>실제 목표</th>${["S&amp;P", "나스닥", "다우", "장기채", "금", "현금"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>
       <tr><td>거시경제 봇</td>${e3((f.VOO || 0) * kb).map(x => `<td>${x}</td>`).join("")}<td>${v((f.TLT || 0) * kb)}</td><td>${v((f.GLD || 0) * kb)}</td><td>${v((f.SGOV || 0) * kb)}</td></tr>
       <tr><td>퇴직연금</td>${e3(p.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>${v(p.SGOV)}</td></tr></table>
       <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금: 위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
   }
   const pct = sp.map(x => Math.round(x * 100));
   $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:15px">단위 %. 봇은 단계별로 '주식' 전체 비중만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. BTC는 따로 관리해서 빼고, 나머지를 합 100%로 다시 나눴어요. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
+    <p class="muted" style="margin:6px 0 0;font-size:15px">봇은 단계별로 '주식' 전체 비중만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. BTC는 따로 관리해서 빼고, 나머지를 합 100%로 다시 나눴어요. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
 }
 renderCycleTable(null);
 
@@ -613,13 +615,13 @@ async function loadPension() {
   try { setCycSplit(R && R.rows); } catch (e) {}
   let rb = "";
   if (R && R.rows && R.rows.length) {
-    const f = v => (Math.round(v * 10) / 10) + "%";
+    const f = v => String(Math.round(v * 10) / 10);
     const tr = R.rows.map(r => { const d = Math.round((r.tgt - r.cur) * 10) / 10;
-      return `<tr><td>${esc(r.name)} <span style="font-size:11px;color:${r.cls === "risk" ? "#fca5a5" : "#86efac"}">${r.cls === "risk" ? "위험" : "안전"}</span></td><td class="r">${f(r.cur)}</td><td class="r"><b>${f(r.tgt)}</b></td><td class="r" style="color:${d > 0 ? "#86efac" : d < 0 ? "#fca5a5" : "var(--muted)"}">${d > 0 ? "+" : ""}${d === 0 ? "–" : d + "%p"}</td></tr>`; }).join("");
+      return `<tr><td>${esc(r.name)} <span class="tag" style="color:${r.cls === "risk" ? "#fca5a5" : "#86efac"}">${r.cls === "risk" ? "위험" : "안전"}</span></td><td class="r">${f(r.cur)}</td><td class="r"><b>${f(r.tgt)}</b></td><td class="r" style="color:${d > 0 ? "#86efac" : d < 0 ? "#fca5a5" : "var(--muted)"}">${d > 0 ? "+" : ""}${d === 0 ? "–" : d}</td></tr>`; }).join("");
     const e = R.eff;
-    const effRow = e ? `<tr class="eff"><td>실질 주식(혼합형 절반 포함)</td><td class="r">${f(e.cur.eq)}</td><td class="r"><b>${f(e.tgt.eq)}</b></td><td class="r">목표 ${f(e.goal.eq)}</td></tr>` : "";
+    const effRow = e ? `<tr class="eff"><td>실질 주식(혼합형 절반 포함)</td><td class="r">${f(e.cur.eq)}</td><td class="r"><b>${f(e.tgt.eq)}</b></td><td class="r">목표<br>${f(e.goal.eq)}</td></tr>` : "";
     rb = `<div class="rb"><b>⚖️ 자산 리밸런싱</b><ul class="rbw">${(R.reasons || []).map(x => `<li>${esc(x.replace(/^금리 사이클 .*? 단계 — /, "단계 "))}</li>`).join("")}</ul>
-      <table class="rbt"><tr><th>종목</th><th class="r">현재</th><th class="r">추천</th><th class="r">변화</th></tr>${tr}${effRow}</table></div>`;
+      <table class="rbt nums"><tr><th>종목</th><th class="r">현재<small class="u">(%)</small></th><th class="r">추천<small class="u">(%)</small></th><th class="r">변화<small class="u">(%p)</small></th></tr>${tr}${effRow}</table></div>`;
   }
   const acts = A.length ? "<ul>" + A.slice(0, 3).map(a => `<li>${esc(a)}</li>`).join("") + (A.length > 3 ? `<li class="muted">외 ${A.length - 3}건은 자세히에서</li>` : "") + "</ul>" : "<p style='margin:6px 0'>이번 주 매매 없음 — 비중 유지</p>";
   const first = rb ? rb : `<b>✅ 이번 주 매매</b>${acts}`;
@@ -687,15 +689,16 @@ async function loadPaper() {
   const s = await tryJson("paper_state.json"), box = $("paperBody"), b = $("b-paper");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 거래일 19:30부터 쌓여요.</p>'; return; }
   b.textContent = `${s.days}/${s.target}일`; b.className = "badge " + (s.days >= s.target ? "ok" : "");
-  const pc = r => !r || !r.n ? "—" : `${r.hit}/${r.n}일 <b>${r.pct}%</b>`;
+  const pc = r => !r || !r.n ? "—" : `${r.hit}/${r.n} · <b>${r.pct}</b>`;
+  const rs = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
   const st = Object.values(s.stocks || {});
-  const tb = `<table class="rbt"><tr><th>맞힌 날</th>${st.map(x => `<th class="r">${esc(x.name)}</th>`).join("")}</tr>
+  const tb = `<table class="rbt nums"><tr><th>맞힌 날<small class="u">(맞힘/전체 · %)</small></th>${st.map(x => `<th class="r">${esc(x.name)}</th>`).join("")}</tr>
     <tr><td>1단계 14:50 매수 → 다음 날 09:30 상승</td>${st.map(x => `<td class="r">${pc(x.stage1)}</td>`).join("")}</tr>
     <tr><td>14:50 하락 신호(−3↓) → 다음 날 09:30 하락</td>${st.map(x => `<td class="r">${pc(x.down)}</td>`).join("")}</tr>
     <tr><td>2단계 19:30 보유/매도 판단</td>${st.map(x => `<td class="r">${pc(x.stage2)}</td>`).join("")}</tr>
     <tr><td>19:30 애프터 매수 → 09:30 상승 (선물 상승일)</td>${st.map(x => `<td class="r">${pc(x.after_only)}</td>`).join("")}</tr>
-    <tr class="eff"><td>모의 누적(3단계 · 09:30 매도 · 비용 차감)</td>${st.map(x => `<td class="r">${x.ret3_sum == null ? "—" : (x.ret3_sum > 0 ? "+" : "") + x.ret3_sum + "%"}</td>`).join("")}</tr>
-    <tr><td class="muted">참고: 시가(09:00) 기준 1단계 적중 · 모의 누적</td>${st.map(x => `<td class="r muted">${pc((x.open || {}).stage1)} · ${(x.open || {}).ret3_sum == null ? "—" : ((x.open.ret3_sum > 0 ? "+" : "") + x.open.ret3_sum + "%")}</td>`).join("")}</tr></table>`;
+    <tr class="eff"><td>모의 누적 (%)<br><span class="muted">3단계 · 09:30 매도 · 비용 차감</span></td>${st.map(x => `<td class="r">${rs(x.ret3_sum)}</td>`).join("")}</tr>
+    <tr><td class="muted">참고: 시가(09:00) 기준<br>1단계 적중 · 모의 누적(%)</td>${st.map(x => `<td class="r muted">${pc((x.open || {}).stage1)}<br>${rs((x.open || {}).ret3_sum)}</td>`).join("")}</tr></table>`;
   box.innerHTML = sumBox("📊 누적 현황 · 단계별 적중률", tb, s.updated);
   const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v + "%";
   const mark = v => v == null ? "" : (v ? ' <span class="p3ok">✅</span>' : ' <span class="p3no">❌</span>');
