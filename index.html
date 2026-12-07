@@ -70,7 +70,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
-details#pfBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
+details#pfBox summary,details#cycBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
+.cwt{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.cwt th,.cwt td{padding:5px 3px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
+.cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal}.cwt th{color:var(--muted);font-weight:600}
+.cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)}.chk input{width:22px;min-height:22px}
@@ -222,6 +225,9 @@ button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font
       <div class="sumline" id="wSum"></div>
       <label class="chk"><input type="checkbox" id="pfSave" checked> 저장해서 다음 주 자동 브리핑에도 쓰기</label>
       <p class="muted" style="margin:6px 0 0">이 칸을 고친 경우에만 값을 보내요. 고치지 않으면 저장된 값을 그대로 써요.</p>
+    </details>
+    <details id="cycBox"><summary>📊 금리 사이클 단계별 자산 비중</summary>
+      <div id="cycTable"></div>
     </details>
     <div style="height:12px"></div>
     <button class="violet" id="btn-pension">주간 브리핑 만들기</button>
@@ -464,10 +470,36 @@ function story(sy) {
     <details><summary>쉬운 설명 더 보기</summary>${sy.para.slice(1).map(x => `<p>${esc(x)}</p>`).join("")}
     ${(sy.checks || []).length ? `<div class="syc"><b>👀 이번 주 체크포인트</b>${sy.checks.map((c, i) => `<div>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</div>`).join("")}</div>` : ""}</details></div>`;
 }
+
+// 금리 사이클 단계별 자산 비중 (macro_cycle.py 단계표 × 배율 2.0 — 2026-12-06 검증값, 1년 실운용 동안 고정)
+const CYC_W = [["1-1","인상 개시",20,13,16,5,46],["1-2","인상 가속",20,13,20,1,46],["1-3","인상 말기",30,13,10,5,42],
+  ["2-1","첫 동결",50,23,6,11,10],["2-2","동결 지속",60,19,6,11,4],["2-3","인하 준비",63,12,14,10,0],
+  ["3-1","첫 인하",48,22,15,15,0],["3-2","인하 확산 ⚠️",40,23,26,11,0],["3-3","인하 후 미세 재인상",50,3,16,11,20],
+  ["4-1","인하 후 동결",40,13,6,7,34],["4-2","인상 예고",40,13,6,11,30],["C-1","위기 발발",0,43,16,1,40],["C-2","위기 후 회복",57,3,25,15,0]];
+function renderCycleTable(m) {
+  const code = m && m.stage ? m.stage.code : null;
+  const max = [2, 3, 4, 5, 6].map(i => Math.max(...CYC_W.map(r => r[i])));
+  const rows = CYC_W.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td>${r[0]} ${esc(r[1])}${r[0] === code ? " ◀ 지금" : ""}</td>${
+    [2, 3, 4, 5, 6].map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}</tr>`).join("");
+  let now = "";
+  if (m && m.weights) {
+    const f = m.weights.final || {}, p = m.weights.pension || {};
+    const v = x => x === undefined || x === null ? "–" : (+x).toFixed(1).replace(/\.0$/, "");
+    now = `<table class="cwt" style="margin-top:10px"><tr><th>지금 실제 목표</th><th>주식</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>
+      <tr><td>거시경제 봇 (전체)</td><td>${v(f.VOO)}</td><td>${v(f.TLT)}</td><td>${v(f.GLD)}</td><td>${v(f.BTC)}</td><td>${v(f.SGOV)}</td></tr>
+      <tr><td>퇴직연금 브리핑</td><td>${v(p.VOO)}</td><td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>–</td><td>${v(p.SGOV)}</td></tr></table>
+      <p class="muted" style="margin:6px 0 0">퇴직연금: BTC 불가·위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
+  }
+  $("cycTable").innerHTML = `<table class="cwt"><tr><th>단계</th><th>주식</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>${rows}</table>
+    <p class="muted" style="margin:6px 0 0">단위 %. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
+}
+renderCycleTable(null);
+
 async function loadMacro() {
   const box = $("macroBody");
   try {
     const m = await readJson("macro_state.json");
+    try { renderCycleTable(m); } catch (e) {}
     const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(st.code || "X")[0]] || "#94a3b8";
     const ind = Object.fromEntries((m.indicators || []).map(i => [i.name, i]));
     const pick = (n, lbl) => { const i = ind[n]; return `<div><span>${esc(lbl)}</span><b>${!i || i.v === null ? "확인 불가" : esc((typeof i.v === "number" ? (Math.abs(i.v) >= 100 ? i.v.toLocaleString("ko-KR") : i.v) : i.v)) + esc(i.u)}</b></div>`; };
