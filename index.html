@@ -463,8 +463,18 @@ function oneLine(t) { t = String(t || ""); const i = t.indexOf("요. "); return 
 document.addEventListener("click", e => {
   const f = e.target.closest(".fold"); if (!f) return;
   const d = f.closest("details"); d.open = false;
-  const c = d.closest(".card"); if (c) c.scrollIntoView({behavior: "smooth", block: "start"});
+  const c = d.classList.contains("more") || d.classList.contains("card") ? (d.classList.contains("card") ? d : d.closest(".card")) : d;
+  if (c) c.scrollIntoView({behavior: "smooth", block: c === d ? "nearest" : "start"});
 });
+// 펼치기가 있는 곳엔 모두 맨 밑에 '▲ 접기' 버튼 (화면을 다시 그려도 펼칠 때마다 확인해서 붙여요)
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open) return;
+  if (![...d.children].some(x => x.classList && x.classList.contains("fold"))) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fold"; b.textContent = "▲ 접기";
+    d.appendChild(b);
+  }
+}, true);
 function story(sy) {
   if (!sy || !sy.para) return "";
   return `<div class="sybox"><div class="syh">📌 ${esc(sy.head)}</div><p>${esc(sy.para[0])}</p>
