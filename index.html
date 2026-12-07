@@ -71,9 +71,9 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
 details#pfBox summary,details#cycBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
-.cwt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
-.cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:12.5px}.cwt td:first-child span{display:block;font-size:10.5px;color:var(--muted);line-height:1.2}
-.cwt th{color:var(--muted);font-weight:600;font-size:11.5px}
+.cwt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px 5px 4px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
+.cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:14.5px}.cwt td:first-child span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}
+.cwt th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:-.3px}
 .cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt tr.now td span{color:#c7d2fe}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
@@ -502,11 +502,11 @@ function renderCycleTable(m) {
     now = `<table class="cwt" style="margin-top:10px"><tr><th>실제 목표</th><th>S&amp;P</th><th>나스닥</th><th>다우</th><th>장기채</th><th>금</th><th>BTC</th><th>현금</th></tr>
       <tr><td>거시경제 봇</td>${e3(f.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(f.TLT)}</td><td>${v(f.GLD)}</td><td>${v(f.BTC)}</td><td>${v(f.SGOV)}</td></tr>
       <tr><td>퇴직연금</td>${e3(p.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>–</td><td>${v(p.SGOV)}</td></tr></table>
-      <p class="muted" style="margin:6px 0 0">퇴직연금: BTC 불가·위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
+      <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금: BTC 불가·위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
   }
   const pct = sp.map(x => Math.round(x * 100));
   $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0">단위 %. 봇은 단계별로 '주식' 전체 비중만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
+    <p class="muted" style="margin:6px 0 0;font-size:15px">단위 %. 봇은 단계별로 '주식' 전체 비중만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>${now}`;
 }
 renderCycleTable(null);
 
