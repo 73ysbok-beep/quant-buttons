@@ -79,7 +79,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 small.u{display:block;font-size:.82em;font-weight:500;opacity:.85;line-height:1.15}
 .rbt.nums td.r{font-size:15.5px}.rbt.nums th{vertical-align:bottom;line-height:1.25}.rbt.nums td:first-child{width:46%;line-height:1.35}.rbt .tag{font-size:11.5px;white-space:nowrap}
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
-details#pfBox summary,details#cycBox summary,details#verBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
+details#pfBox summary,details#cycBox summary,details#verBox summary,details#capBox summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0}
 .cwt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px 5px 4px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
 .cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:14.5px}.cwt td:first-child span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}
 .cwt th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:-.3px}
@@ -255,9 +255,17 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   <div class="card" id="c-quant">
     <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
     <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <details id="capBox"><summary>💰 적정 매수 수량 설정</summary>
+      <div class="row">
+        <div><label for="capital">투자금(만 원)</label><input id="capital" inputmode="numeric" placeholder="예: 3000"></div>
+        <div><label for="riskpct">1회 감수 손실(%)</label><input id="riskpct" inputmode="decimal" value="1"></div>
+      </div>
+      <p class="muted" style="margin:6px 0 0">손절선까지 떨어져도 투자금의 이 비율만 잃도록 리포트에 '적정 수량'을 계산해 줘요. 휴대폰에만 저장돼요.</p>
+    </details>
     <button class="gold" id="btn-quant" style="margin-top:8px">종목 퀀트 분석</button>
     <div id="quantBody"></div>
     <div class="rlist" id="chips"></div>
+    <div id="watchBody" class="fitbody"></div>
   </div>
 
   <div class="card" id="c-preclose">
@@ -443,6 +451,7 @@ function renderChips() {
 }
 $("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
 $("ticker").value = store.get("recent", [])[0] || "";
+$("capital").value = store.get("capital", ""); $("riskpct").value = store.get("riskpct", "1");
 
 const PF = [["0048J0","KODEX 미국머니마켓액티브","safe",45],["476760","ACE 미국30년국채액티브","safe",0],["0052S0","1Q 미국S&P500미국채혼합50(주식 50%)","safe",0],["411060","ACE KRX금현물","risk",33],
   ["489250","KODEX 미국배당다우존스","risk",12],["379800","KODEX 미국S&P500","risk",5],["379810","KODEX 미국나스닥100","risk",5],
@@ -660,6 +669,20 @@ function showQuant(t) {
      ${h.gates ? `<p style="margin:4px 0">🪜 <b>주봉 관문</b> ${esc(h.gates)}</p>` : ""}`, h.time,
     (h.gates_svg ? `<div class="psvg">${h.gates_svg}</div>` : "") + (h.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(h.checks));
 }
+
+// 관심 종목 퀀트 모의매매(watch_state.json)
+async function loadWatch() {
+  let s = null; try { s = await readJson("watch_state.json"); } catch (e) {}
+  const box = $("watchBody"); if (!box) return;
+  if (!s || !s.items) { box.innerHTML = ""; return; }
+  const it = Object.values(s.items).filter(x => x.ret_pct != null).sort((a, b) => b.ret_pct - a.ret_pct);
+  const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
+  const tr = it.map(x => `<tr><td>${esc(x.name)}<span class="tag" style="color:var(--muted)"> ${esc((x.last && x.last.opinion || "").split("(")[0])}${x.pos && x.pos.qty > 0 ? ` · 보유 ${x.pos.tranches}/3` : ""}</span></td><td class="r"><b>${sg(x.ret_pct)}</b></td><td class="r">${sg(x.hold_pct)}</td><td class="r">${x.n_trades || 0}</td></tr>`).join("");
+  box.innerHTML = sumBox(`🧪 관심 종목 모의매매 · 평균 ${sg(s.avg_ret)}% (그냥 보유 ${sg(s.avg_hold)}%)`,
+    `<p class="muted" style="margin:4px 0">${(s.days || []).length}/${s.target || 120}일 · 규칙: 관문 2단계↑+분할 매수 의견이면 1/3씩, 손절선·의견·과열로 매도</p>`, s.updated,
+    `<table class="rbt nums"><tr><th>종목</th><th class="r">모의<small class="u">(%)</small></th><th class="r">보유<small class="u">(%)</small></th><th class="r">매매<small class="u">(회)</small></th></tr>${tr}</table>`);
+}
+
 async function loadQuant() {
   const s = await tryJson("quant_state.json");
   if (!s || s.__perm) { if (s) $("quantBody").innerHTML = permMsg; return; }
@@ -826,6 +849,8 @@ async function loadPlan() {
   let paper = null, grade = null;
   try { paper = await readJson("paper_state.json"); } catch (e) {}
   try { grade = await readJson("kospi_grade.json"); } catch (e) {}
+  let watch = null; try { watch = await readJson("watch_state.json"); } catch (e) {}
+  const wd = watch ? (watch.days || []).length : 0, wt = (watch && watch.target) || 120;
   const rows = (grade && grade.rows) || [];
   const pd = paper ? (paper.days || 0) : 0, pt = (paper && paper.target) || 60;
   const gd = rows.filter(r => r.score).length;
@@ -835,6 +860,7 @@ async function loadPlan() {
     {name: "삼성·하이닉스 3단계 모의", sub: "+ 그림자: 절반 매수 · 필터 무시", start: "12/7", ...cnt(pd, pt), fixed: "2027-03-05"},
     {name: "13시→판정 점수 변화", sub: "2·3·4점 · 60일 뒤 결론 자동 발송", start: "12/8", ...(dDone ? {n: 60, t: 60, end: "완료"} : cnt(dd, 60))},
     {name: "코스피 마감 전 판정 채점", sub: "09:30·종가 누적 적중률", start: "12/8", ...cnt(gd, 60)},
+    {name: "관심 10종목 퀀트 모의매매", sub: "관문·의견·손절 규칙 vs 그냥 보유", start: "12/8", ...cnt(wd, wt)},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
@@ -850,7 +876,7 @@ async function loadPlan() {
     <p class="muted" style="margin:6px 0 0">기록 일수는 매일 자동으로 늘어요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산한 예상일이에요.</p>`;
 }
 
-function loadAll() { loadPlan(); loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
+function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
@@ -863,7 +889,9 @@ $("btn-quant").addEventListener("click", () => {
   if (!/^[A-Z0-9.^=\-]{1,15}$/.test(t)) { toast("종목코드나 티커를 확인해 주세요."); $("ticker").focus(); return; }
   store.set("recent", [t, ...store.get("recent", []).filter(x => x !== t)].slice(0, 5)); pendingQuant = t; renderChips(); showQuant(t);
   const qs = store.get("qsent", {}); qs[t] = kst().toISOString().slice(0, 16).replace("T", " "); store.set("qsent", qs); showQuant(t);
-  run("quant", {ticker: t});
+  const cap = $("capital").value.trim().replace(/[^0-9.]/g, ""), rp = $("riskpct").value.trim().replace(/[^0-9.]/g, "") || "1";
+  store.set("capital", cap); store.set("riskpct", rp);
+  run("quant", {ticker: t, capital: cap, risk_pct: rp});
 });
 $("btn-backtest").addEventListener("click", () => {
   const y = $("years").value.trim() || "10", c = $("cost").value.trim() || "0.01";
