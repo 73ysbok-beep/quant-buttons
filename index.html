@@ -72,6 +72,10 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 
 .plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.kpis:empty{display:none}
+.kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
+.kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
 small.u{display:block;font-size:.82em;font-weight:500;opacity:.85;line-height:1.15}
 .rbt.nums td.r{font-size:15.5px}.rbt.nums th{vertical-align:bottom;line-height:1.25}.rbt.nums td:first-child{width:46%;line-height:1.35}.rbt .tag{font-size:11.5px;white-space:nowrap}
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
@@ -257,6 +261,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
 
   <div class="card" id="c-preclose">
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
+    <div class="kpis" id="preKpi"></div>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~14:44에는 눌러도 실행하지 않아요(너무 이른 가격으로 그날 판정이 정해지지 않게). 14:45부터 누르면 그 판정이 오늘의 판정으로 기록돼요.</div>
     <div id="precloseBody"></div>
     <button class="gold" id="btn-preclose">마감전 선매수 판정</button>
@@ -271,6 +276,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
 
   <div class="card" id="c-paper">
     <h2>삼성·하이닉스 3단계 모의 <span class="badge" id="b-paper">기록 중</span></h2>
+    <div class="kpis" id="paperKpi"></div>
     <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
     <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
     <div id="paperBody"></div></div>
@@ -664,9 +670,36 @@ async function loadQuant() {
   showQuant(t);
   if (pendingQuant && quantHist.some(x => x.input === pendingQuant && x.time >= (store.get("qsent", {})[pendingQuant] || ""))) pendingQuant = null;
 }
+
+function kpi(label, v, unit, sub, cls) {
+  return `<div class="kpi"><div class="l">${label}</div><div class="v ${cls || ""}">${v}<small>${unit}</small></div><div class="s">${sub}</div></div>`;
+}
+const sgn = v => (v > 0 ? "+" : "") + v;
+async function loadPreKpi(s) {
+  let g = null; try { g = await readJson("kospi_grade.json"); } catch (e) {}
+  const a = g && g.sum0930 && g.sum0930.all, base = g && g.sum0930 ? g.sum0930.base_up : null;
+  const hit = a && a.n ? kpi("누적 적중률", a.pct, "%", `${a.hit}/${a.n}일 · 09:30 기준<br>그냥 오른 날 ${base == null ? "—" : base + "%"}`, a.pct >= 50 ? "up" : "dn")
+                       : kpi("누적 적중률", "—", "", "다음 날 09:35부터 채점돼요");
+  const c = s && s.combo, p = c && c.perf;
+  const r = p && p.ret_pct != null ? +p.ret_pct : 0;
+  const ret = kpi("모의투자 누적 수익률", sgn(r.toFixed(2)), "%", p ? `통합 판정(C3) · ${p.n || 0}회` + (p.win != null ? ` · 승률 ${p.win}%` : "") : "통합 판정(C3) · 아직 거래 0회", r > 0 ? "up" : r < 0 ? "dn" : "");
+  $("preKpi").innerHTML = hit + ret;
+}
+function paperKpi(s) {
+  const st = Object.values(s.stocks || {});
+  let h = 0, n = 0; const per = st.map(x => { const hh = (x.stage1.hit || 0) + (x.down.hit || 0), nn = (x.stage1.n || 0) + (x.down.n || 0); h += hh; n += nn; return `${esc(x.name.replace("SK", ""))} ${hh}/${nn}`; });
+  const hit = n ? kpi("누적 적중률", Math.round(h / n * 100), "%", `${per.join(" · ")}<br>매수·하락 신호 합계 · 09:30`, h / n >= 0.5 ? "up" : "dn") : kpi("누적 적중률", "—", "", "신호가 난 날부터 채점돼요");
+  const r3 = st.filter(x => x.ret3_sum != null);
+  const avg = r3.length ? r3.reduce((t, x) => t + x.ret3_sum, 0) / r3.length : 0;
+  const after = st.map(x => `${esc(x.name.replace("SK", ""))} ${x.after_sum == null ? "—" : sgn(x.after_sum)}`).join(" · ");
+  const ret = kpi("모의투자 누적 수익률", sgn(avg.toFixed(2)), "%", `3단계 · 두 종목 평균${r3.length ? "" : " · 매수 0회"}<br>2단계만(%): ${after}`, avg > 0 ? "up" : avg < 0 ? "dn" : "");
+  $("paperKpi").innerHTML = hit + ret;
+}
+
 async function loadPreclose() {
   const s = await tryJson("kospi_state.json"), box = $("precloseBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
+  loadPreKpi(s);
   const c = s.combo, pos = c && c.position, num = v => Number(v).toLocaleString("ko-KR");
   box.innerHTML = sumBox(`🎯 장 마감 점수 ${s.score > 0 ? "+" : ""}${esc(s.score)} · ${esc(s.action)}`,
     `<p style="margin:4px 0">추천: ${esc(s.etf || "—")}${s.weight ? ` · 비중 ${esc(s.weight)}%` : ""}${s.entry ? ` · 진입 ${num(s.entry)} / 손절 ${num(s.sl)}` : ""}</p>
@@ -698,6 +731,7 @@ async function loadPaper() {
   const s = await tryJson("paper_state.json"), box = $("paperBody"), b = $("b-paper");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 거래일 19:30부터 쌓여요.</p>'; return; }
   b.textContent = `${s.days}/${s.target}일`; b.className = "badge " + (s.days >= s.target ? "ok" : "");
+  try { paperKpi(s); } catch (e) {}
   const pc = r => !r || !r.n ? "—" : `${r.hit}/${r.n} · <b>${r.pct}</b>`;
   const rs = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
   const st = Object.values(s.stocks || {});
