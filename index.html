@@ -817,6 +817,7 @@ $("quick").addEventListener("click", e => {
 //    (내용이 적은 카드는 그대로 → 한 화면에 카드 여러 개가 보여도 괜찮음)
 const FIT_SEL = ':scope > div[id$="Body"], :scope > .fitbody';
 let fitTimer = null, fitting = false;
+const fitObs = new MutationObserver(() => { if (!fitting) fitSoon(); });
 function fitCards() {
   if (fitting) return; fitting = true;
   try {
@@ -825,22 +826,25 @@ function fitCards() {
     document.querySelectorAll("#app > .card").forEach(card => {
       const bodies = [...card.querySelectorAll(FIT_SEL)].filter(b => !b.closest(".fitbody") || b.classList.contains("fitbody"));
       bodies.forEach(b => { if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped"); } });
-      card.querySelectorAll(":scope > .fitbtn").forEach(x => { if (!x.previousElementSibling || !x.previousElementSibling.dataset.fitOpen) x.remove(); });
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
+      const keep = new Set();                                       // 버튼은 그대로 두고 다시 쓰기(지웠다 새로 만들면 PC 마우스 클릭이 빗나가요)
       const total = card.getBoundingClientRect().height;
-      if (total <= avail) return;
+      if (total <= avail) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
       const natural = bodies.map(b => b.getBoundingClientRect().height);
       let budget = avail - (total - natural.reduce((a, x) => a + x, 0)) - 52;   // 52 = '자세히 보기' 버튼 자리
       bodies.forEach((b, i) => {
         const room = Math.max(160, budget);
         if (natural[i] > room + 40) {
           b.style.maxHeight = room + "px"; b.classList.add("clamped");
-          const btn = document.createElement("button"); btn.type = "button"; btn.className = "fitbtn"; btn.textContent = "자세히 보기 ▼";
-          b.after(btn); budget -= room;
+          let btn = b.nextElementSibling;
+          if (!btn || !btn.classList.contains("fitbtn")) { btn = document.createElement("button"); btn.type = "button"; btn.className = "fitbtn"; btn.textContent = "자세히 보기 ▼"; b.after(btn); }
+          if (btn.classList.contains("fold")) { btn.classList.remove("fold"); btn.textContent = "자세히 보기 ▼"; }
+          keep.add(btn); budget -= room;
         } else budget -= natural[i];
       });
+      card.querySelectorAll(":scope > .fitbtn").forEach(x => { if (!keep.has(x)) x.remove(); });
     });
-  } finally { fitting = false; }
+  } finally { fitObs.takeRecords(); fitting = false; }             // 내가 바꾼 것(버튼)은 감시에서 빼요 → 무한 반복 방지
 }
 function fitSoon() { clearTimeout(fitTimer); fitTimer = setTimeout(fitCards, 120); }
 document.addEventListener("click", e => {
@@ -858,7 +862,7 @@ document.addEventListener("click", e => {
   }
 });
 window.addEventListener("resize", fitSoon);
-new MutationObserver(() => { if (!fitting) fitSoon(); }).observe(document.getElementById("app"), {childList: true, subtree: true, characterData: true});
+fitObs.observe(document.getElementById("app"), {childList: true, subtree: true, characterData: true});
 
 
 // ── 검증 일정표: 기록 일수는 파일에서 읽고, 끝나는 날은 남은 거래일로 계산
