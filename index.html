@@ -114,7 +114,8 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .mbody{font-size:14.5px;line-height:1.65;color:var(--ink)}.mbody p{color:var(--ink);font-size:14.5px;margin:8px 0}
 button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font-weight:700;margin-top:8px}
 .clamped{overflow:hidden;position:relative}.clamped::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(20,26,34,0),var(--card));pointer-events:none}
-button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;font-weight:700;margin-top:6px}
+button.fitbtn{background:none;color:#a5b4fc;min-height:0;width:auto;font-size:14.5px;font-weight:700;padding:8px 0;margin-top:6px;border-radius:0;text-align:left}
+button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;font-size:14px;padding:0;margin-top:8px;border-radius:12px;text-align:center}
 .lead{color:var(--ink)!important;font-size:14.5px!important;line-height:1.6;margin:8px 0 2px!important}.t2{color:var(--muted);font-size:12.5px;margin-top:4px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px 8px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
 .top header{margin:0 0 5px;gap:8px}.top header img{width:24px;height:24px;border-radius:6px}.top h1{font-size:16px}.top .sub{font-size:12px;margin-left:auto}
@@ -166,7 +167,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
   #c-paper .p3c .h{font-size:14.5px}
   #c-paper .p3head{font-size:14.5px}
   .card pre{font-size:15px}
-  details.more>summary{font-size:16.5px}
+  details.more>summary,button.fitbtn{font-size:16.5px}button.fitbtn.fold{font-size:16px}
   .mbody{font-size:16.5px}
   .mbody p{font-size:16.5px}
   button.fold{font-size:16px}
@@ -482,7 +483,7 @@ function more(inner) {
 }
 function oneLine(t) { t = String(t || ""); const i = t.indexOf("요. "); return i > 0 && i < 140 ? t.slice(0, i + 2) : (t.length > 140 ? t.slice(0, 138) + "…" : t); }
 document.addEventListener("click", e => {
-  const f = e.target.closest(".fold"); if (!f) return;
+  const f = e.target.closest(".fold"); if (!f || f.classList.contains("fitbtn")) return;
   const d = f.closest("details"); d.open = false;
   const c = d.classList.contains("more") || d.classList.contains("card") ? (d.classList.contains("card") ? d : d.closest(".card")) : d;
   if (c) c.scrollIntoView({behavior: "smooth", block: c === d ? "nearest" : "start"});
@@ -807,7 +808,7 @@ document.addEventListener("click", e => {
   } else {                                                          // 펼치기: 안쪽 '자세히 보기'도 같이 열어요
     b.dataset.fitOpen = "1"; b.style.maxHeight = ""; b.classList.remove("clamped");
     b.querySelectorAll("details.more").forEach(d => d.open = true);
-    btn.textContent = "▲ 접기";
+    btn.textContent = "▲ 접기"; btn.classList.add("fold");
   }
 });
 window.addEventListener("resize", fitSoon);
