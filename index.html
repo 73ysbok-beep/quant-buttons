@@ -76,6 +76,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
 .kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
+a.reclink{display:block;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-decoration:none}
 button.helpbtn{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-align:left}
 dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
 dialog#helpDlg::backdrop{background:rgba(2,6,23,.75)}
@@ -179,7 +180,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   #c-paper .p3c .h{font-size:14.5px}
   #c-paper .p3head{font-size:14.5px}
   .card pre{font-size:15px}
-  details.more>summary,button.fitbtn,button.helpbtn{font-size:16.5px}button.fitbtn.fold{font-size:16px}
+  details.more>summary,button.fitbtn,button.helpbtn,a.reclink{font-size:16.5px}button.fitbtn.fold{font-size:16px}
   .mbody{font-size:16.5px}
   .mbody p{font-size:16.5px}
   button.fold{font-size:16px}
@@ -289,6 +290,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <div class="kpis" id="preKpi"></div>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~14:44에는 눌러도 실행하지 않아요(너무 이른 가격으로 그날 판정이 정해지지 않게). 14:45부터 누르면 그 판정이 오늘의 판정으로 기록돼요.</div>
     <div id="precloseBody"></div>
+    <a class="reclink" href="record.html" target="_blank" rel="noopener">📊 KOSPI 선매수 판정실적 ↗</a>
     <button type="button" class="helpbtn" data-help="preclose">📖 봇 설명</button>
     <button class="gold" id="btn-preclose">마감전 선매수 판정</button>
   </div>
@@ -893,6 +895,8 @@ async function loadPlan() {
   const wd = watch ? (watch.days || []).length : 0, wt = (watch && watch.target) || 120;
   let ovl = null; try { ovl = await readJson("overnight_log.json"); } catch (e) {}
   const gapd = Array.isArray(ovl) ? ovl.filter(r => r.gap && r.gap.actual != null).length : 0;
+  let rec = null; try { rec = await readJson("preclose_record.json"); } catch (e) {}
+  const recd = rec ? (rec.rows || []).filter(r => r.ret_pct != null).length : 0;
   const rows = (grade && grade.rows) || [];
   const pd = paper ? (paper.days || 0) : 0, pt = (paper && paper.target) || 60;
   const gd = rows.filter(r => r.score).length;
@@ -903,6 +907,7 @@ async function loadPlan() {
     {name: "13시→판정 점수 변화", sub: "2·3·4점 · 60일 뒤 결론 자동 발송", start: "12/8", ...(dDone ? {n: 60, t: 60, end: "완료"} : cnt(dd, 60))},
     {name: "코스피 마감 전 판정 채점", sub: "09:30·종가 누적 적중률", start: "12/8", ...cnt(gd, 60)},
     {name: "관심 10종목 퀀트 모의매매", sub: "관문·의견·손절 규칙 vs 그냥 보유", start: "12/8", ...cnt(wd, wt)},
+    {name: "KOSPI 선매수 판정실적", sub: "점수대로 적은 ETF 15:10→다음 날 시가 · 기록만", start: "12/9", n: recd, t: 0, end: "2027-12-01", note: `${recd}일 기록`},
     {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
@@ -912,7 +917,7 @@ async function loadPlan() {
   const tr = P.map(x => {
     const end = x.fixed && x.end !== "완료" && x.end < x.fixed ? x.fixed : x.end;
     const left = end === "완료" ? "✅" : daysUntil(end);
-    const bar = x.t ? `<div class="pbar"><i style="width:${Math.min(100, Math.round(x.n / x.t * 100))}%"></i></div><span class="muted">${x.n}/${x.t}일</span>` : "";
+    const bar = x.t ? `<div class="pbar"><i style="width:${Math.min(100, Math.round(x.n / x.t * 100))}%"></i></div><span class="muted">${x.n}/${x.t}일</span>` : (x.note ? `<span class="muted" style="display:block">${esc(x.note)}</span>` : "");
     return `<tr><td><b>${esc(x.name)}</b><span class="sub">${esc(x.sub)}</span>${bar}</td><td class="r">${esc(fmt(end))}</td><td class="r"><b>${left}</b></td></tr>`;
   }).join("");
   $("planBody").innerHTML = `<table class="rbt nums plan"><tr><th>검증 항목</th><th class="r">끝나는 날</th><th class="r">남은<small class="u">(일)</small></th></tr>${tr}</table>
@@ -971,7 +976,7 @@ HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
   <h4>무엇을 보나</h4><ul><li>글로벌(나스닥 선물·환율), 수급(현물·비차익 프로그램·외국인 선물), 차트·베이시스, 아시아 반도체</li></ul>
   <h4>판정</h4><ul><li><b>+3점 이상</b>: 매수 쪽 · <b>−3점 이하</b>: 하락 쪽 · 그 사이: 관망</li><li><b>VKOSPI 50 이상</b>이면 점수와 상관없이 <b>전면 관망</b>(극단적 변동성)</li>
   <li>통합 판정(C3): 국면별 문턱으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
-  <h4>쓰는 법</h4><ul><li>예약 실행이 자주 늦어서 <b>평일 15:00 알람 → 이 버튼</b>을 누르면 그날 판정이 돼요(14:30~14:44는 잠금).</li><li>다음 날 09:35에 <b>09:30 기준 채점</b>이 오고, 위 숫자 칸에 누적 적중률이 쌓여요.</li></ul>
+  <h4>쓰는 법</h4><ul><li>예약 실행이 자주 늦어서 <b>평일 15:00 알람 → 이 버튼</b>을 누르면 그날 판정이 돼요(14:30~14:44는 잠금).</li><li>다음 날 09:35에 <b>09:30 기준 채점</b>이 오고, 위 숫자 칸에 누적 적중률이 쌓여요.</li><li><b>📊 KOSPI 선매수 판정실적</b>: 점수 부호대로 적은 ETF(−면 KODEX 인버스, 0이면 pass, +면 KODEX 200)의 15:10 가격 → 다음 날 시가 증감율을 매일 쌓는 기록표예요. 새 창으로 열려요. 검증·매매 규칙과는 따로예요.</li></ul>
   <h4>검증 결과</h4><p>점수만으로는 동전 던지기 수준, 현물 수급·비차익을 넣으면 하락 판정이 27% → 39%로 좋아졌어요. <b>실제 돈은 넣지 않고 1년 기록</b>으로 확인 중이에요.</p>`;
 HELP.preopen = `<h3>📖 개장전 매매 전략 봇</h3>
   <p>평일 08:20에 <b>밤사이 미국장·선물 흐름</b>을 보고, 통합 판정(C3) 모의 포지션을 오늘 아침 어떻게 할지 알려 줘요.</p>

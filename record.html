@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>📊 KOSPI 선매수 판정실적</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0f14;--card:#141a22;--line:#232c38;--ink:#f3f5f8;--muted:#8a96a8;--up:#f87171;--dn:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:14px 10px 40px}
+h1{font-size:19px;margin:4px 4px 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.kpi b{display:block;font-size:20px;margin-top:2px}.kpi span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.25;vertical-align:bottom;padding:4px 3px 6px;border-bottom:1px solid #334155;text-align:right}
+th small{display:block;font-weight:500;font-size:.9em;opacity:.85}
+td{padding:7px 3px;border-bottom:1px solid #1f2937;text-align:right;font-size:15.5px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.d{font-size:14px;color:#cbd5e1}td.k{text-align:center;font-size:13px;line-height:1.2;white-space:normal}th.k{text-align:center}
+td.ch{font-size:14px}td.ch i{font-style:normal;color:var(--muted);font-size:12px;display:block}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--muted)}
+.tag{display:inline-block;border-radius:6px;padding:1px 5px;font-size:12px}
+.t-l{background:#3b0d0d;color:#fca5a5}.t-i{background:#0c2340;color:#93c5fd}.t-p{background:#1f2937;color:#94a3b8}
+.note{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 4px 0}
+.err{color:#fca5a5;font-size:14px;padding:10px 4px}
+@media (min-width:700px){th{font-size:13.5px}td{font-size:16.5px}td.d,td.ch{font-size:15px}td.k{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>📊 KOSPI 선매수 판정실적</h1>
+  <p class="sub" id="upd">불러오는 중…</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div id="body"></div></div>
+  <p class="note">
+    · <b>매수종목</b>: 마감 전 판정 점수가 −면 KODEX 인버스, 0이면 pass, +면 KODEX 200 (관망 필터와 상관없이 점수 부호대로 적어요)<br>
+    · <b>증감율</b>: 그 종목의 판정일 15:10 가격 → 다음 거래일 시가<br>
+    · <b>1시→3시 변화</b>: 13시 점수 → 마감 전 판정 점수 (아래 작은 숫자가 변화폭)<br>
+    · <b>다음날 개장전</b>: 다음 거래일 아침 개장 전 봇 점수<br>
+    · 데이터 수집용 기록이에요. 지금 진행 중인 검증·매매 규칙과는 따로예요. 매일 19:25(15:10 가격)와 다음 날 09:35(시가)에 자동으로 채워져요.
+  </p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sg = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+const pc = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const cls = v => v == null || v === 0 ? "" : v > 0 ? "up" : "dn";
+const WD = "일월화수목금토";
+let cfg = null; try { cfg = JSON.parse(localStorage.getItem("qb_cfg")); } catch (e) {}
+
+async function load() {
+  if (!cfg || !cfg.repo || !cfg.token) { $("upd").textContent = ""; $("body").innerHTML = '<p class="err">앱에서 먼저 토큰을 설정해 주세요. (이 창은 앱의 저장된 설정을 그대로 써요)</p>'; return; }
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/preclose_record.json?t=${Date.now()}`,
+    {headers: {"Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}});
+  if (r.status === 404) { $("upd").textContent = ""; $("body").innerHTML = '<p class="err">아직 기록 파일이 없어요. 봇 업데이트가 합쳐지고 첫 기록(평일 19:25)이 쌓이면 보여요.</p>'; return; }
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  render(await r.json());
+}
+
+function render(d) {
+  const rows = (d.rows || []).slice().reverse(), s = d.summary || {};
+  $("upd").textContent = `기록 ${rows.length}일 · 업데이트 ${d.updated || "—"}`;
+  const done = rows.filter(x => x.ret_pct != null);
+  const win = done.length ? Math.round(done.filter(x => x.ret_pct > 0).length / done.length * 100) : null;
+  const avg = done.length ? done.reduce((t, x) => t + x.ret_pct, 0) / done.length : null;
+  const sum = done.length ? done.reduce((t, x) => t + x.ret_pct, 0) : null;
+  const k = (lab, v, u, c) => `<div class="kpi"><span>${lab}</span><b class="${c || ""}">${v}${v === "—" ? "" : `<small style="font-size:.6em">${u}</small>`}</b></div>`;
+  $("kpis").innerHTML = k("플러스 비율", win == null ? "—" : win, "%", "") +
+    k("평균 증감율", avg == null ? "—" : pc(avg), "%", cls(avg)) +
+    k("단순 합계", sum == null ? "—" : pc(sum), "%", cls(sum));
+  if (!rows.length) { $("body").innerHTML = '<p class="mu" style="padding:8px 4px">아직 기록이 없어요.</p>'; return; }
+  const tr = rows.map(x => {
+    const day = `${x.date.slice(5).replace("-", ".")}<span class="mu">(${WD[new Date(x.date + "T12:00:00Z").getUTCDay()]})</span>`;
+    const ch = x.score13 == null ? '<span class="mu">—</span>'
+      : `${sg(x.score13)}→${sg(x.score)}<i class="${cls(x.delta13)}">${sg(x.delta13)}</i>`;
+    const tag = x.code === "114800" ? '<span class="tag t-i">KODEX<br>인버스</span>' : x.code === "069500" ? '<span class="tag t-l">KODEX<br>200</span>'
+      : x.score === 0 ? '<span class="tag t-p">pass</span>' : '<span class="mu">—</span>';
+    const ret = x.ret_pct != null ? `<span class="${cls(x.ret_pct)}">${pc(x.ret_pct)}</span>`
+      : (x.code ? '<span class="mu" style="font-size:12.5px">대기</span>' : '<span class="mu">—</span>');
+    return `<tr><td class="d">${day}</td><td class="${cls(x.score)}"><b>${sg(x.score)}</b></td><td class="ch">${ch}</td><td class="k">${tag}</td><td>${ret}</td><td class="${cls(x.preopen)}">${sg(x.preopen)}</td></tr>`;
+  }).join("");
+  $("body").innerHTML = `<table><tr><th>날짜</th><th>마감전<br>판정점수<small>(점)</small></th><th>1시→3시<br>점수 변화<small>(점)</small></th><th class="k">매수<br>종목</th><th>증감율<small>(%)</small></th><th>다음날<br>개장전<small>(점)</small></th></tr>${tr}</table>`;
+}
+load().catch(e => { $("upd").textContent = ""; $("body").innerHTML = `<p class="err">불러오지 못했어요: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
