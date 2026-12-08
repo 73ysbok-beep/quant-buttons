@@ -76,8 +76,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
 .kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
-button.helpbtn{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:36px;margin-top:10px;padding:0 14px;border-radius:999px;
-  background:linear-gradient(135deg,#312e81,#4c1d95);color:#e0e7ff;font-size:14.5px;font-weight:800;border:1px solid #6366f1;box-shadow:0 2px 8px rgba(99,102,241,.35)}
+button.helpbtn{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-align:left}
 dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
 dialog#helpDlg::backdrop{background:rgba(2,6,23,.75)}
 .hd-in{background:var(--card);color:var(--ink);border:1px solid #334155;border-radius:16px;padding:16px;max-height:86vh;overflow:auto}
@@ -174,7 +173,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   #c-paper .p3c .h{font-size:14.5px}
   #c-paper .p3head{font-size:14.5px}
   .card pre{font-size:15px}
-  details.more>summary,button.fitbtn{font-size:16.5px}button.fitbtn.fold{font-size:16px}
+  details.more>summary,button.fitbtn,button.helpbtn{font-size:16.5px}button.fitbtn.fold{font-size:16px}
   .mbody{font-size:16.5px}
   .mbody p{font-size:16.5px}
   button.fold{font-size:16px}
@@ -234,6 +233,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   <div class="card macro" id="c-macro">
     <h2>거시경제 리포트 <span class="badge" id="b-macro">확인 중</span></h2>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
+    <button type="button" class="helpbtn" data-help="macro">📖 봇 설명</button>
     <button class="gold" id="btn-macro" style="margin-top:10px">세계거시경제현황</button>
   </div>
 
@@ -250,12 +250,14 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
       <div id="cycTable"></div>
     </details>
     <div style="height:12px"></div>
+    <button type="button" class="helpbtn" data-help="pension">📖 봇 설명</button>
     <button class="gold" id="btn-pension">주간 브리핑</button>
   </div>
 
   <div class="card" id="c-btc">
     <h2>비트코인 종합 판단 <span class="badge" id="b-btc">확인 중</span></h2>
     <div id="btcBody"></div>
+    <button type="button" class="helpbtn" data-help="btc">📖 봇 설명</button>
     <button class="gold" id="btn-btc" style="margin-top:10px">비트코인 투자분석</button>
   </div>
 
@@ -281,6 +283,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <div class="kpis" id="preKpi"></div>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~14:44에는 눌러도 실행하지 않아요(너무 이른 가격으로 그날 판정이 정해지지 않게). 14:45부터 누르면 그 판정이 오늘의 판정으로 기록돼요.</div>
     <div id="precloseBody"></div>
+    <button type="button" class="helpbtn" data-help="preclose">📖 봇 설명</button>
     <button class="gold" id="btn-preclose">마감전 선매수 판정</button>
   </div>
 
@@ -288,6 +291,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
     <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
     <div id="preopenBody"></div>
+    <button type="button" class="helpbtn" data-help="preopen">📖 봇 설명</button>
     <button class="gold" id="btn-preopen">개장전 매매 전략</button>
   </div>
 
@@ -297,6 +301,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
     <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
     <div id="paperBody"></div></div>
+    <button type="button" class="helpbtn" data-help="paper">📖 봇 설명</button>
     <button class="gold" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
   </div>
 
@@ -304,6 +309,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <h2>🗓 검증 일정표 <span class="badge" id="b-plan">진행 중</span></h2>
     <p>지금 쌓고 있는 검증과 끝나는 날이에요. 규칙은 1년 실운용 동안 그대로 두고, 결론이 나면 연간 점검 때 반영할지 정해요.</p>
     <div id="planBody"></div>
+    <button type="button" class="helpbtn" data-help="plan">📖 봇 설명</button>
   </div>
 
   <div class="card" id="c-backtest">
@@ -316,6 +322,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
       </div>
     </details>
     <div style="height:10px"></div>
+    <button type="button" class="helpbtn" data-help="backtest">📖 봇 설명</button>
     <button class="gold" id="btn-backtest">백테스트 실행</button>
     <div id="gatesBody"></div>
     <details id="verBox"><summary>🔬 검증 실행 버튼 (5개)</summary>
@@ -910,6 +917,55 @@ const HELP = {
     <p>위 규칙대로 관심 10종목(비트코인 포함)을 매일 17:17에 모의매매해서, <b>그냥 들고 있었을 때</b>와 수익·최대 낙폭을 비교해요. 120거래일(약 6개월) 뒤 규칙이 실제로 도움이 되는지 결론을 내요.</p>
     <p class="muted">※ 주봉 관문·바닥 매집은 지수·대형주로 검증했어요. 개별 종목에서 이 규칙의 수익은 모의매매로 확인 중이에요.</p>`,
 };
+
+HELP.macro = `<h3>📖 세계거시경제현황 봇</h3>
+  <p>미국 금리 흐름으로 지금이 <b>금리 사이클 몇 단계</b>인지 정하고, 단계별로 주식·장기채·금·BTC·현금 비중을 권해요.</p>
+  <h4>무엇을 보나</h4><ul><li>기준금리·국채금리·물가·고용 → 13단계 중 지금 단계</li><li>리스크 점수(0~10점), VIX, 회사채 스프레드, 통화량(M2)</li></ul>
+  <h4>언제 알려 주나</h4><ul><li><b>매일 아침(화~토 07:20)</b>: 밤사이 급변(VIX 급등, S&P500 ±2.5%, 금리 급변 등)이 있으면 🔔 조기 경보 → 전체 리포트와 주간 브리핑이 자동으로 이어서 돌아요.</li>
+  <li><b>일요일 08:30</b>: 주간 전체 리포트</li></ul>
+  <h4>🛡 긴급 모드</h4><p>회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상이면 켜져요 → <b>주식을 절반으로</b>. S&P500이 10주선을 되찾으면 풀려요. 20가지 방어 장치 중 검증 1위였어요.</p>
+  <h4>검증 결과</h4><p>2005~2026년, 단계별 비중대로 했을 때 <b>연 +8.9% · 최대 낙폭 −15%</b>. 3-2(인하 확산) 단계가 폭락이 가장 많았던 구간이라 비중을 가장 방어적으로 둬요.</p>
+  <p class="muted">※ 실전 기대치는 백테스트보다 낮게(연 6~8%, 낙폭 −25~−30%) 잡는 게 안전해요.</p>`;
+HELP.pension = `<h3>📖 퇴직연금 주간 브리핑 봇</h3>
+  <p>거시경제 봇의 금리 사이클 단계를 <b>퇴직연금 9개 ETF 비중</b>으로 바꿔서, 이번 주에 사고팔 게 있는지 알려 줘요.</p>
+  <h4>언제 사고파나 (이 세 가지 때만)</h4><ul><li>금리 사이클 <b>단계가 바뀔 때</b></li><li>자산 비중이 목표에서 <b>±5%p 넘게</b> 벗어날 때</li><li><b>긴급 모드</b>가 켜지거나 꺼질 때</li></ul>
+  <p>그 밖에는 지지선이 깨져도 바로 팔지 않고 <b>신규 매수만 멈춰요</b>. 잦은 매매는 비용만 늘었어요.</p>
+  <h4>퇴직연금 규칙</h4><ul><li>위험자산 70% 한도 → 혼합형(0052S0, 절반이 주식)으로 실질 주식을 채워요.</li><li>BTC는 담을 수 없어서 빼고 계산해요.</li><li>S&P500·나스닥·다우 사이는 <b>지금 보유 비율대로</b> 늘리거나 줄여요.</li></ul>
+  <h4>쓰는 법</h4><ul><li>'보유 비중 수정'에 지금 비중을 넣고 실행 → '⚖️ 자산 리밸런싱' 표의 추천대로.</li><li>FOMC·CPI가 가까우면 <b>발표 뒤 다시 확인</b>하고 실행해요.</li><li><b>매년 2월 입금액</b>은 모자란 자산에 먼저 넣으면 팔지 않고 리밸런싱돼요.</li></ul>`;
+HELP.btc = `<h3>📖 비트코인 투자분석 봇</h3>
+  <p>비트코인을 <b>반감기 사이클 중심</b>으로 판단해요.</p>
+  <h4>무엇을 보나 (비중)</h4><ul><li>반감기 위치 40% · 통화량(M2) 20% · 금리 10% · 차트 퀀트 30%</li></ul>
+  <h4>반감기 사이클</h4><ul><li>반감기 약 1년 반 뒤 <b>고점</b> → 1년쯤 하락 → 다음 반감기 약 500일 전 <b>저점</b> → 다시 상승</li>
+  <li>직전기(저점권)는 <b>나눠서 모으기</b>, 중반기는 차익 준비, 말기(고점권)는 <b>나눠서 현금화</b></li></ul>
+  <h4>단기와 장기가 엇갈리면</h4><p>퀀트(단기)는 나쁜데 사이클(장기)은 좋으면 <b>"한 번에 사지 말고 8~12주에 나눠 적립"</b>이에요.</p>
+  <h4>검증 결과</h4><p>반감기 주기대로 했을 때 연 +94%, 그냥 보유 +51%. 다만 사이클이 갈수록 약해지고, 하락장에선 −70~80%까지 빠진 적이 있어요.</p>`;
+HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
+  <p>장 마감 전(14:45~15:20)에 <b>오늘 종가에 사서 내일 팔면 유리할지</b>를 점수(−10~+10)로 판정해요.</p>
+  <h4>무엇을 보나</h4><ul><li>글로벌(나스닥 선물·환율), 수급(현물·비차익 프로그램·외국인 선물), 차트·베이시스, 아시아 반도체</li></ul>
+  <h4>판정</h4><ul><li><b>+3점 이상</b>: 매수 쪽 · <b>−3점 이하</b>: 하락 쪽 · 그 사이: 관망</li><li><b>VKOSPI 50 이상</b>이면 점수와 상관없이 <b>전면 관망</b>(극단적 변동성)</li>
+  <li>통합 판정(C3): 국면별 문턱으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
+  <h4>쓰는 법</h4><ul><li>예약 실행이 자주 늦어서 <b>평일 15:00 알람 → 이 버튼</b>을 누르면 그날 판정이 돼요(14:30~14:44는 잠금).</li><li>다음 날 09:35에 <b>09:30 기준 채점</b>이 오고, 위 숫자 칸에 누적 적중률이 쌓여요.</li></ul>
+  <h4>검증 결과</h4><p>점수만으로는 동전 던지기 수준, 현물 수급·비차익을 넣으면 하락 판정이 27% → 39%로 좋아졌어요. <b>실제 돈은 넣지 않고 1년 기록</b>으로 확인 중이에요.</p>`;
+HELP.preopen = `<h3>📖 개장전 매매 전략 봇</h3>
+  <p>평일 08:20에 <b>밤사이 미국장·선물 흐름</b>을 보고, 통합 판정(C3) 모의 포지션을 오늘 아침 어떻게 할지 알려 줘요.</p>
+  <h4>무엇을 보나</h4><ul><li>밤사이 S&P500·나스닥·필라델피아 반도체, 나스닥 선물, 환율</li><li>지금 들고 있는 모의 포지션(KODEX 200 롱 / 인버스 / 없음)</li></ul>
+  <h4>알아 둘 점</h4><ul><li>밤사이 미국장은 <b>다음 날 한국 시가 방향을 73~84%</b> 맞혀요. 하지만 이미 시가에 반영돼서 돈으로 바꾸긴 어려워요.</li><li>그래서 이 봇은 <b>청산 판단 참고용</b>이에요. 동시호가 주문은 하지 않아요.</li></ul>`;
+HELP.paper = `<h3>📖 삼성·하이닉스 3단계 모의 봇</h3>
+  <p>실제 주문 없이 <b>3단계로 사고파는 방식</b>이 통하는지 60거래일 동안 기록해요.</p>
+  <h4>3단계</h4><ul><li><b>① 14:50</b>: 마감 전 판정이 +3점 이상(관망 아님)이면 종가에 모의 매수</li><li><b>② 19:30</b>: 애프터마켓 가격과 나스닥 선물 → 오르면 보유, 내리면 애프터에서 모의 매도</li><li><b>③ 다음 날 09:30</b>: 1분봉 진짜 09:30 가격으로 채점(시가는 비교용)</li></ul>
+  <h4>함께 쌓는 기록</h4><ul><li>매수 없는 날도 애프터 가격·"2단계만" 결과는 매일 저장</li><li>그림자: +1~+2점 절반 매수 / 관망 필터 무시 매수</li><li>−3점 이하 하락 신호 적중률</li></ul>
+  <h4>알림</h4><p>매일 19:25 판정 요약, 다음 날 09:35 채점. 60일(3월 초) 뒤 결론을 내요. 비용은 왕복 0.23%(거래세 0.20%)로 계산해요.</p>`;
+HELP.plan = `<h3>📖 검증 일정표</h3>
+  <p>지금 기록을 쌓고 있는 검증들과 <b>언제 결론이 나는지</b> 한눈에 보는 표예요.</p>
+  <ul><li>60일·120일짜리 검증은 <b>진행 막대 n/60일</b>이 매일 늘어나요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산해요.</li>
+  <li>결론이 나도 규칙은 바로 바꾸지 않아요. <b>1년 실운용</b> 원칙대로, 2027-12-01 연간 점검 때 반영할지 정해요.</li>
+  <li>새로 검증을 시작하면 이 표에 함께 추가돼요.</li></ul>`;
+HELP.backtest = `<h3>📖 백테스트 봇</h3>
+  <p>과거 자료로 <b>"이 규칙대로 했다면?"</b>을 계산해서, 규칙이 실제로 도움이 되는지 확인해요.</p>
+  <h4>백테스트 실행</h4><p>마감 전 선매수 판정 규칙을 정한 기간(기본 10년)과 비용으로 다시 돌려 봐요.</p>
+  <h4>🔬 검증 실행 버튼 5개</h4><ul><li>금리 사이클 자산배분 · 폭락 방어(긴급 모드) · 급등 신호 · 바닥 매집 · 주봉 관문</li></ul>
+  <h4>과최적화 막기</h4><ul><li><b>앞 11년 자료로 고르고, 뒤 11년으로 확인</b>해요. 두 기간 모두 좋아야 믿어요.</li><li>실전 기대치는 백테스트 수익의 절반, 낙폭은 2~3배로 잡는 게 안전해요.</li></ul>`;
+
 document.addEventListener("click", e => {
   const h = e.target.closest(".helpbtn"); if (!h) return;
   $("helpBody").innerHTML = HELP[h.dataset.help] || "<p>설명 준비 중이에요.</p>";
