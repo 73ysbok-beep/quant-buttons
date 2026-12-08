@@ -121,7 +121,8 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .psvg{margin:8px 0;border-radius:10px;overflow:hidden}.psvg svg{display:block;width:100%;height:auto}
 details.more{margin-top:6px}details.more>summary{list-style:none;color:#a5b4fc;font-weight:700;font-size:14.5px;padding:8px 0}
-details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"자세히 보기 ▼"}details.more[open]>summary::after{content:"접기 ▲"}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"자세히 보기 ▼"}details.more[open]>summary{display:none}
+.clamped details.more>summary,.fitctl details.more>.fold{display:none}
 .mbody{font-size:14.5px;line-height:1.65;color:var(--ink)}.mbody p{color:var(--ink);font-size:14.5px;margin:8px 0}
 button.fold{background:#1f2937;color:#c7d2fe;min-height:40px;font-size:14px;font-weight:700;margin-top:8px}
 .clamped{overflow:hidden;position:relative}.clamped::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(20,26,34,0),var(--card));pointer-events:none}
@@ -825,7 +826,8 @@ function fitCards() {
     const avail = window.innerHeight - (topEl ? topEl.getBoundingClientRect().height : 0) - 24;
     document.querySelectorAll("#app > .card").forEach(card => {
       const bodies = [...card.querySelectorAll(FIT_SEL)].filter(b => !b.closest(".fitbody") || b.classList.contains("fitbody"));
-      bodies.forEach(b => { if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped"); } });
+      bodies.forEach(b => { if (!b.dataset.fitOpen && b.querySelector("details.more[open]")) b.dataset.fitOpen = "1";   // 안쪽을 펼쳐 둔 곳은 다시 자르지 않아요
+        if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped", "fitctl"); } });
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
       const keep = new Set();                                       // 버튼은 그대로 두고 다시 쓰기(지웠다 새로 만들면 PC 마우스 클릭이 빗나가요)
       const total = card.getBoundingClientRect().height;
@@ -847,20 +849,31 @@ function fitCards() {
   } finally { fitObs.takeRecords(); fitting = false; }             // 내가 바꾼 것(버튼)은 감시에서 빼요 → 무한 반복 방지
 }
 function fitSoon() { clearTimeout(fitTimer); fitTimer = setTimeout(fitCards, 120); }
+// 펼치기·접기 한 곳에서: 카드 버튼과 안쪽 '자세히 보기'가 늘 같은 상태가 되게 해요(접기 버튼은 맨 밑 하나만)
+function fitOpen(b) {
+  const btn = b.nextElementSibling && b.nextElementSibling.classList.contains("fitbtn") ? b.nextElementSibling : null;
+  b.dataset.fitOpen = "1"; b.style.maxHeight = ""; b.classList.remove("clamped");
+  b.querySelectorAll("details.more").forEach(d => d.open = true);
+  if (btn) { b.classList.add("fitctl"); btn.textContent = "▲ 접기"; btn.classList.add("fold"); }
+}
+function fitClose(b) {
+  delete b.dataset.fitOpen; b.classList.remove("fitctl");
+  b.querySelectorAll("details.more").forEach(d => d.open = false);
+  fitCards();
+  const c = b.closest(".card"); if (c) c.scrollIntoView({behavior: "smooth", block: "start"});
+}
 document.addEventListener("click", e => {
   const btn = e.target.closest(".fitbtn"); if (!btn) return;
   const b = btn.previousElementSibling; if (!b) return;
-  if (b.dataset.fitOpen) {                                          // 접기
-    delete b.dataset.fitOpen;
-    b.querySelectorAll("details.more").forEach(d => d.open = false);
-    fitCards();
-    const c = b.closest(".card"); if (c) c.scrollIntoView({behavior: "smooth", block: "start"});
-  } else {                                                          // 펼치기: 안쪽 '자세히 보기'도 같이 열어요
-    b.dataset.fitOpen = "1"; b.style.maxHeight = ""; b.classList.remove("clamped");
-    b.querySelectorAll("details.more").forEach(d => d.open = true);
-    btn.textContent = "▲ 접기"; btn.classList.add("fold");
-  }
+  b.dataset.fitOpen ? fitClose(b) : fitOpen(b);
 });
+// 안쪽 '자세히 보기'를 직접 열고 닫을 때도 카드 상태를 맞춰요
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("more")) return;
+  const b = d.parentElement && d.parentElement.closest(".card > div[id$='Body'], .card > .fitbody"); if (!b) return;
+  if (d.open && !b.dataset.fitOpen) fitOpen(b);
+  else if (!d.open && b.dataset.fitOpen && !b.querySelector("details.more[open]") && !b.classList.contains("fitctl")) { delete b.dataset.fitOpen; fitSoon(); }
+}, true);
 window.addEventListener("resize", fitSoon);
 fitObs.observe(document.getElementById("app"), {childList: true, subtree: true, characterData: true});
 
