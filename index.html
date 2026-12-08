@@ -70,6 +70,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
+.plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
 small.u{display:block;font-size:.82em;font-weight:500;opacity:.85;line-height:1.15}
 .rbt.nums td.r{font-size:15.5px}.rbt.nums th{vertical-align:bottom;line-height:1.25}.rbt.nums td:first-child{width:46%;line-height:1.35}.rbt .tag{font-size:11.5px;white-space:nowrap}
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
@@ -273,6 +275,12 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
     <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
     <div id="paperBody"></div></div>
     <button class="gold" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
+  </div>
+
+  <div class="card" id="c-plan">
+    <h2>🗓 검증 일정표 <span class="badge" id="b-plan">진행 중</span></h2>
+    <p>지금 쌓고 있는 검증과 끝나는 날이에요. 규칙은 1년 실운용 동안 그대로 두고, 결론이 나면 연간 점검 때 반영할지 정해요.</p>
+    <div id="planBody"></div>
   </div>
 
   <div class="card" id="c-backtest">
@@ -771,7 +779,43 @@ document.addEventListener("click", e => {
 window.addEventListener("resize", fitSoon);
 new MutationObserver(() => { if (!fitting) fitSoon(); }).observe(document.getElementById("app"), {childList: true, subtree: true, characterData: true});
 
-function loadAll() { loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
+
+// ── 검증 일정표: 기록 일수는 파일에서 읽고, 끝나는 날은 남은 거래일로 계산
+function addTradingDays(n) {
+  const d = kst(); let k = 0;
+  while (k < n) { d.setUTCDate(d.getUTCDate() + 1); const wd = d.getUTCDay(), ds = d.toISOString().slice(0, 10); if (wd >= 1 && wd <= 5 && !HOLIDAYS.has(ds)) k++; }
+  return d.toISOString().slice(0, 10);
+}
+function daysUntil(ds) { const t = kst().toISOString().slice(0, 10); return Math.round((Date.parse(ds) - Date.parse(t)) / 864e5); }
+async function loadPlan() {
+  let paper = null, grade = null;
+  try { paper = await readJson("paper_state.json"); } catch (e) {}
+  try { grade = await readJson("kospi_grade.json"); } catch (e) {}
+  const rows = (grade && grade.rows) || [];
+  const pd = paper ? (paper.days || 0) : 0, pt = (paper && paper.target) || 60;
+  const gd = rows.filter(r => r.score).length;
+  const dd = rows.filter(r => r.delta13 != null).length, dDone = grade && grade.delta_done;
+  const cnt = (n, t) => ({n, t, end: n >= t ? "완료" : addTradingDays(t - n)});
+  const P = [
+    {name: "삼성·하이닉스 3단계 모의", sub: "+ 그림자: 절반 매수 · 필터 무시", start: "12/7", ...cnt(pd, pt), fixed: "2027-03-05"},
+    {name: "13시→판정 점수 변화", sub: "2·3·4점 · 60일 뒤 결론 자동 발송", start: "12/8", ...(dDone ? {n: 60, t: 60, end: "완료"} : cnt(dd, 60))},
+    {name: "코스피 마감 전 판정 채점", sub: "09:30·종가 누적 적중률", start: "12/8", ...cnt(gd, 60)},
+    {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
+    {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
+    {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
+  ];
+  const fmt = ds => ds === "완료" ? "완료" : ds.slice(2).replace(/-/g, ".");
+  const tr = P.map(x => {
+    const end = x.fixed && x.end !== "완료" && x.end < x.fixed ? x.fixed : x.end;
+    const left = end === "완료" ? "✅" : daysUntil(end);
+    const bar = x.t ? `<div class="pbar"><i style="width:${Math.min(100, Math.round(x.n / x.t * 100))}%"></i></div><span class="muted">${x.n}/${x.t}일</span>` : "";
+    return `<tr><td><b>${esc(x.name)}</b><span class="sub">${esc(x.sub)}</span>${bar}</td><td class="r">${esc(fmt(end))}</td><td class="r"><b>${left}</b></td></tr>`;
+  }).join("");
+  $("planBody").innerHTML = `<table class="rbt nums plan"><tr><th>검증 항목</th><th class="r">끝나는 날</th><th class="r">남은<small class="u">(일)</small></th></tr>${tr}</table>
+    <p class="muted" style="margin:6px 0 0">기록 일수는 매일 자동으로 늘어요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산한 예상일이에요.</p>`;
+}
+
+function loadAll() { loadPlan(); loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
