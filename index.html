@@ -874,6 +874,8 @@ async function loadPlan() {
   try { grade = await readJson("kospi_grade.json"); } catch (e) {}
   let watch = null; try { watch = await readJson("watch_state.json"); } catch (e) {}
   const wd = watch ? (watch.days || []).length : 0, wt = (watch && watch.target) || 120;
+  let ovl = null; try { ovl = await readJson("overnight_log.json"); } catch (e) {}
+  const gapd = Array.isArray(ovl) ? ovl.filter(r => r.gap && r.gap.actual != null).length : 0;
   const rows = (grade && grade.rows) || [];
   const pd = paper ? (paper.days || 0) : 0, pt = (paper && paper.target) || 60;
   const gd = rows.filter(r => r.score).length;
@@ -884,6 +886,7 @@ async function loadPlan() {
     {name: "13시→판정 점수 변화", sub: "2·3·4점 · 60일 뒤 결론 자동 발송", start: "12/8", ...(dDone ? {n: 60, t: 60, end: "완료"} : cnt(dd, 60))},
     {name: "코스피 마감 전 판정 채점", sub: "09:30·종가 누적 적중률", start: "12/8", ...cnt(gd, 60)},
     {name: "관심 10종목 퀀트 모의매매", sub: "관문·의견·손절 규칙 vs 그냥 보유", start: "12/8", ...cnt(wd, wt)},
+    {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
