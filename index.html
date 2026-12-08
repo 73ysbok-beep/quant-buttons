@@ -255,7 +255,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
 
   <div class="card" id="c-preclose">
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
-    <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
+    <div class="lock" id="lockMsg" hidden>거래일 14:30~14:44에는 눌러도 실행하지 않아요(너무 이른 가격으로 그날 판정이 정해지지 않게). 14:45부터 누르면 그 판정이 오늘의 판정으로 기록돼요.</div>
     <div id="precloseBody"></div>
     <button class="gold" id="btn-preclose">마감전 선매수 판정</button>
   </div>
@@ -337,7 +337,7 @@ function kst(d = new Date()) { return new Date(d.getTime() + 9 * 3600e3); }
 function kstStr(d) { const k = kst(d); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`; }
 function inLockWindow() {
   const k = kst(), day = k.toISOString().slice(0, 10), wd = k.getUTCDay(), m = k.getUTCHours() * 60 + k.getUTCMinutes();
-  return wd >= 1 && wd <= 5 && !HOLIDAYS.has(day) && m >= 870 && m < 930;
+  return wd >= 1 && wd <= 5 && !HOLIDAYS.has(day) && m >= 870 && m < 885;   // 14:30~14:44만 잠금 (14:45부터 수동 판정 = 그날 판정)
 }
 
 async function gh(path, opt = {}) {
@@ -392,7 +392,7 @@ function badges() {
 
 async function run(key, inputs = {}, bid) {
   const w = wf[key]; if (!w) return;
-  if (key === "preclose" && inLockWindow()) { toast("14:30~15:30에는 수동 판정을 막아 뒀어요."); return; }
+  if (key === "preclose" && inLockWindow()) { toast("14:30~14:44에는 막아 뒀어요. 14:45부터 눌러 주세요."); return; }
   const btn = $(bid || ("btn-" + key)), label = btn.textContent;
   btn.disabled = true; btn.textContent = "요청 보내는 중…";
   try {
