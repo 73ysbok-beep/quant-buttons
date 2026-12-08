@@ -29,6 +29,7 @@ h1{font-size:21px;margin:0;font-weight:800}
 .badge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#1f2937;color:var(--muted);white-space:nowrap}
 .badge.ok{background:#052e1a;color:var(--good)}.badge.no{background:#3b0d0d;color:#fca5a5}
 button{font:inherit;font-weight:800;font-size:17px;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button.gold{background:linear-gradient(180deg,#d4a72c,#b8860b);color:#1b1404;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}button.gold:active{filter:brightness(.92)}button.gold:disabled{background:#5b4a1e;color:#a8956a}
 button:active{transform:scale(.985)}
 button:disabled{background:#2a3340;color:#6b7686;cursor:not-allowed}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:15px;min-height:44px;font-weight:600}
@@ -219,7 +220,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
   <div class="card macro" id="c-macro">
     <h2>거시경제 리포트 <span class="badge" id="b-macro">확인 중</span></h2>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
-    <button class="slate2" id="btn-macro" style="margin-top:10px">세계거시경제현황</button>
+    <button class="gold" id="btn-macro" style="margin-top:10px">세계거시경제현황</button>
   </div>
 
   <div class="card" id="c-pension">
@@ -235,19 +236,19 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
       <div id="cycTable"></div>
     </details>
     <div style="height:12px"></div>
-    <button class="violet" id="btn-pension">주간 브리핑 만들기</button>
+    <button class="gold" id="btn-pension">주간 브리핑</button>
   </div>
 
   <div class="card" id="c-btc">
     <h2>비트코인 종합 판단 <span class="badge" id="b-btc">확인 중</span></h2>
     <div id="btcBody"></div>
-    <button class="btc" id="btn-btc" style="margin-top:10px">비트코인 분석 실행</button>
+    <button class="gold" id="btn-btc" style="margin-top:10px">비트코인 투자분석</button>
   </div>
 
   <div class="card" id="c-quant">
     <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
     <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
-    <button class="green" id="btn-quant" style="margin-top:8px">분석 시작</button>
+    <button class="gold" id="btn-quant" style="margin-top:8px">종목 퀀트 분석</button>
     <div id="quantBody"></div>
     <div class="rlist" id="chips"></div>
   </div>
@@ -256,14 +257,14 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~15:30에는 눌러도 실행하지 않아요. 이때 수동 실행하면 그날 통합 판정이 이른 가격으로 정해져요. 14:50 자동 판정을 기다려 주세요.</div>
     <div id="precloseBody"></div>
-    <button id="btn-preclose">지금 판정 받기</button>
+    <button class="gold" id="btn-preclose">마감전 선매수 판정</button>
   </div>
 
   <div class="card" id="c-preopen">
     <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
     <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
     <div id="preopenBody"></div>
-    <button class="slate" id="btn-preopen">아침 청산 알림 받기</button>
+    <button class="gold" id="btn-preopen">개장전 매매 전략</button>
   </div>
 
   <div class="card" id="c-paper">
@@ -271,7 +272,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
     <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
     <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
     <div id="paperBody"></div></div>
-    <button class="slate" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
+    <button class="gold" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
   </div>
 
   <div class="card" id="c-backtest">
@@ -284,7 +285,7 @@ button.fitbtn{background:#1f2937;color:#a5b4fc;min-height:40px;font-size:14.5px;
       </div>
     </details>
     <div style="height:10px"></div>
-    <button class="amber" id="btn-backtest">백테스트 실행</button>
+    <button class="gold" id="btn-backtest">백테스트 실행</button>
     <div id="gatesBody"></div>
     <details id="verBox"><summary>🔬 검증 실행 버튼 (5개)</summary>
     <button class="slate" id="btn-cycle" style="margin-top:8px">🔄 금리 사이클 자산배분 검증 (약 5분)</button>
