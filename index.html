@@ -76,6 +76,13 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
 .kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
+button.helpbtn{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:36px;margin-top:10px;padding:0 14px;border-radius:999px;
+  background:linear-gradient(135deg,#312e81,#4c1d95);color:#e0e7ff;font-size:14.5px;font-weight:800;border:1px solid #6366f1;box-shadow:0 2px 8px rgba(99,102,241,.35)}
+dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
+dialog#helpDlg::backdrop{background:rgba(2,6,23,.75)}
+.hd-in{background:var(--card);color:var(--ink);border:1px solid #334155;border-radius:16px;padding:16px;max-height:86vh;overflow:auto}
+.hd-in h3{margin:0 0 6px;font-size:19px}.hd-in h4{margin:14px 0 4px;font-size:16px;color:#fde68a}.hd-in p,.hd-in li{font-size:15px;line-height:1.6}
+.hd-in ul{margin:4px 0;padding-left:18px}.hd-in .ex{background:#0f172a;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14.5px}
 small.u{display:block;font-size:.82em;font-weight:500;opacity:.85;line-height:1.15}
 .rbt.nums td.r{font-size:15.5px}.rbt.nums th{vertical-align:bottom;line-height:1.25}.rbt.nums td:first-child{width:46%;line-height:1.35}.rbt .tag{font-size:11.5px;white-space:nowrap}
 .rb{margin:6px 0 10px}.rbw{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5}.rbt{width:100%;border-collapse:collapse;font-size:13px}.rbt th,.rbt td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left}.rbt .r{text-align:right;white-space:nowrap}.rbt th{color:var(--muted);font-weight:600}.rbt tr.eff td{color:#c7d2fe;border-top:1px solid #334155}
@@ -262,6 +269,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
       </div>
       <p class="muted" style="margin:6px 0 0">손절선까지 떨어져도 투자금의 이 비율만 잃도록 리포트에 '적정 수량'을 계산해 줘요. 휴대폰에만 저장돼요.</p>
     </details>
+    <button type="button" class="helpbtn" data-help="quant">📖 봇 설명</button>
     <button class="gold" id="btn-quant" style="margin-top:8px">종목 퀀트 분석</button>
     <div id="quantBody"></div>
     <div class="rlist" id="chips"></div>
@@ -342,6 +350,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 <div id="toast"></div>
 </main>
 
+<dialog id="helpDlg"><div class="hd-in"><div id="helpBody"></div><button type="button" class="fold" id="helpClose">▲ 접기</button></div></dialog>
 <script>
 {
 const API = "https://api.github.com";
@@ -493,7 +502,7 @@ function more(inner) {
 function oneLine(t) { t = String(t || ""); const i = t.indexOf("요. "); return i > 0 && i < 140 ? t.slice(0, i + 2) : (t.length > 140 ? t.slice(0, 138) + "…" : t); }
 document.addEventListener("click", e => {
   const f = e.target.closest(".fold"); if (!f || f.classList.contains("fitbtn")) return;
-  const d = f.closest("details"); d.open = false;
+  const d = f.closest("details"); if (!d) return; d.open = false;
   const c = d.classList.contains("more") || d.classList.contains("card") ? (d.classList.contains("card") ? d : d.closest(".card")) : d;
   if (c) c.scrollIntoView({behavior: "smooth", block: c === d ? "nearest" : "start"});
 });
@@ -875,6 +884,40 @@ async function loadPlan() {
   $("planBody").innerHTML = `<table class="rbt nums plan"><tr><th>검증 항목</th><th class="r">끝나는 날</th><th class="r">남은<small class="u">(일)</small></th></tr>${tr}</table>
     <p class="muted" style="margin:6px 0 0">기록 일수는 매일 자동으로 늘어요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산한 예상일이에요.</p>`;
 }
+
+
+// ── 봇 설명 창
+const HELP = {
+  quant: `<h3>📖 종목 퀀트 분석 봇</h3>
+    <p>종목 하나를 7단계로 분석해서 <b>"언제 사고, 얼마나 사고, 언제 파는지"</b>를 규칙으로 정해 주는 도구예요. 우리 검증 결과를 바탕으로 이렇게 써요.</p>
+    <h4>1. 무엇을 살지: 좋은 종목·ETF만</h4>
+    <ul><li>바닥 매집 검증에서 좋은 자산(삼성, 애플)은 1년 뒤 94~100% 올랐어요. 반면 카카오, 인텔은 실패했어요. 봇 신호는 <b>"좋은 종목을 싸게 살 때"</b>만 믿을 수 있어요.</li>
+    <li>같은 신호면 ETF가 유리해요. 국내 ETF는 거래세가 없어서 비용이 개별주의 3분의 1 이하예요.</li></ul>
+    <h4>2. 언제 살지: 세 가지가 겹칠 때</h4>
+    <ul><li><b>주봉 관문 2단계 이상</b>: 60주선 위예요. 지수에서는 이 방식이 대체로 이겼어요.</li>
+    <li><b>126 판정 "눌림목"</b> 또는 최종 의견 <b>"분할 매수"</b>: 큰 흐름은 위인데 잠깐 쉬는 자리예요.</li>
+    <li><b>거시 긴급 모드 꺼짐</b>, 위험 경보 배너 없음.</li>
+    <li>세 가지가 겹치면 <b>2~3번에 나눠서</b> 사요.</li></ul>
+    <h4>3. 얼마나 살지: 손절선 기준으로 거꾸로 계산</h4>
+    <ul><li>봇이 주는 ATR 손절선까지 떨어져도 <b>전체 자산의 1~2%만</b> 잃게 수량을 정해요.</li>
+    <li>'💰 적정 매수 수량 설정'에 투자금을 넣으면 리포트에 적정 수량이 바로 나와요.</li></ul>
+    <div class="ex">예: 투자금 3,000만 원, 매수가 10만 원, 손절선 9만 원<br>→ 최대 손실 30만 원(1%) ÷ 1만 원 = <b>30주</b></div>
+    <h4>4. 언제 팔지: 봇 경보대로</h4>
+    <ul><li>손절선을 <b>종가로</b> 깨면 매도해요. 🔴 경보가 먼저 와요.</li>
+    <li><b>월봉 과열</b> 경보가 뜨면 1/3씩 나눠 익절해요.</li>
+    <li>최종 의견이 <b>"비중 축소"</b>로 바뀌면 절반을 줄여요.</li></ul>
+    <h4>🧪 관심 종목 모의매매</h4>
+    <p>위 규칙대로 관심 10종목(비트코인 포함)을 매일 17:17에 모의매매해서, <b>그냥 들고 있었을 때</b>와 수익·최대 낙폭을 비교해요. 120거래일(약 6개월) 뒤 규칙이 실제로 도움이 되는지 결론을 내요.</p>
+    <p class="muted">※ 주봉 관문·바닥 매집은 지수·대형주로 검증했어요. 개별 종목에서 이 규칙의 수익은 모의매매로 확인 중이에요.</p>`,
+};
+document.addEventListener("click", e => {
+  const h = e.target.closest(".helpbtn"); if (!h) return;
+  $("helpBody").innerHTML = HELP[h.dataset.help] || "<p>설명 준비 중이에요.</p>";
+  const d = $("helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  d.querySelector(".hd-in").scrollTop = 0;
+});
+$("helpClose").addEventListener("click", () => { const d = $("helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); });
+$("helpDlg").addEventListener("click", e => { if (e.target === $("helpDlg")) $("helpDlg").close(); });   // 바깥 누르면 닫힘
 
 function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
