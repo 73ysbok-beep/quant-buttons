@@ -111,7 +111,7 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
   #c-macro,#c-paper,#app>details{grid-column:1/-1}
   #app:not([hidden]){grid-auto-flow:row dense}
   #c-paper{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
-  #c-paper>h2,#c-paper>p,#c-paper>button{grid-column:1/-1}
+  #c-paper>h2,#c-paper>p,#c-paper>button,#c-paper>a{grid-column:1/-1}
   #paperDays .p3wrap{max-height:62vh}
   #c-paper .p3c{font-size:13px}#c-paper .p3c .h{font-size:12.5px}#c-paper .p3head{font-size:12.5px}
   .card pre{font-size:13px}
@@ -309,6 +309,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
     <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
     <div id="paperBody"></div></div>
+    <a class="reclink" href="paper_record.html" target="_blank" rel="noopener">📊 3단계 모의판정실적 ↗</a>
     <button type="button" class="helpbtn" data-help="paper">📖 봇 설명</button>
     <button class="gold" id="btn-paperload" style="margin-top:10px">기록 새로 읽기</button>
   </div>
@@ -896,6 +897,8 @@ async function loadPlan() {
   let ovl = null; try { ovl = await readJson("overnight_log.json"); } catch (e) {}
   const gapd = Array.isArray(ovl) ? ovl.filter(r => r.gap && r.gap.actual != null).length : 0;
   let rec = null; try { rec = await readJson("preclose_record.json"); } catch (e) {}
+  let prec = null; try { prec = await readJson("paper_record.json"); } catch (e) {}
+  const precd = prec ? (prec.rows || []).filter(r => Object.values(r.stocks || {}).some(x => x.ret_pct != null)).length : 0;
   const recd = rec ? (rec.rows || []).filter(r => r.ret_pct != null).length : 0;
   const rows = (grade && grade.rows) || [];
   const pd = paper ? (paper.days || 0) : 0, pt = (paper && paper.target) || 60;
@@ -908,6 +911,7 @@ async function loadPlan() {
     {name: "코스피 마감 전 판정 채점", sub: "09:30·종가 누적 적중률", start: "12/8", ...cnt(gd, 60)},
     {name: "관심 10종목 퀀트 모의매매", sub: "관문·의견·손절 규칙 vs 그냥 보유", start: "12/8", ...cnt(wd, wt)},
     {name: "KOSPI 선매수 판정실적", sub: "점수대로 적은 ETF 15:10→다음 날 시가 · 기록만", start: "12/9", n: recd, t: 0, end: "2027-12-01", note: `${recd}일 기록`},
+    {name: "3단계 모의판정실적", sub: "삼성·하이닉스 15:10→다음 날 시가 · 기록만", start: "12/9", n: precd, t: 0, end: "2027-12-01", note: `${precd}일 기록`},
     {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
@@ -986,6 +990,7 @@ HELP.paper = `<h3>📖 삼성·하이닉스 3단계 모의 봇</h3>
   <p>실제 주문 없이 <b>3단계로 사고파는 방식</b>이 통하는지 60거래일 동안 기록해요.</p>
   <h4>3단계</h4><ul><li><b>① 14:50</b>: 마감 전 판정이 +3점 이상(관망 아님)이면 종가에 모의 매수</li><li><b>② 19:30</b>: 애프터마켓 가격과 나스닥 선물 → 오르면 보유, 내리면 애프터에서 모의 매도</li><li><b>③ 다음 날 09:30</b>: 1분봉 진짜 09:30 가격으로 채점(시가는 비교용)</li></ul>
   <h4>함께 쌓는 기록</h4><ul><li>매수 없는 날도 애프터 가격·"2단계만" 결과는 매일 저장</li><li>그림자: +1~+2점 절반 매수 / 관망 필터 무시 매수</li><li>−3점 이하 하락 신호 적중률</li></ul>
+  <h4>📊 3단계 모의판정실적</h4><p>마감 전·야간·다음 날 개장 전 점수와 삼성·하이닉스의 15:10 가격 → 다음 날 시가 증감율을 매일 쌓는 기록표예요. 새 창으로 열려요. 3단계 모의 규칙과는 따로예요.</p>
   <h4>알림</h4><p>매일 19:25 판정 요약, 다음 날 09:35 채점. 60일(3월 초) 뒤 결론을 내요. 비용은 왕복 0.23%(거래세 0.20%)로 계산해요.</p>`;
 HELP.plan = `<h3>📖 검증 일정표</h3>
   <p>지금 기록을 쌓고 있는 검증들과 <b>언제 결론이 나는지</b> 한눈에 보는 표예요.</p>
