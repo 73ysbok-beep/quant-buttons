@@ -73,6 +73,12 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.kpis:empty{display:none}
+.today{background:#1a1505;border:2px solid #d4a72c;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.today:empty{display:none}
+.today .th{font-size:13.5px;color:#fde68a;font-weight:700}.today .tr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.today .act{padding:3px 10px;border-radius:8px;font-weight:900;font-size:17px;color:#0b0f14;white-space:nowrap}
+.today .act.buy{background:#f87171}.today .act.sell{background:#60a5fa}.today .act.hold{background:#facc15}.today .act.none{background:#94a3b8}
+.today .nm{font-size:19px;font-weight:900}.today .sz{font-size:14.5px;color:#fde68a;font-weight:700}
+.today .nt{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.35}.today .ft{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.4}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
 .kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
@@ -291,6 +297,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 
   <div class="card" id="c-preclose">
     <h2>KOSPI 마감 전 판정 <span class="badge" id="b-preclose">확인 중</span></h2>
+    <div class="today" id="preToday"></div>
     <div class="kpis" id="preKpi"></div>
     <div class="lock" id="lockMsg" hidden>거래일 14:30~14:44에는 눌러도 실행하지 않아요(너무 이른 가격으로 그날 판정이 정해지지 않게). 14:45부터 누르면 그 판정이 오늘의 판정으로 기록돼요.</div>
     <div id="precloseBody"></div>
@@ -751,8 +758,42 @@ function paperKpi(s) {
   $("paperKpi").innerHTML = hit + ret;
 }
 
+// 오늘 할 매매: 자동 주문이 따르는 C3 통합 판정(combo_state) 기준 — 단독 점수 판정이 아님
+function comboPlanFallback(cs) {      // 봇이 plan을 남기기 전 기록용 대체 계산
+  const day = cs.last_decision, rows = [], p = cs.position;
+  if (!day) return null;
+  if (p) rows.push(p.date === day ? {code: "069500", name: "KODEX 200", act: "매수", size: p.half ? "예산 절반" : "예산 전액", note: "최대 10거래일 보유"}
+                                  : {code: "069500", name: "KODEX 200", act: "홀딩", size: p.half ? "예산 절반" : "예산 전액", note: `보유 ${p.days || 0}/10거래일`});
+  if ((cs.inverse || []).some(i => i.date === day)) rows.push({code: "114800", name: "KODEX 인버스", act: "매수", size: "예산 50%", note: "내일 15시 판정 때 매도"});
+  return {date: day, rows};
+}
+async function loadPreToday(s) {
+  const box = $("preToday"); if (!box) return;
+  const cs = await tryJson("combo_state.json");
+  const lv = (cs && !cs.__perm && cs.last_view) || {};
+  const plan = lv.plan || (s && s.combo && s.combo.plan) || (cs && !cs.__perm ? comboPlanFallback(cs) : null);
+  if (!plan) { box.innerHTML = ""; return; }
+  const k = kst(), today = `${k.getUTCFullYear()}-${String(k.getUTCMonth() + 1).padStart(2, "0")}-${String(k.getUTCDate()).padStart(2, "0")}`;
+  const isToday = plan.date === today, md = plan.date.slice(5).split("-").map(Number).join("/");
+  let ol = null; try { ol = await readJson("order_log.json"); } catch (e) {}
+  const oday = ol && (ol.days || []).filter(d => d.date === plan.date).slice(-1)[0];
+  const cls = a => a.includes("매수") ? "buy" : a.includes("매도") ? "sell" : "hold";
+  const ordTxt = code => {
+    if (!oday) return "";
+    const o = (oday.orders || []).filter(x => x.code === code);
+    const live = oday.mode === "live";
+    if (o.length) return o.map(x => `${live ? "모의 주문" : "연습"}: ${x.side === "buy" ? "매수" : "매도"} ${x.qty}주 ${live ? (x.ok ? "✅" : "❌") : "📝"}`).join(" · ");
+    const t = (oday.target || {})[code]; return t != null ? `모의 계좌 ${t}주 유지` : "";
+  };
+  const rows = (plan.rows || []).length ? plan.rows.map(r => `<div class="tr"><span class="act ${cls(r.act)}">${esc(r.act)}</span><span class="nm">${esc(r.name)}</span><span class="sz">${esc(r.size)}</span>
+      <span class="nt">${esc(r.code)} · ${esc(r.note)}${ordTxt(r.code) ? " · " + esc(ordTxt(r.code)) : ""}</span></div>`).join("")
+    : `<div class="tr"><span class="act none">관망</span><span class="nm">오늘 매매 없음</span><span class="nt">KODEX 200·KODEX 인버스 둘 다 0주</span></div>`;
+  box.innerHTML = `<div class="th">🛒 ${isToday ? "오늘" : md} 할 매매 · ${md} ${esc(lv.date === plan.date ? lv.time || "" : "")} 통합 판정(C3)</div>${rows}
+    <div class="ft">${isToday ? "" : "⏳ 오늘 판정은 평일 15:05에 자동으로 나와요. 위는 지난 판정이에요.<br>"}자동 주문(모의)이 이대로 15시쯤 시장가로 주문해요. 아래 '장 마감 점수'는 참고용 단독 판정이에요.</div>`;
+}
 async function loadPreclose() {
   const s = await tryJson("kospi_state.json"), box = $("precloseBody");
+  try { await loadPreToday(s && !s.__perm ? s : null); } catch (e) {}
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
   loadPreKpi(s);
   const c = s.combo, pos = c && c.position, num = v => Number(v).toLocaleString("ko-KR");
@@ -984,6 +1025,7 @@ HELP.btc = `<h3>📖 비트코인 투자분석 봇</h3>
   <h4>검증 결과</h4><p>반감기 주기대로 했을 때 연 +94%, 그냥 보유 +51%. 다만 사이클이 갈수록 약해지고, 하락장에선 −70~80%까지 빠진 적이 있어요.</p>`;
 HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
   <p>장 마감 전(14:45~15:20)에 <b>오늘 종가에 사서 내일 팔면 유리할지</b>를 점수(−10~+10)로 판정해요.</p>
+  <h4>🛒 오늘 할 매매 (카드 맨 위 금색 상자)</h4><p>자동 주문(모의)이 실제로 따르는 <b>통합 판정(C3)</b> 결과예요. 종목은 KODEX 200(069500) 또는 KODEX 인버스(114800), 행동은 <b>매수·홀딩·절반 매도·매도·관망</b>, 크기는 롱 = 예산 전액(절반 축소 뒤엔 절반), 인버스 = 예산 50%(다음 날 15시 판정 때 매도). 주문이 나가면 주식 수와 ✅도 함께 보여요.</p>
   <h4>무엇을 보나</h4><ul><li>글로벌(나스닥 선물·환율), 수급(현물·비차익 프로그램·외국인 선물), 차트·베이시스, 아시아 반도체</li></ul>
   <h4>판정</h4><ul><li><b>+3점 이상</b>: 매수 쪽 · <b>−3점 이하</b>: 하락 쪽 · 그 사이: 관망</li><li><b>VKOSPI 50 이상</b>이면 점수와 상관없이 <b>전면 관망</b>(극단적 변동성)</li>
   <li>통합 판정(C3): 국면별 문턱으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
