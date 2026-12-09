@@ -902,6 +902,8 @@ async function loadPlan() {
   const gapd = Array.isArray(ovl) ? ovl.filter(r => r.gap && r.gap.actual != null).length : 0;
   let rec = null; try { rec = await readJson("preclose_record.json"); } catch (e) {}
   let prec = null; try { prec = await readJson("paper_record.json"); } catch (e) {}
+  let olog = null; try { olog = await readJson("order_log.json"); } catch (e) {}
+  const ordd = olog ? (olog.days || []).filter(d => d.mode === "live" && !d.error).length : 0;
   const precd = prec ? (prec.rows || []).filter(r => Object.values(r.stocks || {}).some(x => x.ret_pct != null)).length : 0;
   const recd = rec ? (rec.rows || []).filter(r => r.ret_pct != null).length : 0;
   const rows = (grade && grade.rows) || [];
@@ -916,6 +918,7 @@ async function loadPlan() {
     {name: "관심 10종목 퀀트 모의매매", sub: "관문·의견·손절 규칙 vs 그냥 보유", start: "12/8", ...cnt(wd, wt)},
     {name: "KOSPI 선매수 판정실적", sub: "점수대로 적은 ETF 15:10→다음 날 시가 · 기록만", start: "12/9", n: recd, t: 0, end: "2027-12-01", note: `${recd}일 기록`},
     {name: "3단계 모의판정실적", sub: "삼성·하이닉스 15:10→다음 날 시가 · 기록만", start: "12/9", n: precd, t: 0, end: "2027-12-01", note: `${precd}일 기록`},
+    {name: "한국투자 모의 자동주문", sub: "C3 판정대로 모의계좌 실제 주문 · 판정과 비교", start: "12/10", ...cnt(ordd, 40)},
     {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
