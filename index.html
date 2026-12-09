@@ -767,6 +767,11 @@ function comboPlanFallback(cs) {      // 봇이 plan을 남기기 전 기록용 
   if ((cs.inverse || []).some(i => i.date === day)) rows.push({code: "114800", name: "KODEX 인버스", act: "매수", size: "예산 50%", note: "내일 15시 판정 때 매도"});
   return {date: day, rows};
 }
+// C3 매수 기준 한 줄 (봇이 남긴 그날 기준 — 금요일·휴장 전날은 ±5로 강화)
+function thTxt(th) {
+  th = th || {up: 2, mixed: 3, down: 2};
+  return `기준: 상승 +${th.up} · 혼조 ±${th.mixed} · 하락 −${th.down}${th.mixed >= 5 ? " (휴장 전날 강화)" : ""}<br>`;
+}
 async function loadPreToday(s) {
   const box = $("preToday"); if (!box) return;
   const cs = await tryJson("combo_state.json");
@@ -789,7 +794,7 @@ async function loadPreToday(s) {
       <span class="nt">${esc(r.code)} · ${esc(r.note)}${ordTxt(r.code) ? " · " + esc(ordTxt(r.code)) : ""}</span></div>`).join("")
     : `<div class="tr"><span class="act none">관망</span><span class="nm">오늘 매매 없음</span><span class="nt">KODEX 200·KODEX 인버스 둘 다 0주</span></div>`;
   box.innerHTML = `<div class="th">🛒 ${isToday ? "오늘" : md} 할 매매 · ${md} ${esc(lv.date === plan.date ? lv.time || "" : "")} 통합 판정(C3)</div>${rows}
-    <div class="ft">${isToday ? "" : "⏳ 오늘 판정은 평일 15:05에 자동으로 나와요. 위는 지난 판정이에요.<br>"}자동 주문(모의)이 이대로 15시쯤 시장가로 주문해요. 아래 '장 마감 점수'는 참고용 단독 판정이에요.</div>`;
+    <div class="ft">${isToday ? "" : "⏳ 오늘 판정은 평일 15:05에 자동으로 나와요. 위는 지난 판정이에요.<br>"}${thTxt(lv.date === plan.date ? lv.thresholds : null)}자동 주문(모의)이 이대로 15시쯤 시장가로 주문해요. 아래 '장 마감 점수'는 참고용 단독 판정이에요.</div>`;
 }
 async function loadPreclose() {
   const s = await tryJson("kospi_state.json"), box = $("precloseBody");
@@ -1028,7 +1033,7 @@ HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
   <h4>🛒 오늘 할 매매 (카드 맨 위 금색 상자)</h4><p>자동 주문(모의)이 실제로 따르는 <b>통합 판정(C3)</b> 결과예요. 종목은 KODEX 200(069500) 또는 KODEX 인버스(114800), 행동은 <b>매수·홀딩·절반 매도·매도·관망</b>, 크기는 롱 = 예산 전액(절반 축소 뒤엔 절반), 인버스 = 예산 50%(다음 날 15시 판정 때 매도). 주문이 나가면 주식 수와 ✅도 함께 보여요.</p>
   <h4>무엇을 보나</h4><ul><li>글로벌(나스닥 선물·환율), 수급(현물·비차익 프로그램·외국인 선물), 차트·베이시스, 아시아 반도체</li></ul>
   <h4>판정</h4><ul><li><b>+3점 이상</b>: 매수 쪽 · <b>−3점 이하</b>: 하락 쪽 · 그 사이: 관망</li><li><b>VKOSPI 50 이상</b>이면 점수와 상관없이 <b>전면 관망</b>(극단적 변동성)</li>
-  <li>통합 판정(C3): 국면별 문턱으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
+  <li>통합 판정(C3): 국면별 문턱(<b>상승 +2점 이상 · 혼조 +3점 이상/−3점 이하 · 하락 −2점 이하</b>, 금요일·휴장 전날은 ±5점)으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
   <h4>쓰는 법</h4><ul><li>예약 실행이 자주 늦어서 <b>평일 15:00 알람 → 이 버튼</b>을 누르면 그날 판정이 돼요(14:30~14:44는 잠금).</li><li>다음 날 09:35에 <b>09:30 기준 채점</b>이 오고, 위 숫자 칸에 누적 적중률이 쌓여요.</li><li><b>📊 KOSPI 선매수 판정실적</b>: 점수 부호대로 적은 ETF(−면 KODEX 인버스, 0이면 pass, +면 KODEX 200)의 15:10 가격 → 다음 날 시가 증감율을 매일 쌓는 기록표예요. 새 창으로 열려요. 검증·매매 규칙과는 따로예요.</li></ul>
   <h4>검증 결과</h4><p>점수만으로는 동전 던지기 수준, 현물 수급·비차익을 넣으면 하락 판정이 27% → 39%로 좋아졌어요. <b>실제 돈은 넣지 않고 1년 기록</b>으로 확인 중이에요.</p>`;
 HELP.preopen = `<h3>📖 개장전 매매 전략 봇</h3>
