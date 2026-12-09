@@ -137,6 +137,10 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 .card{scroll-margin-top:var(--toph,110px)}
 .card>button,.card>div>button.slate2{min-height:48px;font-size:16px}
 .card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
+/* 봇 카드 사이 황금색 두 줄 구분선 (실행 버튼 황금색과 같은 색) */
+#app>.card{position:relative;margin-bottom:30px}
+#app>.card~.card::before{content:"";position:absolute;left:6%;right:6%;top:-20px;height:8px;border-top:2px solid #d4a72c;border-bottom:2px solid #b8860b;pointer-events:none}
+@media (min-width:1000px){#app:not([hidden]){gap:30px}#app>.card{margin-bottom:0}}
 .p3wrap{max-height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
 .p3day{border-bottom:1px solid var(--line);padding:8px 8px 10px}.p3day:last-child{border-bottom:0}
 .p3date{font-weight:800;font-size:13px;margin-bottom:6px}
