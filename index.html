@@ -275,6 +275,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   <div class="card" id="c-quant">
     <h2>종목 퀀트 분석 <span class="badge" id="b-quant">확인 중</span></h2>
     <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <div class="rlist" id="chips"></div>
     <details id="capBox"><summary>💰 적정 매수 수량 설정</summary>
       <div class="row">
         <div><label for="capital">투자금(만 원)</label><input id="capital" inputmode="numeric" placeholder="예: 3000"></div>
@@ -285,7 +286,6 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <button type="button" class="helpbtn" data-help="quant">📖 봇 설명</button>
     <button class="gold" id="btn-quant" style="margin-top:8px">종목 퀀트 분석</button>
     <div id="quantBody"></div>
-    <div class="rlist" id="chips"></div>
     <div id="watchBody" class="fitbody"></div>
   </div>
 
@@ -477,7 +477,7 @@ async function loadRuns() {
 function renderChips() {
   const recent = store.get("recent", []).slice(0, 5);
   const names = store.get("qnames", {});
-  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 위에 결과 요약)</div>` + recent.map(t =>
+  $("chips").innerHTML = recent.length ? `<div class="muted" style="margin:10px 0 4px">최근 검색 (누르면 아래에 결과 요약)</div>` + recent.map(t =>
     `<button class="ritem" data-t="${esc(t)}"><b>${esc(t)}</b>${names[t] ? ` <span>(${esc(names[t])})</span>` : ""}</button>`).join("") : "";
 }
 $("chips").addEventListener("click", e => { const t = e.target.closest(".ritem"); if (t) { $("ticker").value = t.dataset.t; showQuant(t.dataset.t); } });
