@@ -76,7 +76,8 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .today{background:#1a1505;border:2px solid #d4a72c;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.today:empty{display:none}
 .today .th{font-size:13.5px;color:#fde68a;font-weight:700}.today .tr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .today .act{padding:3px 10px;border-radius:8px;font-weight:900;font-size:17px;color:#0b0f14;white-space:nowrap}
-.today .act.buy{background:#f87171}.today .act.sell{background:#60a5fa}.today .act.hold{background:#facc15}.today .act.none{background:#94a3b8}
+.today .act.buy{background:#f87171}.today .act.sell{background:#60a5fa}.today .act.hold{background:#facc15}.today .act.none{background:#94a3b8}.today .act.stop{background:#fb923c}
+.today .ln{flex-basis:100%;font-size:15px;font-weight:700;line-height:1.4;color:var(--ink)}
 .today .nm{font-size:19px;font-weight:900}.today .sz{font-size:14.5px;color:#fde68a;font-weight:700}
 .today .nt{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.35}.today .ft{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.4}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
@@ -308,7 +309,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 
   <div class="card" id="c-preopen">
     <h2>개장 전 청산 봇 <span class="badge" id="b-preopen">확인 중</span></h2>
-    <p>참고용이에요. 통합 판정의 매도 기준으로는 쓰지 않아요.</p>
+    <div class="today" id="preopenToday"></div>
     <div id="preopenBody"></div>
     <button type="button" class="helpbtn" data-help="preopen">📖 봇 설명</button>
     <button class="gold" id="btn-preopen">개장전 매매 전략</button>
@@ -823,10 +824,48 @@ async function loadGates() {
   const ttl = l0.startsWith("🚀") ? "🚀 급등 신호 검증" : l0.startsWith("🛡") ? "🛡 폭락 방어 장치 검증" : l0.startsWith("🔄") ? "🔄 금리 사이클 자산배분 검증" : l0.startsWith("🧺") ? "🧺 바닥 매집 검증" : "🪜 주봉 관문 검증";
   box.innerHTML = sumBox(ttl, `<p style="margin:4px 0">${esc(head.replace("📌 ", ""))}</p>`, s.updated, `<pre>${esc(lines.slice(3).join("\n"))}</pre>`);
 }
+// 개장 전 핵심: 봇이 남긴 preopen_state.key (없으면 overnight_log 마지막 기록 + combo_state로 같은 규칙 계산)
+const won = v => Math.round(v).toLocaleString("ko-KR");
+const etfTick = p => p < 2000 ? Math.round(p) : Math.round(p / 5) * 5;   // 봇 round_krx_etf_tick과 같게
+function preopenKeyFallback(ol, cs) {
+  const r = (Array.isArray(ol) ? ol : []).slice(-1)[0]; if (!r) return null;
+  const p = cs && !cs.__perm && cs.position && cs.position.entry ? cs.position : null;
+  const inv = !p && cs && !cs.__perm ? (cs.inverse || []).filter(x => x && x.entry).slice(-1)[0] : null;
+  const total = (inv ? -1 : 1) * Number(r.total_long || 0);
+  const k = {date: r.date, time: r.time, late: !!r.late, score: total, wind: total >= 4 ? "순풍" : total <= -4 ? "역풍" : "혼조", gap: r.gap || null};
+  if (p) {
+    const stop = +p.stop, t1 = +p.t1;
+    Object.assign(k, {hold: "KODEX 200 롱" + (p.half ? " (절반 익절 후)" : ""), note: `${p.date || ""} 진입 · ${p.days || 0}/10거래일`});
+    if (total <= -4) Object.assign(k, {act: "시가 확인", cls: "stop", line: `시가가 ${won(stop)}원 이하로 시작할 때만 규칙대로 청산해요. 그 위면 그대로 보유.`});
+    else if (total >= 4 && !p.half && t1 / +p.entry - 1 < 0.012) Object.assign(k, {act: "익절 확인", cls: "sell", line: `시가가 ${won(t1)}원 위에서 시작하면 절반 익절 후 본전 스탑이에요.`});
+    else Object.assign(k, {act: "보유 유지", cls: "hold", line: `아침에 따로 팔지 않아요. ${p.half ? "본전 스탑" : "손절"} ${won(stop)}원 · 1차 목표 ${won(t1)}원 닿을 때만 규칙대로.`});
+  } else if (inv) {
+    const e = +inv.entry, tp = etfTick(e * 0.99), sl = etfTick(e * (1 + (+inv.sl || 0.012)));
+    Object.assign(k, {hold: "KODEX 인버스 50%", note: `${inv.date || ""} 진입 · 하루 보유 · KODEX 200 ${won(e)}원 기준`});
+    if (total >= 4) Object.assign(k, {act: "익절 확인", cls: "sell", line: `KODEX 200 시가가 ${won(tp)}원 아래면 절반 익절 (−1.8% 아래면 전량).`});
+    else if (total <= -4) Object.assign(k, {act: "손절 확인", cls: "stop", line: `KODEX 200 시가가 ${won(sl)}원 위에서 시작하면 손절. 아니면 기준가 걸어 두고 종가 정리.`});
+    else Object.assign(k, {act: "기준가 유지", cls: "hold", line: `익절 ${won(tp)}원 · 손절 ${won(sl)}원 걸어 두고, 안 닿으면 종가에 정리.`});
+  } else Object.assign(k, {hold: "보유 없음", note: "현금 대기", act: "관찰만", cls: "none", line: "시초가 추격 매수 금지. 새 매수는 오후 15:05 통합 판정(C3)에서만 해요."});
+  return k;
+}
+async function loadPreopenToday(s) {
+  const box = $("preopenToday"); if (!box) return;
+  let k = s && s.key;
+  if (!k) { const [ol, cs] = await Promise.all([tryJson("overnight_log.json"), tryJson("combo_state.json")]); k = ol && !ol.__perm ? preopenKeyFallback(ol, cs) : null; }
+  if (!k || !k.date) { box.innerHTML = ""; return; }
+  const n = kst(), today = n.toISOString().slice(0, 10), isToday = k.date === today, md = k.date.slice(5).split("-").map(Number).join("/");
+  const sg = v => (v > 0 ? "+" : "") + Number(v).toFixed(2);
+  const g = k.gap ? `<div class="nt">📏 예상 시초가 ${sg(k.gap.pred)}% · 50% 범위 ${sg(k.gap.lo50)} ~ ${sg(k.gap.hi50)}%</div>` : "";
+  box.innerHTML = `<div class="th">🌅 ${isToday ? "오늘" : md} 아침 핵심 · ${md} ${esc(k.time || "")}${k.late ? " (개장 뒤 늦은 실행)" : ""} · 참고용</div>
+    <div class="tr"><span class="act ${esc(k.cls || "hold")}">${esc(k.act || "")}</span><span class="nm">${esc(k.hold || "")}</span><span class="sz">밤사이 ${k.score > 0 ? "+" : ""}${esc(k.score)}점 · ${esc(k.wind || "")}</span>
+      <span class="ln">${esc(k.line || "")}</span><span class="nt">${esc(k.note || "")}</span></div>${g}
+    <div class="ft">${isToday ? "" : "⏳ 오늘 아침 분석은 평일 07:30~08:30쯤 나와요. 위는 지난 기록이에요.<br>"}참고용 알림이에요. 밤사이 점수만 보고 시가에 팔면 백테스트상 손해라, 정해진 손절·익절가에 닿을 때만 처리해요. 새 매수는 15:05 통합 판정(C3)에서만.</div>`;
+}
 async function loadPreopen() {
   const s = await tryJson("preopen_state.json"), box = $("preopenBody");
-  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
-  box.innerHTML = sumBox("🌅 " + esc(s.head || "개장 전 청산 판단"), `<pre>${esc(s.text || "")}</pre>`, s.updated);
+  try { await loadPreopenToday(s && !s.__perm ? s : null); } catch (e) {}
+  if (!s || s.__perm) { box.innerHTML = s && $("preopenToday").innerHTML === "" ? permMsg : ""; return; }
+  box.innerHTML = sumBox("📄 텔레그램 전체 리포트", `<p class="muted" style="margin:4px 0">기준가·점수 4가지 근거·아침 루틴</p>`, s.updated, `<pre>${esc(s.text || "")}</pre>`);
 }
 async function loadPaper() {
   const s = await tryJson("paper_state.json"), box = $("paperBody"), b = $("b-paper");
