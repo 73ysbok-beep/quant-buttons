@@ -79,7 +79,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .today .act.buy{background:#f87171}.today .act.sell{background:#60a5fa}.today .act.hold{background:#facc15}.today .act.none{background:#94a3b8}.today .act.stop{background:#fb923c}
 .today .ln{flex-basis:100%;font-size:15px;font-weight:700;line-height:1.4;color:var(--ink)}
 .today .nm{font-size:19px;font-weight:900}.today .sz{font-size:14.5px;color:#fde68a;font-weight:700}
-.usfc .act{font-size:15px;padding:2px 8px}.usfc td{vertical-align:middle}
+.usfc .act{font-size:14px;padding:2px 7px}.usfc .rng{font-size:12.5px}.usfc td{vertical-align:middle}
 .today .nt{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.35}.today .ft{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.4}
 .kpi{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 10px}.kpi .l{font-size:13.5px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
@@ -395,7 +395,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, usfc:/us-forecast|US 3 Index/i, backtest:/backtest/i, gates:/gates/i};
+const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, usfc:/US 3 Index|us-forecast\.yml$/i, backtest:/backtest/i, gates:/gates/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -883,6 +883,7 @@ async function loadUsfc() {
   if (!s || s.__perm) { top.innerHTML = ""; box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 평일 15:00쯤 첫 예상이 나와요.</p>'; return; }
   const NM = {spx: "S&P500", ndx: "나스닥", dji: "다우"}, K = ["spx", "ndx", "dji"];
   const CK = {up: "상승", flat: "중립", down: "하락"}, CC = {up: "buy", flat: "none", down: "sell"};
+  const GK = {up2: "▲▲ 강한 상승", up1: "▲ 약한 상승", flat: "중립", down1: "▼ 약한 하락", down2: "▼▼ 강한 하락"}, GS = {up2: "▲▲", up1: "▲", flat: "➖", down1: "▼", down2: "▼▼"};
   const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2);
   const mk = v => v == null ? "➖" : v ? "✅" : "❌";
   const L = s.latest, today = kst().toISOString().slice(0, 10);
@@ -890,8 +891,8 @@ async function loadUsfc() {
     const isT = L.date === today, E = L.early, fin = !!L.pred, V = fin ? L : (E || {}), x = V.x || {};
     top.innerHTML = `<div class="th">🇺🇸 ${isT ? "오늘 밤" : esc(L.date.slice(5)) + " 밤"} ${fin ? "예상" : "1차 예상"} · ${esc((V.made_at || "").slice(11))} · 참고용</div>
       ${(V.events || []).length ? `<div class="nt" style="color:#fca5a5;font-weight:700;margin-top:6px">⚠️ 오늘 밤 발표: ${esc(V.events.join(", "))} — 방향이 뒤집히기 쉬워요</div>` : ""}
-      <table class="rbt nums usfc" style="margin-top:6px"><tr><th>지수</th><th class="r">예상</th><th class="r">점수</th><th class="r">선물<small class="u">(%)</small></th>${fin && E ? '<th class="r">15시<br>1차</th>' : ""}</tr>
-      ${K.map(k => { const p = (V.pred || {})[k] || {}, e = E && fin ? (E.pred || {})[k] || {} : null; return `<tr><td><b>${NM[k]}</b></td><td class="r"><span class="act ${CC[p.call] || "none"}">${CK[p.call] || "—"}</span></td><td class="r">${p.score > 0 ? "+" : ""}${esc(p.score)}</td><td class="r">${sg(p.fut)}</td>${e ? `<td class="r muted">${CK[e.call] || "—"}</td>` : ""}</tr>`; }).join("")}</table>
+      <table class="rbt nums usfc" style="margin-top:6px"><tr><th>지수<small class="u">(점수 · 선물 %)</small></th><th class="r">예상</th><th class="r">예상 마감<small class="u">(% · 50% 범위)</small></th>${fin && E ? '<th class="r">15시<br>1차</th>' : ""}</tr>
+      ${K.map(k => { const p = (V.pred || {})[k] || {}, e = E && fin ? (E.pred || {})[k] || {} : null; return `<tr><td><b>${NM[k]}</b><br><span class="muted rng">${p.score > 0 ? "+" : ""}${esc(p.score)} · ${sg(p.fut)}</span></td><td class="r"><span class="act ${CC[p.call] || "none"}">${GK[p.grade] || CK[p.call] || "—"}</span></td><td class="r">${p.exp == null ? "—" : `<b>${sg(p.exp)}</b><br><span class="muted rng">${sg(p.lo50)}~${sg(p.hi50)}</span>`}</td>${e ? `<td class="r muted">${GS[e.grade] || CK[e.call] || "—"}</td>` : ""}</tr>`; }).join("")}</table>
       <div class="ft">근거(%) · 10년물 국채선물 ${sg(x.zn)} · 달러 ${sg(x.dxy)} · 원/달러 ${sg(x.krw)} · VIX ${sg(x.vix)} · DAX ${sg(x.dax)}<br>${!isT ? "⏳ 오늘 예상은 평일 15:00(1차)·18:15(최종)쯤 나와요. 위는 지난 기록이에요.<br>" : fin ? "" : "1차는 유럽 개장 전이라 DAX·VIX 없이 봤어요. 18:15쯤 최종 예상으로 바뀌어요.<br>"}매매 규칙과 무관한 그림자 기록이에요.</div>`;
   } else top.innerHTML = "";
   const st = s.stats || {}, n = (st.spx || {}).calls || 0, rt = v => v == null ? "—" : v;
@@ -899,9 +900,11 @@ async function loadUsfc() {
   const tb = `<table class="rbt nums"><tr><th>적중률<small class="u">(방향 낸 날 · %)</small></th>${K.map(k => `<th class="r">${NM[k]}</th>`).join("")}</tr>
     <tr><td>개장 방향<br><span class="muted">첫 15분</span></td>${K.map(k => `<td class="r">${rt((st[k] || {}).open_rate)}</td>`).join("")}</tr>
     <tr><td>마감 방향</td>${K.map(k => `<td class="r">${rt((st[k] || {}).close_rate)}</td>`).join("")}</tr>
+    <tr><td>강한 등급(▲▲·▼▼)<br><span class="muted">마감 적중 · 날 수</span></td>${K.map(k => { const q = st[k] || {}; return `<td class="r">${rt(q.strong_rate)}<br><span class="muted">${q.strong || 0}</span></td>`; }).join("")}</tr>
+    <tr><td>예상 마감 범위 안<br><span class="muted">50% 범위 · 80% 범위</span></td>${K.map(k => { const q = st[k] || {}; return `<td class="r">${rt(q.in50_rate)}<br><span class="muted">${rt(q.in80_rate)}</span></td>`; }).join("")}</tr>
     <tr><td>15시 1차 마감<br><span class="muted">방향 낸 날 수</span></td>${K.map(k => { const q = st[k] || {}; return `<td class="r">${rt(q.e_close_rate)}<br><span class="muted">${q.e_calls || 0}</span></td>`; }).join("")}</tr>
     <tr><td class="muted">방향 낸 날 /<br>채점한 날<small class="u">(일)</small></td>${K.map(k => `<td class="r muted">${(st[k] || {}).calls || 0}/${(st[k] || {}).days || 0}</td>`).join("")}</tr></table>`;
-  const rows = (s.recent || []).filter(r => r.result && r.result.spx).slice(0, 7).map(r => `<tr><td>${esc(r.date.slice(5))}${(r.events || []).length ? " ⚠️" : ""}</td>${K.map(k => { const a = r.result[k]; return `<td class="r">${CK[r.pred[k]] || "—"}<br>${sg(a.close)} ${mk(a.close_hit)}</td>`; }).join("")}</tr>`).join("");
+  const rows = (s.recent || []).filter(r => r.result && r.result.spx).slice(0, 7).map(r => `<tr><td>${esc(r.date.slice(5))}${(r.events || []).length ? " ⚠️" : ""}</td>${K.map(k => { const a = r.result[k]; return `<td class="r">${(r.grade && GS[r.grade[k]]) || ""} ${CK[r.pred[k]] || "—"}<br>${sg(a.close)} ${mk(a.close_hit)}</td>`; }).join("")}</tr>`).join("");
   const rec = rows ? `<table class="rbt nums"><tr><th>최근 결과</th>${K.map(k => `<th class="r">${NM[k]}<small class="u">(예상 · 마감 %)</small></th>`).join("")}</tr>${rows}</table>` : "";
   box.innerHTML = sumBox("📊 누적 적중률", tb + `<p class="muted" style="margin:6px 0 0">${n ? "" : "첫 채점은 다음 날 아침 07:20쯤이에요. "}중립 예상은 적중률에서 빼요. 2027-12-01 연간 점검 때 평가해요.</p>`, s.updated, rec);
 }
@@ -1134,6 +1137,11 @@ HELP.usfc = `<h3>📖 미국 3대 지수 예상 봇</h3>
   <li><b>달러</b>(달러 인덱스 ±0.3% 또는 원/달러 ±0.5%): 달러 강세 −1점</li>
   <li><b>VIX 선물</b> ±5%: 오르면 −1점</li>
   <li><b>DAX 개장 후 흐름</b> ±0.4%: 같은 방향 ±1점</li></ul>
+  <h4>얼마나 오를지·내릴지 (강도 등급)</h4><ul>
+  <li><b>▲▲ 강한 상승 / ▼▼ 강한 하락</b>: 점수 ±4 이상. 과거 2년 18시 기준 S&P500 평균 마감 +1.1% / −0.8%, 그 방향으로 끝난 날 83%쯤.</li>
+  <li><b>▲ 약한 상승 / ▼ 약한 하락</b>: 점수 ±2~3. 평균 ±0.5%쯤, 그 방향 70~75%쯤.</li>
+  <li><b>예상 마감 %</b>: 선물이 움직인 만큼의 약 0.8~0.9배. 아래 작은 숫자는 <b>50% 범위</b>(둘 중 한 번은 이 안에서 끝남). 80% 범위는 그 두 배쯤 넓어요.</li>
+  <li>앞 1년으로 정하고 뒤 1년으로 확인한 고정값이에요(뒤 1년 50% 범위 적중 47~51%, 80% 범위 79~82%).</li></ul>
   <p><b>15:00 1차 예상</b>도 따로 기록해요. 유럽 개장 전이라 DAX·VIX 없이 선물·금리·달러만 봐요. 과거 2년 점검에서 방향을 내는 날은 18시의 절반쯤이지만, 낸 날의 적중률은 비슷했어요. 버튼은 17시 전엔 1차, 뒤엔 최종 예상을 만들어요.</p>
   <p>합계 +2 이상 <b>상승</b>, −2 이하 <b>하락</b>, 그 사이는 <b>중립</b>. 밤 22:30 CPI·고용보고서나 FOMC가 있는 날은 ±3 이상일 때만 방향을 내요.</p>
   <h4>알아 둘 점</h4><ul><li>짐작이 잘 되는 건 <b>밤 개장 방향</b>까지예요. 마감 방향은 지표·실적·연준 발언에 쉽게 뒤집혀요.</li>
