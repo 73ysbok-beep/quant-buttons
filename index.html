@@ -684,18 +684,28 @@ async function loadBtc() {
   const segs = h.segs.filter(s => s[2] > s[1]).map(s => `<div style="width:${(s[2] - s[1]) / h.tot * 100}%;background:${s[3]}" title="${s[0]}"></div>`).join("");
   const legend = `<div class="wleg">${h.segs.map(s => `<span><i style="background:${s[3]}"></i>${s[0]}</span>`).join("")}</div>
     <p class="muted" style="margin:6px 0 0">4차 반감기(2024-04-20) +${h.d}일 · 다음 반감기까지 약 ${h.n}일</p>`;
-  let html = `<div style="font-size:15px">반감기 <b style="color:#facc15;font-size:18px">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간</div>
-    <div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>`;
+  const hb = `<div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>
+    <div class="cnote">반감기 <b style="color:#facc15">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간 · +${h.d}일 · 다음까지 약 ${h.n}일</div>`;
+  let html;
   if (b && b.combo) {
-    const c = b.combo, sy = b.story || {}, pq = (b.quant && b.quant.pattern) || {}, gq = (b.quant && b.quant.gates) || {};
+    const c = b.combo, sy = b.story || {}, q = b.quant || {}, pq = q.pattern || {}, gq = q.gates || {}, fg = b.fg || {};
     const views = (sy.para || []).filter(x => x.startsWith("⏱") || x.startsWith("📅"));
-    html += `<div class="kv"><div><span>종합 의견</span><b>${esc(c.opinion)}</b></div><div><span>점수 · 권장 비중</span><b>${c.total > 0 ? "+" : ""}${c.total} · ${c.weight}%</b></div></div>
-      ${views.map(v => `<p class="lead" style="margin:4px 0">${esc(v.split(" — ")[0])}</p>`).join("")}
-      ${gq.summary ? `<p class="lead" style="margin:4px 0">🪜 주봉 관문: ${esc(gq.summary)}</p>` : ""}
-      ${pq.summary ? `<p class="lead" style="margin:4px 0">📐 ${esc(pq.summary.replace("이 종목", "비트코인"))}</p>` : ""}
+    const op = String(c.opinion || ""), cl = /매수|확대/.test(op) ? "buy" : /축소|매도/.test(op) ? "sell" : "hold";
+    const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
+    const P = c.parts || {}, PN = {rate: "금리", m2: "유동성", halving: "반감기", quant: "퀀트"};
+    const price = q.price ? `$${Number(q.price).toLocaleString("en-US")}${q.date ? ` (${esc(q.date.slice(5))})` : ""}${q.r30 != null ? ` · 30일 ${sg(q.r30)}%` : ""}` : "";
+    const fgv = fg.value ?? fg.v ?? fg.score;
+    html = `<div class="today mtoday"><div class="th">₿ ${price || "비트코인"}${fgv != null ? ` · 공포·탐욕 ${esc(fgv)}${fg.label ? " " + esc(fg.label) : ""}` : ""}</div>
+      <div class="tr"><span class="act ${cl}">${esc(op)}</span><span class="nm">점수 ${sg(c.total)}</span><span class="mlv" style="background:#3a2a05;color:#fde68a">권장 비중 ${esc(c.weight)}%</span></div>
+      <div class="cyc">${hb}</div>
+      ${views.map(v => `<div class="ln">${esc(v.split(" — ")[0])}</div>`).join("")}
+      ${gq.summary ? `<div class="ln">🪜 주봉 관문: ${esc(gq.summary)}</div>` : ""}
+      ${pq.summary ? `<div class="ln">📐 ${esc(pq.summary.replace("이 종목", "비트코인"))}</div>` : ""}
+      ${Object.keys(P).length ? `<div class="mw"><div class="mwh">점수 근거 <small>(4가지 · 점)</small></div><div class="ev">${Object.keys(PN).filter(k => P[k]).map(k => `${PN[k]} <b style="color:${P[k].raw > 0 ? "#86efac" : P[k].raw < 0 ? "#fca5a5" : "var(--ink)"}">${P[k].na ? "—" : sg(P[k].raw)}</b>`).join(" · ")}</div>${c.hint ? `<div class="mwp">💡 ${esc(c.hint)}</div>` : ""}</div>` : ""}</div>
       ${more((gq.svg ? `<div class="psvg">${gq.svg}</div>` : "") + (pq.svg ? `<div class="psvg">${pq.svg}</div>` : "") + legend + (sy.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(sy.checks))}
       <div class="t2">${esc(b.updated)} KST · ${ago(b.updated)} · 매주 일요일 자동</div>`;
-  } else html += legend + '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
+  } else html = `<div style="font-size:15px">반감기 <b style="color:#facc15;font-size:18px">${esc(b && b.halving ? b.halving.name : h.name)}</b> 구간</div>
+    <div class="hbar">${segs}<div class="hmark" style="left:calc(${h.pos}% - 1px)"></div></div>` + legend + '<p class="muted">분석 결과는 버튼을 누르거나 일요일 자동 실행 후 표시돼요.</p>';
   $("btcBody").innerHTML = html;
 }
 /* ---------- 실행 결과 요약 (봇이 저장한 *_state.json) ---------- */
