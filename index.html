@@ -63,7 +63,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kv div{background:#0e141b;border-radius:10px;padding:8px 10px}.kv span{display:block;color:var(--muted);font-size:12px}.kv b{font-size:16px}
 .wbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.wleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.wleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
 .ev{font-size:13px;color:var(--muted);margin-top:8px}.ev b{color:var(--ink)}.malert{background:#3b0d0d;color:#fecaca;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;margin:6px 0}
-.cyc{margin:12px 0 4px}.cgrp{display:flex;font-size:11px;color:var(--muted);margin-bottom:3px}.cgrp div{text-align:center;overflow:hidden;white-space:nowrap}
+.cyc{margin:12px 0 4px}.cgrp{display:flex;align-items:flex-end;font-size:11px;color:var(--muted);margin-bottom:3px}.cgrp div{text-align:center;overflow:hidden;white-space:normal;word-break:keep-all;line-height:1.15}
 .cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:10px;letter-spacing:-.3px;font-weight:700;color:#0b0f14;opacity:.35}
 .cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
 .cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
@@ -113,7 +113,7 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
 @media (min-width:1000px){
   main{max-width:1240px;padding:16px 24px 40px}
   main .top{margin:0 -24px 14px;padding:8px 24px}
-  .top .quick{grid-template-columns:repeat(8,1fr);gap:6px}.top .quick button{min-height:32px;font-size:13px}
+  .top .quick{grid-template-columns:repeat(11,1fr);gap:6px}.top .quick button{min-height:32px;font-size:13px}
   #setupCard{max-width:560px;margin:0 auto 12px}
   #app:not([hidden]){display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
   #app>.card{margin-bottom:0}
@@ -141,8 +141,8 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 .lead{color:var(--ink)!important;font-size:14.5px!important;line-height:1.6;margin:8px 0 2px!important}.t2{color:var(--muted);font-size:12.5px;margin-top:4px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px 8px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
 .top header{margin:0 0 5px;gap:8px}.top header img{width:24px;height:24px;border-radius:6px}.top h1{font-size:16px}.top .sub{font-size:12px;margin-left:auto}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.quick button{width:100%;min-height:26px;padding:0 2px;font-size:12px;font-weight:700;border-radius:8px;background:#1f2937;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.quick button{width:100%;min-height:26px;padding:0 1px;font-size:11.5px;letter-spacing:-.4px;font-weight:700;border-radius:8px;background:#1f2937;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{scroll-margin-top:var(--toph,110px)}
 .card>button,.card>div>button.slate2{min-height:48px;font-size:16px}
 .card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
@@ -220,7 +220,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 </header>
 <nav class="quick" id="quick" hidden>
   <button data-go="c-macro">🌐 거시</button><button data-go="c-lt">🔭 장기</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
-  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-usfc">🇺🇸 미국</button><button data-go="c-backtest">🧪 백테스트</button>
+  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-usfc">🇺🇸 미국</button><button data-go="c-backtest">🧪백테스트</button><button data-go="c-plan">🗓 일정표</button>
 </nav>
 </div>
 
@@ -301,9 +301,9 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
       </div>
       <p class="muted" style="margin:6px 0 0">손절선까지 떨어져도 투자금의 이 비율만 잃도록 리포트에 '적정 수량'을 계산해 줘요. 휴대폰에만 저장돼요.</p>
     </details>
-    <button type="button" class="helpbtn" data-help="quant">📖 봇 설명</button>
     <div id="quantBody"></div>
     <div id="watchBody" class="fitbody"></div>
+    <button type="button" class="helpbtn" data-help="quant">📖 봇 설명</button>
   </div>
 
   <div class="card" id="c-preclose">
@@ -336,13 +336,6 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <button type="button" class="helpbtn" data-help="paper">📖 봇 설명</button>
   </div>
 
-  <div class="card" id="c-plan">
-    <h2>🗓 검증 일정표 <span class="badge" id="b-plan">진행 중</span></h2>
-    <p>지금 쌓고 있는 검증과 끝나는 날이에요. 규칙은 1년 실운용 동안 그대로 두고, 결론이 나면 연간 점검 때 반영할지 정해요.</p>
-    <div id="planBody"></div>
-    <button type="button" class="helpbtn" data-help="plan">📖 봇 설명</button>
-  </div>
-
   <div class="card" id="c-usfc">
     <h2>미국 3대 지수 예상 <span class="badge" id="b-usfc">확인 중</span></h2>
     <button class="gold toprun" id="btn-usfc">오늘 밤 미국 예상</button>
@@ -361,8 +354,6 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
         <div><label for="cost">왕복 비용(%)</label><input id="cost" inputmode="decimal" value="0.01"></div>
       </div>
     </details>
-    <div style="height:10px"></div>
-    <button type="button" class="helpbtn" data-help="backtest">📖 봇 설명</button>
     <div id="gatesBody"></div>
     <details id="verBox"><summary>🔬 검증 실행 버튼 (5개)</summary>
     <button class="slate" id="btn-cycle" style="margin-top:8px">🔄 금리 사이클 자산배분 검증 (약 5분)</button>
@@ -371,8 +362,16 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <button class="slate" id="btn-accum" style="margin-top:8px">🧺 바닥 매집 검증 실행 (8개 자산 · 약 5분)</button>
     <button class="slate" id="btn-gates" style="margin-top:8px">🪜 주봉 관문 검증 실행 (5개 자산 · 약 5분)</button>
     </details>
+    <button type="button" class="helpbtn" data-help="backtest">📖 봇 설명</button>
   </div>
 
+
+  <div class="card" id="c-plan">
+    <h2>🗓 검증 일정표 <span class="badge" id="b-plan">진행 중</span></h2>
+    <p>지금 쌓고 있는 검증과 끝나는 날이에요. 규칙은 1년 실운용 동안 그대로 두고, 결론이 나면 연간 점검 때 반영할지 정해요.</p>
+    <div id="planBody"></div>
+    <button type="button" class="helpbtn" data-help="plan">📖 봇 설명</button>
+  </div>
 
   <div class="card" id="c-runs">
     <h2>최근 실행 <button class="ghost" id="refreshBtn" style="width:auto;padding:0 14px">새로고침</button></h2>
@@ -888,7 +887,7 @@ async function loadPreopen() {
 // ── 코스피 장기 예측 (longterm_state.json · 그림자 기록 전용)
 async function loadLt() {
   const s = await tryJson("longterm_state.json"), top = $("ltToday"), box = $("ltBody");
-  if (!s || s.__perm) { top.innerHTML = ""; box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 매달 16일 아침에 나와요. 위 버튼으로 지금 바로 만들 수도 있어요.</p>'; $("b-lt").textContent = "기록 없음"; return; }
+  if (!s || s.__perm) { top.innerHTML = ""; box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 매달 16일 아침에 나와요. 위 버튼으로 지금 바로 만들 수도 있어요.</p>'; return; }
   const sg = (v, d = 0) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(d);
   const IC = {"낮음": "🔻", "보통": "➖", "높음": "🔺"}, CL = {"낮음": "sell", "보통": "hold", "높음": "buy"};
   const g = s.grade_stats || {}, pt = s.parts || {};
@@ -897,15 +896,13 @@ async function loadLt() {
     <table class="rbt nums" style="margin-top:6px"><tr><th>과거 이 등급일 때</th><th class="r">평균<small class="u">(%)</small></th><th class="r">오른 비율<small class="u">(%)</small></th><th class="r">10번 중 8번<small class="u">(%)</small></th></tr>
     <tr><td>12개월 뒤</td><td class="r"><b>${sg(g.m12)}</b></td><td class="r">${g.up12 ?? "—"}</td><td class="r">${g.r12 ? sg(g.r12[0]) + "~" + sg(g.r12[1]) : "—"}</td></tr>
     <tr><td>6개월 뒤</td><td class="r">${sg(g.m6)}</td><td class="r">${g.up6 ?? "—"}</td><td class="r">${g.r6 ? sg(g.r6[0]) + "~" + sg(g.r6[1]) : "—"}</td></tr></table>
-    <table class="rbt nums" style="margin-top:6px"><tr><th>근거</th><th class="r">지금 값</th><th class="r">영향<small class="u">(%p)</small></th></tr>
-    <tr><td>배당수익률<br><span class="muted">평균 1.51% · 높을수록 쌈</span></td><td class="r">${Number(s.dy || 0).toFixed(2)}%</td><td class="r"><b>${sg(pt["배당"])}</b></td></tr>
+    ${more(`<table class="rbt nums" style="margin-top:6px"><tr><th>근거</th><th class="r">지금 값</th><th class="r">영향<small class="u">(%p)</small></th></tr>
+    <tr><td>배당수익률 <small class="muted">(%)</small><br><span class="muted">평균 1.51 · 높을수록 쌈</span></td><td class="r">${Number(s.dy || 0).toFixed(2)}</td><td class="r"><b>${sg(pt["배당"])}</b></td></tr>
     <tr><td>선행지수 6개월 변화<br><span class="muted">OECD ${esc(s.cli_month || "")} ${esc(s.cli ?? "")}</span></td><td class="r">${sg(s.cli6, 2)}</td><td class="r"><b>${sg(pt["선행지수"])}</b></td></tr>
-    <tr><td>추세<br><span class="muted">10개월 평균 대비 · 과열이면 −</span></td><td class="r">${sg(s.trend)}%</td><td class="r"><b>${sg(pt["추세"])}</b></td></tr></table>
+    <tr><td>추세 <small class="muted">(%)</small><br><span class="muted">10개월 평균 대비 · 과열이면 −</span></td><td class="r">${sg(s.trend)}</td><td class="r"><b>${sg(pt["추세"])}</b></td></tr></table>
     ${s.cli_warn ? '<div class="nt" style="color:#fca5a5;font-weight:700;margin-top:6px">⚠️ 선행지수 상승폭 4개월 연속 줄어듦 — 과거 다음 6개월 평균 약 0%</div>' : ""}
-    <div class="ft">${s.econ ? `경기 방향(선행지수·수출 ${esc(s.exy_month || "")} 전년비 ${sg(s.exy)}%): <b>${esc(s.econ)}</b><br>` : ""}큰 비중 조절의 참고용이에요. 방향 적중은 '늘 오른다'와 비슷하고 범위가 넓어요. 매매 규칙과 무관한 그림자 기록이에요.</div>`;
+    <div class="ft">${s.econ ? `경기 방향(선행지수·수출 ${esc(s.exy_month || "")} 전년비 ${sg(s.exy)}%): <b>${esc(s.econ)}</b><br>` : ""}큰 비중 조절의 참고용이에요. 방향 적중은 '늘 오른다'와 비슷하고 범위가 넓어요. 매매 규칙과 무관한 그림자 기록이에요.</div>`)}`;
   const H = (s.history || []).slice().reverse();
-  const done = H.filter(r => r.r12 != null).length;
-  $("b-lt").textContent = done ? `${done}건 채점` : `${H.length}개월 기록`;
   const rows = H.map(r => `<tr><td>${esc((r.month || "").slice(2).replace("-", "."))}</td><td class="r">${Number(r.kospi || 0).toLocaleString("ko-KR", {maximumFractionDigits: 0})}</td><td class="r">${IC[r.grade] || ""}${esc(r.grade || "")}<br><span class="muted">${sg(r.pred12)}</span></td><td class="r">${sg(r.r6, 1)}</td><td class="r">${sg(r.r12, 1)}${r.in12 == null ? "" : r.in12 ? " ✅" : " ❌"}</td></tr>`).join("");
   box.innerHTML = sumBox("📊 예측 기록과 채점", `<p class="muted" style="margin:4px 0">6·12개월이 지나면 실제 코스피 수익률을 자동으로 채워요. ✅ = 그 등급의 '10번 중 8번' 범위 안. 2027-12-01 연간 점검 때 평가해요.</p>`, s.made || "",
     `<table class="rbt nums"><tr><th>월</th><th class="r">코스피</th><th class="r">등급<br><small class="u">(예상 %)</small></th><th class="r">6개월<br>실제<small class="u">(%)</small></th><th class="r">12개월<br>실제<small class="u">(%)</small></th></tr>${rows}</table>`);
@@ -929,7 +926,6 @@ async function loadUsfc() {
       <div class="ft">근거(%) · 10년물 국채선물 ${sg(x.zn)} · 달러 ${sg(x.dxy)} · 원/달러 ${sg(x.krw)} · VIX ${sg(x.vix)} · DAX ${sg(x.dax)}<br>${!isT ? "⏳ 오늘 예상은 평일 15:00(1차)·18:15(최종)쯤 나와요. 위는 지난 기록이에요.<br>" : fin ? "" : "1차는 유럽 개장 전이라 DAX·VIX 없이 봤어요. 18:15쯤 최종 예상으로 바뀌어요.<br>"}매매 규칙과 무관한 그림자 기록이에요.</div>`;
   } else top.innerHTML = "";
   const st = s.stats || {}, n = (st.spx || {}).calls || 0, rt = v => v == null ? "—" : v;
-  $("b-usfc").textContent = `${(st.spx || {}).days || 0}일 채점`;
   const tb = `<table class="rbt nums"><tr><th>적중률<small class="u">(방향 낸 날 · %)</small></th>${K.map(k => `<th class="r">${NM[k]}</th>`).join("")}</tr>
     <tr><td>개장 방향<br><span class="muted">첫 15분</span></td>${K.map(k => `<td class="r">${rt((st[k] || {}).open_rate)}</td>`).join("")}</tr>
     <tr><td>마감 방향</td>${K.map(k => `<td class="r">${rt((st[k] || {}).close_rate)}</td>`).join("")}</tr>
@@ -1001,13 +997,14 @@ function fitCards() {
       const natural = bodies.map(b => b.getBoundingClientRect().height);
       let budget = avail - (total - natural.reduce((a, x) => a + x, 0)) - 52;   // 52 = '자세히 보기' 버튼 자리
       bodies.forEach((b, i) => {
-        const room = Math.max(160, budget);
-        if (natural[i] > room + 40) {
+        const extra = keep.size ? 52 : 0;                           // 두 번째 '자세히 보기' 버튼 자리
+        const room = Math.max(90, budget - extra);
+        if (natural[i] > room + 24) {
           b.style.maxHeight = room + "px"; b.classList.add("clamped");
           let btn = b.nextElementSibling;
           if (!btn || !btn.classList.contains("fitbtn")) { btn = document.createElement("button"); btn.type = "button"; btn.className = "fitbtn"; btn.textContent = "자세히 보기 ▼"; b.after(btn); }
           if (btn.classList.contains("fold")) { btn.classList.remove("fold"); btn.textContent = "자세히 보기 ▼"; }
-          keep.add(btn); budget -= room;
+          keep.add(btn); budget -= room + extra;
         } else budget -= natural[i];
       });
       card.querySelectorAll(":scope > .fitbtn").forEach(x => { if (!keep.has(x)) x.remove(); });
