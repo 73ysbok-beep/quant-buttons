@@ -219,7 +219,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   <h1>퀀트 봇 버튼</h1><div class="sub" id="clock">KST</div>
 </header>
 <nav class="quick" id="quick" hidden>
-  <button data-go="c-macro">🌐 거시</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
+  <button data-go="c-macro">🌐 거시</button><button data-go="c-lt">🔭 장기</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
   <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-usfc">🇺🇸 미국</button><button data-go="c-backtest">🧪 백테스트</button>
 </nav>
 </div>
@@ -255,6 +255,14 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
     <button type="button" class="helpbtn" data-help="macro">📖 봇 설명</button>
+  </div>
+
+  <div class="card" id="c-lt">
+    <h2>코스피 장기 예측 <span class="badge" id="b-lt">확인 중</span></h2>
+    <button class="gold toprun" id="btn-lt">코스피 장기 예측</button>
+    <div class="today" id="ltToday"></div>
+    <div id="ltBody"></div>
+    <button type="button" class="helpbtn" data-help="lt">📖 봇 설명</button>
   </div>
 
   <div class="card" id="c-pension">
@@ -395,7 +403,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, usfc:/US 3 Index|us-forecast\.yml$/i, backtest:/backtest/i, gates:/gates/i};
+const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/pre-?open/i, usfc:/US 3 Index|us-forecast\.yml$/i, lt:/Long-term Forecast|kospi-longterm\.yml$/i, backtest:/backtest/i, gates:/gates/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -441,7 +449,7 @@ async function connect() {
 }
 function renderMap(all) {
   const opts = all.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
-  const names = {macro: "거시 리포트", btc: "비트코인", preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", usfc: "미국 3대 지수", backtest: "백테스트"};
+  const names = {macro: "거시 리포트", btc: "비트코인", preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", usfc: "미국 3대 지수", lt: "코스피 장기 예측", backtest: "백테스트"};
   $("wfMap").innerHTML = Object.keys(names).map(k => `<label for="map-${k}">${names[k]}</label><select id="map-${k}"><option value="">(없음)</option>${opts}</select>`).join("");
   for (const k of Object.keys(names)) {
     const sel = $("map-" + k); sel.value = wf[k] ? wf[k].id : "";
@@ -877,6 +885,31 @@ async function loadPreopen() {
   if (!s || s.__perm) { box.innerHTML = s && $("preopenToday").innerHTML === "" ? permMsg : ""; return; }
   box.innerHTML = sumBox("📄 텔레그램 전체 리포트", `<p class="muted" style="margin:4px 0">기준가·점수 4가지 근거·아침 루틴</p>`, s.updated, `<pre>${esc(s.text || "")}</pre>`);
 }
+// ── 코스피 장기 예측 (longterm_state.json · 그림자 기록 전용)
+async function loadLt() {
+  const s = await tryJson("longterm_state.json"), top = $("ltToday"), box = $("ltBody");
+  if (!s || s.__perm) { top.innerHTML = ""; box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 매달 16일 아침에 나와요. 위 버튼으로 지금 바로 만들 수도 있어요.</p>'; $("b-lt").textContent = "기록 없음"; return; }
+  const sg = (v, d = 0) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(d);
+  const IC = {"낮음": "🔻", "보통": "➖", "높음": "🔺"}, CL = {"낮음": "sell", "보통": "hold", "높음": "buy"};
+  const g = s.grade_stats || {}, pt = s.parts || {};
+  top.innerHTML = `<div class="th">🔭 ${esc(s.month || "")} · 코스피 ${Number(s.kospi || 0).toLocaleString("ko-KR", {maximumFractionDigits: 0})} (${esc((s.kospi_date || "").slice(5))}) · 참고용</div>
+    <div class="tr"><span class="act ${CL[s.grade] || "none"}">${IC[s.grade] || ""} ${esc(s.grade || "")}</span><span class="nm">앞으로 12개월</span><span class="sz">식 예상 ${sg(s.pred12)}%</span></div>
+    <table class="rbt nums" style="margin-top:6px"><tr><th>과거 이 등급일 때</th><th class="r">평균<small class="u">(%)</small></th><th class="r">오른 비율<small class="u">(%)</small></th><th class="r">10번 중 8번<small class="u">(%)</small></th></tr>
+    <tr><td>12개월 뒤</td><td class="r"><b>${sg(g.m12)}</b></td><td class="r">${g.up12 ?? "—"}</td><td class="r">${g.r12 ? sg(g.r12[0]) + "~" + sg(g.r12[1]) : "—"}</td></tr>
+    <tr><td>6개월 뒤</td><td class="r">${sg(g.m6)}</td><td class="r">${g.up6 ?? "—"}</td><td class="r">${g.r6 ? sg(g.r6[0]) + "~" + sg(g.r6[1]) : "—"}</td></tr></table>
+    <table class="rbt nums" style="margin-top:6px"><tr><th>근거</th><th class="r">지금 값</th><th class="r">영향<small class="u">(%p)</small></th></tr>
+    <tr><td>배당수익률<br><span class="muted">평균 1.51% · 높을수록 쌈</span></td><td class="r">${Number(s.dy || 0).toFixed(2)}%</td><td class="r"><b>${sg(pt["배당"])}</b></td></tr>
+    <tr><td>선행지수 6개월 변화<br><span class="muted">OECD ${esc(s.cli_month || "")} ${esc(s.cli ?? "")}</span></td><td class="r">${sg(s.cli6, 2)}</td><td class="r"><b>${sg(pt["선행지수"])}</b></td></tr>
+    <tr><td>추세<br><span class="muted">10개월 평균 대비 · 과열이면 −</span></td><td class="r">${sg(s.trend)}%</td><td class="r"><b>${sg(pt["추세"])}</b></td></tr></table>
+    ${s.cli_warn ? '<div class="nt" style="color:#fca5a5;font-weight:700;margin-top:6px">⚠️ 선행지수 상승폭 4개월 연속 줄어듦 — 과거 다음 6개월 평균 약 0%</div>' : ""}
+    <div class="ft">${s.econ ? `경기 방향(선행지수·수출 ${esc(s.exy_month || "")} 전년비 ${sg(s.exy)}%): <b>${esc(s.econ)}</b><br>` : ""}큰 비중 조절의 참고용이에요. 방향 적중은 '늘 오른다'와 비슷하고 범위가 넓어요. 매매 규칙과 무관한 그림자 기록이에요.</div>`;
+  const H = (s.history || []).slice().reverse();
+  const done = H.filter(r => r.r12 != null).length;
+  $("b-lt").textContent = done ? `${done}건 채점` : `${H.length}개월 기록`;
+  const rows = H.map(r => `<tr><td>${esc((r.month || "").slice(2).replace("-", "."))}</td><td class="r">${Number(r.kospi || 0).toLocaleString("ko-KR", {maximumFractionDigits: 0})}</td><td class="r">${IC[r.grade] || ""}${esc(r.grade || "")}<br><span class="muted">${sg(r.pred12)}</span></td><td class="r">${sg(r.r6, 1)}</td><td class="r">${sg(r.r12, 1)}${r.in12 == null ? "" : r.in12 ? " ✅" : " ❌"}</td></tr>`).join("");
+  box.innerHTML = sumBox("📊 예측 기록과 채점", `<p class="muted" style="margin:4px 0">6·12개월이 지나면 실제 코스피 수익률을 자동으로 채워요. ✅ = 그 등급의 '10번 중 8번' 범위 안. 2027-12-01 연간 점검 때 평가해요.</p>`, s.made || "",
+    `<table class="rbt nums"><tr><th>월</th><th class="r">코스피</th><th class="r">등급<br><small class="u">(예상 %)</small></th><th class="r">6개월<br>실제<small class="u">(%)</small></th><th class="r">12개월<br>실제<small class="u">(%)</small></th></tr>${rows}</table>`);
+}
 // ── 미국 3대 지수 예상 (us_forecast_state.json · 그림자 기록 전용)
 async function loadUsfc() {
   const s = await tryJson("us_forecast_state.json"), top = $("usfcToday"), box = $("usfcBody");
@@ -1030,6 +1063,8 @@ async function loadPlan() {
   let prec = null; try { prec = await readJson("paper_record.json"); } catch (e) {}
   let olog = null; try { olog = await readJson("order_log.json"); } catch (e) {}
   let usf = null; try { usf = await readJson("us_forecast_state.json"); } catch (e) {}
+  let ltl = null; try { ltl = await readJson("longterm_state.json"); } catch (e) {}
+  const ltn = ltl ? (ltl.history || []).length : 0;
   const usd = usf && usf.stats && usf.stats.spx ? usf.stats.spx.days : 0;
   const ordd = olog ? (olog.days || []).filter(d => d.mode === "live" && !d.error).length : 0;
   const precd = prec ? (prec.rows || []).filter(r => Object.values(r.stocks || {}).some(x => x.ret_pct != null)).length : 0;
@@ -1049,6 +1084,7 @@ async function loadPlan() {
     {name: "한국투자 모의 자동주문", sub: "C3 판정대로 모의계좌 실제 주문 · 판정과 비교", start: "12/10", ...cnt(ordd, 40)},
     {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "미국 3대 지수 예상", sub: "15:00 1차·18:15 최종 → 다음 날 개장·마감 채점 · 기록만", start: "12/11", n: usd, t: 0, end: "2027-12-01", note: `${usd}일 채점`},
+    {name: "코스피 장기 예측", sub: "매달 16일 12개월 등급 → 6·12개월 뒤 자동 채점 · 기록만", start: "12/12", n: ltn, t: 0, end: "2027-12-01", note: `${ltn}개월 기록`},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
@@ -1147,6 +1183,24 @@ HELP.usfc = `<h3>📖 미국 3대 지수 예상 봇</h3>
   <h4>알아 둘 점</h4><ul><li>짐작이 잘 되는 건 <b>밤 개장 방향</b>까지예요. 마감 방향은 지표·실적·연준 발언에 쉽게 뒤집혀요.</li>
   <li>점수 기준은 과거에 맞추지 않은 고정 기준이에요. <b>매매 규칙과 무관한 그림자 기록</b>이고, 2027-12-01 연간 점검 때 적중률을 보고 쓸지 정해요.</li>
   <li>미국 휴장일엔 쉬어요. 버튼은 미국 개장(밤 11:30, 서머타임 10:30) 전까지만 예상을 새로 만들어요.</li></ul>`;
+HELP.lt = `<h3>📖 코스피 장기 예측 봇</h3>
+  <p>매달 16일 아침(OECD 경기선행지수 발표 뒤) <b>앞으로 12개월 코스피가 얼마나 기대되는지</b>를 낮음·보통·높음 세 등급으로 알려 줘요. 6개월·12개월이 지나면 실제 수익률로 자동 채점해요.</p>
+  <h4>무엇을 보나 (세 가지)</h4><ul>
+  <li><b>배당수익률</b>: 높을수록 코스피가 싸다는 뜻이라 +. 한국은행 최근 달 값을 지금 코스피로 환산해요.</li>
+  <li><b>OECD 한국 선행지수 6개월 변화</b>: 경기가 좋아지는 쪽이면 +.</li>
+  <li><b>추세</b>(코스피 ÷ 최근 10개월 평균): 너무 많이 오르면 −, 많이 빠지면 + (되돌림).</li></ul>
+  <h4>등급과 과거 결과 (2005~2026)</h4><ul>
+  <li><b>🔺 높음</b>: 12개월 뒤 평균 +20%, 오른 비율 76%</li>
+  <li><b>➖ 보통</b>: 평균 +9%, 오른 비율 57%</li>
+  <li><b>🔻 낮음</b>: 평균 −3%, 오른 비율 39%</li></ul>
+  <h4>검증 (앞 11년으로 식 → 뒤 11년 확인)</h4><ul>
+  <li>2005~2015년 자료로 식을 만들고 2016~2026년에 그대로 적용했어요. 예측 상위 ⅓ 달의 실제 12개월 수익률 +24%, 하위 ⅓은 +7%.</li>
+  <li>이 식으로 비중을 40~100%로 조절하면 샤프 0.51로, 늘 70% 들고 있기(0.47)보다 조금 나았어요.</li>
+  <li>보고서의 과열 다섯 기준(오르는 속도·빚투·이익·PER)은 2016년 뒤에 거꾸로 나와 쓰지 않았어요. 선행지수 상승폭이 4개월 연속 줄면 ⚠️ 참고 줄만 띄워요.</li></ul>
+  <h4>알아 둘 점</h4><ul><li>방향 적중은 '늘 오른다'고 한 것과 비슷해요(62~65%). <b>타이밍용이 아니라 큰 비중 조절의 참고용</b>이에요.</li>
+  <li>범위가 넓어요(높음 등급도 10번 중 8번이 −11~+52%). 6개월 예측은 약해요.</li>
+  <li>2016년 뒤 배당이 늘어 '높음'이 자주 나와요. 선행 PER·빚투 잔고는 무료 과거 자료가 없어 넣지 못했어요.</li>
+  <li><b>매매 규칙과 무관한 그림자 기록</b>이에요. 식은 고정하고 2027-12-01 연간 점검 때 쓸지 정해요.</li></ul>`;
 HELP.plan = `<h3>📖 검증 일정표</h3>
   <p>지금 기록을 쌓고 있는 검증들과 <b>언제 결론이 나는지</b> 한눈에 보는 표예요.</p>
   <ul><li>60일·120일짜리 검증은 <b>진행 막대 n/60일</b>이 매일 늘어나요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산해요.</li>
@@ -1228,11 +1282,12 @@ document.addEventListener("click", e => {
 $("helpClose").addEventListener("click", () => { const d = $("helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); });
 $("helpDlg").addEventListener("click", e => { if (e.target === $("helpDlg")) $("helpDlg").close(); });   // 바깥 누르면 닫힘
 
-function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
+function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
 $("btn-btc").addEventListener("click", () => run("btc"));
+$("btn-lt").addEventListener("click", () => run("lt", {force: true}));
 
 $("btn-preclose").addEventListener("click", () => run("preclose"));
 $("btn-preopen").addEventListener("click", () => run("preopen"));
