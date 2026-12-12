@@ -67,6 +67,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:10px;letter-spacing:-.3px;font-weight:700;color:#0b0f14;opacity:.35}
 .cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
 .cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
+.today.mtoday .tr{flex-wrap:nowrap;margin-top:6px}.today.mtoday .nm{font-size:16.5px;word-break:keep-all;line-height:1.25;flex:1;min-width:0}.today.mtoday .mlv{white-space:nowrap;font-size:12.5px;padding:3px 8px}.today.mtoday .cyc{margin:8px 0 2px}.today.mtoday .cnote{margin-top:6px}.today.mtoday .ln{font-size:14px;font-weight:500;line-height:1.45;margin-top:6px}.today.mtoday .ln.warn{color:#fde68a}.today.today.mtoday .mw{border-top:1px solid #5a4a14;margin-top:8px;padding-top:6px}.today.mtoday .wbar{margin:4px 0}.today.mtoday .wleg{gap:2px 8px}.today.mtoday .mwh{font-size:13.5px;color:#fde68a;font-weight:700;margin-bottom:4px}.today.mtoday .mwh small{color:var(--muted);font-weight:400}.today.mtoday .mwp{font-size:13px;color:var(--muted);margin-top:4px}.today.mtoday .ev{margin-top:4px}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
@@ -648,20 +649,21 @@ async function loadMacro() {
     const nameOf = c => (ORDER.find(o => o[0] === c) || [c, ""])[1];
     const cyc = `<div class="cyc"><div class="cgrp">${GRP.map(g => `<div style="width:${g[1] / ORDER.length * 100}%;color:${g[2]}">${g[0]}</div>`).join("")}</div>
       <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
-      <div class="cnote">지금 <b style="color:${col}">${esc(st.code)} ${esc(st.name)}</b> → 다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
+      <div class="cnote">다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
     const sy = m.story || {};
     box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}${m.guard && m.guard.on && !(m.changes || []).some(c => c.includes("긴급")) ? `<div class="malert">🛡 긴급 모드 켜짐${m.guard.since ? " (" + esc(m.guard.since) + "부터)" : ""} — 주식을 절반으로 줄인 비중이에요</div>` : ""}
-      <div class="mstage"><div class="mcode" style="color:${col}">${esc(st.code)}</div><div><div style="font-weight:700;font-size:17px">${esc(st.name)}</div>
-      <span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div></div>
+      <div class="today mtoday"><div class="th">🌐 기준금리 ${esc(st.ffr || "")}${st.last_move ? ` · ${esc(String(st.last_move).slice(5))}` : ""}</div>
+      <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(st.name)}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
       ${cyc}
-      ${sy.para ? `<p class="lead">${esc((sy.para[0].split(/(?<=요\.)\s/)[1] || sy.para[0]).trim())}</p>${sy.para[1] && /추가 인상|인하를 예상/.test(sy.para[1]) ? `<p class="lead">⚠️ ${esc(oneLine(sy.para[1]))}</p>` : ""}` : ""}
+      ${sy.para ? `<div class="ln">${esc((sy.para[0].split(/(?<=요\.)\s/)[1] || sy.para[0]).trim().replace(/^지금은 그중 .{0,40}? 단계로,\s*/, ""))}</div>${sy.para[1] && /추가 인상|인하를 예상/.test(sy.para[1]) ? `<div class="ln warn">⚠️ ${esc(oneLine(sy.para[1]))}</div>` : ""}` : ""}
+      <div class="mw"><div class="mwh">권장 비중 <small>(국면·리스크 반영)</small></div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
+      <div class="mwp">퇴직연금용<small>(%)</small>: 주식 ${pw.VOO} · 금 ${pw.GLD} · 장기채 ${pw.TLT} · MMF ${pw.SGOV}</div>
+      <div class="ev">📅 ${(m.events || []).slice(0, 3).map(e => `<b>${esc(e.date.slice(5))}</b> ${esc(e.name)}`).join(" · ")}</div></div></div>
       ${more(`${sy.para ? sy.para.map(x => `<p>${esc(x)}</p>`).join("") : ""}${chkHtml(sy.checks)}
         <p class="muted">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
         <div class="kv">${pick("CPI 전년비", "CPI 전년비")}${pick("근원 PCE 전년비(연준 목표 2%)", "근원 PCE")}${pick("실업률", "실업률")}${pick("미 국채 10년", "미 10년물")}
         ${pick("장단기 금리차 10Y-2Y", "10Y-2Y")}${pick("VIX", "VIX")}${pick("하이일드 OAS", "하이일드 OAS")}${pick("미국 M2 전년비", "M2 전년비")}</div>
-        <div class="muted">권장 비중 (국면·리스크 반영)</div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
-        <div class="muted" style="margin-top:6px">퇴직연금용: 주식 ${pw.VOO}% · 금 ${pw.GLD}% · 장기채 ${pw.TLT}% · MMF ${pw.SGOV}%</div>
-        <div class="ev">📅 ${(m.events || []).slice(0, 3).map(e => `<b>${esc(e.date.slice(5))}</b> ${esc(e.name)}`).join(" · ")}</div>`)}
+`)}
       <div class="t2">${esc(m.updated)} KST · ${ago(m.updated)} · 매주 일요일 자동 갱신</div>`;
   } catch (e) {
     box.innerHTML = e.status === 403 ? permMsg : e.status === 404 ? '<p class="muted">아직 거시 리포트가 없어요. 아래 버튼을 눌러 처음 만들어 주세요.</p>' : `<p class="err">${esc(explain(e))}</p>`;
