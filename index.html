@@ -148,6 +148,9 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 .card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
 /* 봇 카드 사이 황금색 두 줄 구분선 (실행 버튼 황금색과 같은 색) */
 #app>.card{position:relative;margin-bottom:30px}
+/* 봇 카드 제목: 1.5배 글씨 + 황금색 두 줄 밑줄 (구분선과 같은 색) */
+#app>.card:not(#c-runs)>h2{font-size:24px;line-height:1.25;padding-bottom:12px;margin-bottom:6px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
+@media (min-width:1000px){#app>.card:not(#c-runs)>h2{font-size:25.5px}}
 #app>.card~.card::before{content:"";position:absolute;left:6%;right:6%;top:-20px;height:8px;border-top:2px solid #d4a72c;border-bottom:2px solid #b8860b;pointer-events:none}
 @media (min-width:1000px){#app:not([hidden]){gap:30px}#app>.card{margin-bottom:0}}
 .p3wrap{max-height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
