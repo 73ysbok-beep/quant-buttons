@@ -67,7 +67,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:10px;letter-spacing:-.3px;font-weight:700;color:#0b0f14;opacity:.35}
 .cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
 .cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
-.today.mtoday .tr{flex-wrap:nowrap;margin-top:6px}.today.mtoday .nm{font-size:16.5px;word-break:keep-all;line-height:1.25;flex:1;min-width:0}.today.mtoday .mlv{white-space:nowrap;font-size:12.5px;padding:3px 8px}.today.mtoday .cyc{margin:8px 0 2px}.today.mtoday .cnote{margin-top:6px}.today.mtoday .ln{font-size:14px;font-weight:500;line-height:1.45;margin-top:6px}.today.mtoday .ln.warn{color:#fde68a}.today.today.mtoday .mw{border-top:1px solid #5a4a14;margin-top:8px;padding-top:6px}.today.mtoday .wbar{margin:4px 0}.today.mtoday .wleg{gap:2px 8px}.today.mtoday .mwh{font-size:13.5px;color:#fde68a;font-weight:700;margin-bottom:4px}.today.mtoday .mwh small{color:var(--muted);font-weight:400}.today.mtoday .mwp{font-size:13px;color:var(--muted);margin-top:4px}.today.mtoday .ev{margin-top:4px}
+.today.mtoday .tr{flex-wrap:nowrap;margin-top:6px}.today.mtoday .nm{font-size:16.5px;word-break:keep-all;line-height:1.25;flex:1;min-width:0}.today.mtoday .mlv{white-space:nowrap;font-size:12.5px;padding:3px 8px}.pentoday .pgoal{font-size:13.5px}.pentoday .mw{margin-top:6px;padding-top:4px}.pentoday .rrow{display:flex;gap:6px;font-size:13.5px;line-height:1.3;padding:2px 0;border-bottom:1px solid #2a2410}.pentoday .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.pentoday .rv{white-space:nowrap;font-variant-numeric:tabular-nums}.pentoday .rd{width:58px;text-align:right;white-space:nowrap;font-weight:700}.pentoday .rrow.eff{border:0;color:#fde68a}.pentoday .rrow.eff .rd{color:var(--muted);font-weight:400;font-size:12.5px}.pentoday .rbt td,.pentoday .rbt th{padding-top:3px;padding-bottom:3px;font-size:13px}.pentoday .rbt .tag{font-size:11px}.today.mtoday .act{font-size:15px}.today.mtoday .nm{white-space:nowrap}.today.mtoday .cyc{margin:8px 0 2px}.today.mtoday .cnote{margin-top:6px}.today.mtoday .ln{font-size:14px;font-weight:500;line-height:1.45;margin-top:6px}.today.mtoday .ln.warn{color:#fde68a}.today.today.mtoday .mw{border-top:1px solid #5a4a14;margin-top:8px;padding-top:6px}.today.mtoday .wbar{margin:4px 0}.today.mtoday .wleg{gap:2px 8px}.today.mtoday .mwh{font-size:13.5px;color:#fde68a;font-weight:700;margin-bottom:4px}.today.mtoday .mwh small{color:var(--muted);font-weight:400}.today.mtoday .mwp{font-size:13px;color:var(--muted);margin-top:4px}.today.mtoday .ev{margin-top:4px}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
@@ -340,10 +340,10 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   <div class="card" id="c-paper">
     <h2><span class="ttl">삼성·하이닉스 3단계 모의</span> <span class="badge" id="b-paper">기록 중</span></h2>
     <button class="gold toprun" id="btn-paperload">기록 새로 읽기</button>
-    <div class="kpis" id="paperKpi"></div>
-    <p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
-    <div id="paperWrap" class="fitbody"><div id="paperDays"></div>
-    <div id="paperBody"></div></div>
+    <div class="today mtoday" id="paperToday"></div>
+    <details class="more"><summary></summary><div class="mbody"><p>실제 주문 없이 매일 기록만 해요. 14:50 판정 → 19:30 애프터마켓·나스닥 선물 → 다음 날 09:30 가격(기준, 시가는 비교용). 60거래일 쌓이면(3월쯤) 다시 판단해요.</p>
+    <div id="paperDays"></div>
+    <div id="paperBody"></div></div><button type="button" class="fold">▲ 접기</button></details>
     <a class="reclink" href="paper_record.html" target="_blank" rel="noopener">📊 3단계 모의판정실적 ↗</a>
     <button type="button" class="helpbtn" data-help="paper">📖 봇 설명</button>
   </div>
@@ -725,15 +725,30 @@ async function loadPension() {
       return `<tr><td>${esc(r.name)} <span class="tag" style="color:${r.cls === "risk" ? "#fca5a5" : "#86efac"}">${r.cls === "risk" ? "위험" : "안전"}</span></td><td class="r">${f(r.cur)}</td><td class="r"><b>${f(r.tgt)}</b></td><td class="r" style="color:${d > 0 ? "#86efac" : d < 0 ? "#fca5a5" : "var(--muted)"}">${d > 0 ? "+" : ""}${d === 0 ? "–" : d}</td></tr>`; }).join("");
     const e = R.eff;
     const effRow = e ? `<tr class="eff"><td>실질 주식(혼합형 절반 포함)</td><td class="r">${f(e.cur.eq)}</td><td class="r"><b>${f(e.tgt.eq)}</b></td><td class="r">목표<br>${f(e.goal.eq)}</td></tr>` : "";
-    rb = `<div class="rb"><b>⚖️ 자산 리밸런싱</b><ul class="rbw">${(R.reasons || []).map(x => `<li>${esc(x.replace(/^금리 사이클 .*? 단계 — /, "단계 "))}</li>`).join("")}</ul>
+    rb = `<div class="rb"><ul class="rbw">${(R.reasons || []).map(x => `<li>${esc(x.replace(/^금리 사이클 .*? 단계 — /, "단계 "))}</li>`).join("")}</ul>
       <table class="rbt nums"><tr><th>종목</th><th class="r">현재<small class="u">(%)</small></th><th class="r">추천<small class="u">(%)</small></th><th class="r">변화<small class="u">(%p)</small></th></tr>${tr}${effRow}</table></div>`;
+  }
+  let rbs = "";
+  if (R && R.rows && R.rows.length) {
+    const f = v => String(Math.round(v * 10) / 10), e = R.eff;
+    const goal = (R.reasons || [])[0] ? R.reasons[0].replace(/^금리 사이클 .*? 단계 — 목표\s*/, "") : "";
+    rbs = `${goal ? `<div class="ln pgoal">🎯 목표<small class="muted">(%)</small> ${esc(goal.replace(/실질\s*/, "").replace(/%/g, "").replace("장기채", "채권"))}</div>` : ""}<div class="mw"><div class="mwh">비중 조정 <small>(현재 → 추천 · %)</small></div>
+      ${R.rows.map(r => { const d = Math.round((r.tgt - r.cur) * 10) / 10; return `<div class="rrow"><span class="rn">${esc(r.name)}</span><span class="rv">${f(r.cur)} → <b>${f(r.tgt)}</b></span><span class="rd" style="color:${d > 0 ? "#86efac" : d < 0 ? "#fca5a5" : "var(--muted)"}">${d > 0 ? "+" : ""}${d === 0 ? "–" : d}</span></div>`; }).join("")}
+      ${e ? `<div class="rrow eff"><span class="rn">실질 주식 <small>(혼합형 절반)</small></span><span class="rv">${f(e.cur.eq)} → <b>${f(e.tgt.eq)}</b></span><span class="rd">목표 ${f(e.goal.eq)}</span></div>` : ""}</div>`;
   }
   const acts = A.length ? "<ul>" + A.slice(0, 3).map(a => `<li>${esc(a)}</li>`).join("") + (A.length > 3 ? `<li class="muted">외 ${A.length - 3}건은 자세히에서</li>` : "") + "</ul>" : "<p style='margin:6px 0'>이번 주 매매 없음 — 비중 유지</p>";
   const first = rb ? rb : `<b>✅ 이번 주 매매</b>${acts}`;
-  box.innerHTML = sumBox("📌 " + esc(s.head.split(" — ")[0]), first, s.updated,
-    (rb ? (A.length ? "<b>✅ 이번 주 매매 (매도 먼저, 매수는 다음 날 체결 확인 후)</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : "<p>이번 주 매매 없음 — 비중 유지</p>")
-        : (A.length > 3 ? "<b>✅ 매매 전체</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : ""))
-    + (s.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(s.checks));
+  const hd = String(s.head || "").split(" — ");
+  const sell = A.filter(a => a.startsWith("매도")).length, buy = A.filter(a => a.startsWith("매수")).length;
+  const act = A.length ? ["hold", "⚖️ 리밸런싱"] : ["none", "비중 유지"];
+  const ttl = hd[0].replace(/^금리 사이클 '(.*?)' 단계/, "$1");
+  box.innerHTML = `<div class="today mtoday pentoday"><div class="th">📌 ${esc(ttl)}</div>
+    <div class="tr"><span class="act ${act[0]}">${act[1]}</span><span class="nm">${esc(A.length ? A.length + "종목 조정" : "이번 주 매매 없음")}</span>${A.length ? `<span class="mlv" style="background:#3a2a05;color:#fde68a">줄이기 ${sell} · 늘리기 ${buy}</span>` : ""}</div>
+    ${rbs || `<div class="mw"><div class="mwh">✅ 이번 주 매매</div>${acts}</div>`}
+</div>
+    ${more(rb + (rb && A.length ? "<b>✅ 이번 주 매매 (매도 먼저, 매수는 다음 날 체결 확인 후)</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : (!rb && A.length > 3 ? "<b>✅ 매매 전체</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : ""))
+      + (s.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(s.checks))}
+    <div class="t2">${esc(s.updated)} KST · ${ago(s.updated)} · 매주 자동</div>`;
 }
 function showQuant(t) {
   const box = $("quantBody");
@@ -790,14 +805,25 @@ async function loadPreKpi(s) {
   $("preKpi").innerHTML = hit + ret;
 }
 function paperKpi(s) {
-  const st = Object.values(s.stocks || {});
-  let h = 0, n = 0; const per = st.map(x => { const hh = (x.stage1.hit || 0) + (x.down.hit || 0), nn = (x.stage1.n || 0) + (x.down.n || 0); h += hh; n += nn; return `${esc(x.name.replace("SK", ""))} ${hh}/${nn}`; });
-  const hit = n ? kpi("누적 적중률", Math.round(h / n * 100), "%", `${per.join(" · ")}<br>매수·하락 신호 합계 · 09:30`, h / n >= 0.5 ? "up" : "dn") : kpi("누적 적중률", "—", "", "신호가 난 날부터 채점돼요");
+  const st = Object.values(s.stocks || {}), nm = x => esc(x.name.replace("SK", ""));
+  let h = 0, n = 0; const per = st.map(x => { const hh = (x.stage1.hit || 0) + (x.down.hit || 0), nn = (x.stage1.n || 0) + (x.down.n || 0); h += hh; n += nn; return `${nm(x)} ${hh}/${nn}`; });
   const r3 = st.filter(x => x.ret3_sum != null);
   const avg = r3.length ? r3.reduce((t, x) => t + x.ret3_sum, 0) / r3.length : 0;
-  const after = st.map(x => `${esc(x.name.replace("SK", ""))} ${x.after_sum == null ? "—" : sgn(x.after_sum)}`).join(" · ");
-  const ret = kpi("모의투자 누적 수익률", sgn(avg.toFixed(2)), "%", `3단계 · 두 종목 평균${r3.length ? "" : " · 매수 0회"}<br>2단계만(%): ${after}`, avg > 0 ? "up" : avg < 0 ? "dn" : "");
-  $("paperKpi").innerHTML = hit + ret;
+  const after = st.map(x => `${nm(x)} ${x.after_sum == null ? "—" : sgn(x.after_sum)}`).join(" · ");
+  const r = (s.recent || [])[0], sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
+  let top = `<div class="th">🧪 ${s.days}/${s.target}거래일${r ? ` · ${esc(r.date.slice(5))} 판정` : ""} · 주문 없이 기록만</div>`;
+  if (r) {
+    const act = r.buy ? ["buy", "🟢 매수"] : r.down ? ["sell", "🔴 하락 신호"] : ["none", "관망"];
+    const res = Object.entries(r.stocks || {}).map(([k, v]) => `${esc(k.replace("SK", ""))} ${v.p0930 == null ? (v.gap == null ? "대기" : "시가 " + sg(v.gap)) : sg(v.gap0930)}`).join(" · ");
+    top += `<div class="tr"><span class="act ${act[0]}">${act[1]}</span><span class="nm">점수 ${sg(r.score)}</span></div>
+      ${r.action ? `<div class="ln">① ${esc(r.action)}</div>` : ""}
+      ${r.stage2 ? `<div class="ln">② 19:30 <b>${esc(r.stage2)}</b> · 나스닥 선물 ${sg(r.nq)}%</div>` : ""}
+      <div class="ln">③ 다음 날 09:30${r.next_date ? ` (${esc(r.next_date.slice(5))})` : ""}: ${r.next_date ? res + " <small class=\"muted\">(%)</small>" : "기록 대기 중"}</div>`;
+  }
+  top += `<div class="mw"><div class="mwh">누적 성적 <small>(신호 낸 날 · 09:30 기준)</small></div>
+    <div class="ev">🎯 적중률 <b style="color:${n && h / n >= .5 ? "#86efac" : "#fca5a5"}">${n ? Math.round(h / n * 100) + "%" : "—"}</b> · ${per.join(" · ")}</div>
+    <div class="ev">💰 모의 누적 <b>${sgn(avg.toFixed(2))}%</b>${r3.length ? "" : " (매수 0회)"} · 2단계만 ${after} <small>(%)</small></div></div>`;
+  $("paperToday").innerHTML = top;
 }
 
 // 오늘 할 매매: 자동 주문이 따르는 C3 통합 판정(combo_state) 기준 — 단독 점수 판정이 아님
