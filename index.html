@@ -85,6 +85,13 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .kpi .v{font-size:28px;font-weight:900;line-height:1.15;margin-top:2px}.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}.kpi .s{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:3px}
 .kpi .v.up{color:#86efac}.kpi .v.dn{color:#fca5a5}
 .h2r{display:inline-flex;align-items:center;gap:6px}a.dashlink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#1f2937;font-size:16px;text-decoration:none;line-height:1}a.dashlink:active{filter:brightness(.85)}
+button.replink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:8px;background:#1f2937;font-size:16px;line-height:1;cursor:pointer}button.replink:active{filter:brightness(.85)}
+dialog#repDlg{border:0;padding:0;margin:0;background:var(--bg,#0b1220);width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh}
+dialog#repDlg::backdrop{background:rgba(2,6,23,.85)}
+.rp-in{display:flex;flex-direction:column;height:100%}.rp-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid #334155}
+.rp-top b{font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp-top .muted{font-size:12.5px;white-space:nowrap}
+.rp-top button{width:auto;min-height:0;height:34px;padding:0 12px;margin:0}#repFrame{flex:1;width:100%;border:0;background:#fff}
+#repMsg{flex:1;padding:18px;font-size:15px;line-height:1.6;overflow:auto}.rp-in>.fold{margin:0;border-radius:0}
 a.reclink{display:block;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-decoration:none}
 button.helpbtn{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-align:left}
 dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
@@ -255,7 +262,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 
 <div id="app" hidden>
   <div class="card macro" id="c-macro">
-    <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><span class="badge" id="b-macro">확인 중</span></span></h2>
+    <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><button type="button" class="replink" data-rep="macro" data-title="거시경제 리포트" title="봇이 만든 HTML 리포트 보기" aria-label="거시경제 리포트 HTML 리포트 보기">📑</button><span class="badge" id="b-macro">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
     <button type="button" class="helpbtn" data-help="macro">📖 봇 설명</button>
@@ -270,7 +277,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   </div>
 
   <div class="card" id="c-pension">
-    <h2><span class="ttl">퇴직연금 주간 브리핑</span> <span class="badge" id="b-pension">확인 중</span></h2>
+    <h2><span class="ttl">퇴직연금 주간 브리핑</span> <span class="h2r"><button type="button" class="replink" data-rep="pension" data-title="퇴직연금 주간 브리핑" title="봇이 만든 HTML 리포트 보기" aria-label="퇴직연금 주간 브리핑 HTML 리포트 보기">📑</button><span class="badge" id="b-pension">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-pension">주간 브리핑</button>
     <div id="pensionBody"></div>
     <details id="pfBox"><summary>보유 비중 수정</summary>
@@ -287,14 +294,14 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   </div>
 
   <div class="card" id="c-btc">
-    <h2><span class="ttl">비트코인 종합 판단</span> <span class="badge" id="b-btc">확인 중</span></h2>
+    <h2><span class="ttl">비트코인 종합 판단</span> <span class="h2r"><button type="button" class="replink" data-rep="btc" data-title="비트코인 종합 판단" title="봇이 만든 HTML 리포트 보기" aria-label="비트코인 종합 판단 HTML 리포트 보기">📑</button><span class="badge" id="b-btc">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-btc">비트코인 투자분석</button>
     <div id="btcBody"></div>
     <button type="button" class="helpbtn" data-help="btc">📖 봇 설명</button>
   </div>
 
   <div class="card" id="c-quant">
-    <h2><span class="ttl">종목 퀀트 분석</span> <span class="badge" id="b-quant">확인 중</span></h2>
+    <h2><span class="ttl">종목 퀀트 분석</span> <span class="h2r"><button type="button" class="replink" data-rep="quant" data-title="종목 퀀트 분석" title="봇이 만든 HTML 리포트 보기" aria-label="종목 퀀트 분석 HTML 리포트 보기">📑</button><span class="badge" id="b-quant">확인 중</span></span></h2>
     <input id="ticker" placeholder="종목코드 / 티커 (예: 005930, NVDA)" autocapitalize="characters" autocomplete="off" spellcheck="false">
     <button class="gold toprun" id="btn-quant">종목 퀀트 분석</button>
     <div class="rlist" id="chips"></div>
@@ -311,7 +318,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   </div>
 
   <div class="card" id="c-preclose">
-    <h2><span class="ttl">KOSPI 마감 전 판정</span> <span class="badge" id="b-preclose">확인 중</span></h2>
+    <h2><span class="ttl">KOSPI 마감 전 판정</span> <span class="h2r"><button type="button" class="replink" data-rep="kospi" data-title="KOSPI 마감 전 판정" title="봇이 만든 HTML 리포트 보기" aria-label="KOSPI 마감 전 판정 HTML 리포트 보기">📑</button><span class="badge" id="b-preclose">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-preclose">마감전 선매수 판정</button>
     <div class="today" id="preToday"></div>
     <div class="kpis" id="preKpi"></div>
@@ -349,7 +356,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
   </div>
 
   <div class="card" id="c-backtest">
-    <h2><span class="ttl">백테스트</span> <span class="badge" id="b-backtest">확인 중</span></h2>
+    <h2><span class="ttl">백테스트</span> <span class="h2r"><button type="button" class="replink" data-rep="backtest" data-title="백테스트" title="봇이 만든 HTML 리포트 보기" aria-label="백테스트 HTML 리포트 보기">📑</button><span class="badge" id="b-backtest">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-backtest">백테스트 실행</button>
     <div id="backtestBody"></div>
     <details><summary>설정 바꾸기</summary>
@@ -401,6 +408,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 <div id="toast"></div>
 </main>
 
+<dialog id="repDlg"><div class="rp-in"><div class="rp-top"><b id="repTitle">리포트</b><span class="muted" id="repTime"></span><button type="button" class="ghost" id="repX" aria-label="닫기">✕</button></div><div id="repMsg" hidden></div><iframe id="repFrame" title="봇 HTML 리포트" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><button type="button" class="fold" id="repClose">▲ 접기</button></div></dialog>
 <dialog id="helpDlg"><div class="hd-in"><div id="helpBody"></div><button type="button" class="fold" id="helpClose">▲ 접기</button></div></dialog>
 <script>
 {
@@ -1284,6 +1292,35 @@ document.addEventListener("click", e => {
 $("helpClose").addEventListener("click", () => { const d = $("helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); });
 $("helpDlg").addEventListener("click", e => { if (e.target === $("helpDlg")) $("helpDlg").close(); });   // 바깥 누르면 닫힘
 
+
+/* ---------- 📑 봇 HTML 리포트 보기 (비공개 저장소 reports/*.html → 휴대폰 토큰으로 읽어 앱 안에서 표시) ---------- */
+// 리포트는 공개 앱 저장소로 복사하지 않아요. iframe은 sandbox(같은 출처 X)라 리포트 안 스크립트가 토큰을 못 읽어요.
+async function openReport(key, title) {
+  const d = $("repDlg"), fr = $("repFrame"), msg = $("repMsg");
+  $("repTitle").textContent = "📑 " + title; $("repTime").textContent = "";
+  fr.hidden = true; fr.srcdoc = ""; msg.hidden = false; msg.innerHTML = '<p class="muted">리포트 불러오는 중…</p>';
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  const path = `reports/${key}.html`;
+  try {
+    const r = await fetch(`${API}/repos/${cfg.repo}/contents/${path}?ref=${branch}&t=${Date.now()}`, {headers: {"Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}});
+    if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+    const html = await r.text();
+    fr.srcdoc = html; fr.hidden = false; msg.hidden = true;
+    gh(`/repos/${cfg.repo}/commits?path=${path}&sha=${branch}&per_page=1`).then(c => {
+      const t = c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date;
+      if (t) $("repTime").textContent = kstStr(new Date(t)) + " 저장";
+    }).catch(() => {});
+  } catch (e) {
+    msg.innerHTML = e.status === 404
+      ? '<p>아직 저장된 리포트가 없어요.</p><p class="muted">이 봇을 한 번 실행하면 다음부터 여기서 바로 볼 수 있어요. (텔레그램으로 오던 HTML 파일과 같은 내용이에요)</p>'
+      : e.status === 403 ? permMsg : '<p>' + explain(e) + '</p>';
+  }
+}
+function closeReport() { const d = $("repDlg"); if (d.close) d.close(); else d.removeAttribute("open"); $("repFrame").srcdoc = ""; }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".replink"); if (b) { e.preventDefault(); openReport(b.dataset.rep, b.dataset.title); return; }
+  if (e.target.closest("#repClose, #repX")) closeReport();
+});
 function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
