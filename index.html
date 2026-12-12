@@ -158,7 +158,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 #app>.card{position:relative;margin-bottom:30px}
 /* 봇 카드 제목: 1.5배 글씨 + 황금색 두 줄 밑줄 (구분선과 같은 색) */
 #app>.card:not(#c-runs)>h2{font-size:24px;line-height:1.25;margin-bottom:6px}
-#app>.card>h2>.ttl{padding-bottom:12px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
+#app>.card>h2>.ttl{white-space:nowrap;padding-bottom:12px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
 @media (min-width:1000px){#app>.card:not(#c-runs)>h2{font-size:25.5px}}
 #app>.card~.card::before{content:"";position:absolute;left:6%;right:6%;top:-20px;height:8px;border-top:2px solid #d4a72c;border-bottom:2px solid #b8860b;pointer-events:none}
 @media (min-width:1000px){#app:not([hidden]){gap:30px}#app>.card{margin-bottom:0}}
@@ -1031,9 +1031,21 @@ $("quick").addEventListener("click", e => {
 const FIT_SEL = ':scope > div[id$="Body"], :scope > .fitbody';
 let fitTimer = null, fitting = false;
 const fitObs = new MutationObserver(() => { if (!fitting) fitSoon(); });
+// 봇 카드 제목은 늘 한 줄: 긴 제목만 들어갈 때까지 글씨를 줄여요(최대 24px, 최소 15px)
+function fitTitles() {
+  document.querySelectorAll("#app > .card > h2 > .ttl").forEach(t => {
+    const h = t.parentElement; if (!h.clientWidth) return;
+    t.style.fontSize = "";
+    const side = t.nextElementSibling ? t.nextElementSibling.getBoundingClientRect().width + 8 : 0;
+    const room = h.clientWidth - side;
+    let fs = parseFloat(getComputedStyle(t).fontSize);
+    while ((t.scrollWidth > room || t.scrollWidth > t.clientWidth + 1) && fs > 15) { fs -= 0.5; t.style.fontSize = fs + "px"; }
+  });
+}
 function fitCards() {
   if (fitting) return; fitting = true;
   try {
+    fitTitles();
     const topEl = document.querySelector(".top");
     const avail = window.innerHeight - (topEl ? topEl.getBoundingClientRect().height : 0) - 24;
     document.querySelectorAll("#app > .card").forEach(card => {
