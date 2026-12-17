@@ -1125,6 +1125,16 @@ async function loadPlan() {
   let usf = null; try { usf = await readJson("us_forecast_state.json"); } catch (e) {}
   let ltl = null; try { ltl = await readJson("longterm_state.json"); } catch (e) {}
   const ltn = ltl ? (ltl.history || []).length : 0;
+  // 거시경제·비트코인 판단 채점(그림자): 채점 파일이 아직 없으면 기록 일수만 로그에서
+  let cg = null; try { cg = await readJson("call_grade.json"); } catch (e) {}
+  const cgs = (cg && cg.summary) || {};
+  let mld = (cgs.macro || {}).days, bld = (cgs.btc || {}).days;
+  if (mld == null) { try { const x = await readJson("macro_log.json"); mld = Array.isArray(x) ? x.length : 0; } catch (e) { mld = 0; } }
+  if (bld == null) { try { const x = await readJson("btc_log.json"); bld = Array.isArray(x) ? x.length : 0; } catch (e) { bld = 0; } }
+  const cgNote = (k, d, hs) => {
+    const H = (cgs[k] || {}).h || {}, done = hs.filter(h => (H[h] || {}).n);
+    return `${d}일 기록 · ` + (done.length ? done.map(h => `${h}개월 ${H[h].n}건`).join(" · ") + " 채점" : "첫 채점 27.01.06");
+  };
   const usd = usf && usf.stats && usf.stats.spx ? usf.stats.spx.days : 0;
   const ordd = olog ? (olog.days || []).filter(d => d.mode === "live" && !d.error).length : 0;
   const precd = prec ? (prec.rows || []).filter(r => Object.values(r.stocks || {}).some(x => x.ret_pct != null)).length : 0;
@@ -1145,6 +1155,8 @@ async function loadPlan() {
     {name: "개장 전 예상 시초가 범위", sub: "50%·80% 범위 적중 채점 · 참고용", start: "12/9", ...cnt(gapd, 60)},
     {name: "미국 3대 지수 예상", sub: "15:00 1차·18:15 최종 → 다음 날 개장·마감 채점 · 기록만", start: "12/11", n: usd, t: 0, end: "2027-12-01", note: `${usd}일 채점`},
     {name: "코스피 장기 예측", sub: "매달 16일 12개월 등급 → 6·12개월 뒤 자동 채점 · 기록만", start: "12/12", n: ltn, t: 0, end: "2027-12-01", note: `${ltn}개월 기록`},
+    {name: "거시경제 판단 채점", sub: "리스크·비중 → 1·3·6개월 뒤 S&P·코스피 · 기록만", start: "12/6", n: mld, t: 0, end: "2027-12-01", note: cgNote("macro", mld, ["1", "3", "6"])},
+    {name: "비트코인 판단 채점", sub: "의견 → 1·3개월 뒤 방향 · 기록만", start: "12/6", n: bld, t: 0, end: "2027-12-01", note: cgNote("btc", bld, ["1", "3"])},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
@@ -1193,6 +1205,7 @@ HELP.macro = `<h3>📖 세계거시경제현황 봇</h3>
   <li><b>일요일 08:30</b>: 주간 전체 리포트</li></ul>
   <h4>🛡 긴급 모드</h4><p>회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상이면 켜져요 → <b>주식을 절반으로</b>. S&P500이 10주선을 되찾으면 풀려요. 20가지 방어 장치 중 검증 1위였어요.</p>
   <h4>검증 결과</h4><p>2005~2026년, 단계별 비중대로 했을 때 <b>연 +8.9% · 최대 낙폭 −15%</b>. 3-2(인하 확산) 단계가 폭락이 가장 많았던 구간이라 비중을 가장 방어적으로 둬요.</p>
+  <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>날마다 남긴 리스크·권장 비중을 <b>1·3·6개월 뒤</b> S&P500·코스피 실제 결과와 맞춰 봐요. 경고(보통·높음) 뒤에 −5% 하락이 왔는지, 권장 비중이 주식60·채권40보다 나았는지. 일요일마다 채점하고 결론은 2027-12-01 연간 점검 때 내요.</p>
   <p class="muted">※ 실전 기대치는 백테스트보다 낮게(연 6~8%, 낙폭 −25~−30%) 잡는 게 안전해요.</p>`;
 HELP.pension = `<h3>📖 퇴직연금 주간 브리핑 봇</h3>
   <p>거시경제 봇의 금리 사이클 단계를 <b>퇴직연금 9개 ETF 비중</b>으로 바꿔서, 이번 주에 사고팔 게 있는지 알려 줘요.</p>
@@ -1206,7 +1219,8 @@ HELP.btc = `<h3>📖 비트코인 투자분석 봇</h3>
   <h4>반감기 사이클</h4><ul><li>반감기 약 1년 반 뒤 <b>고점</b> → 1년쯤 하락 → 다음 반감기 약 500일 전 <b>저점</b> → 다시 상승</li>
   <li>직전기(저점권)는 <b>나눠서 모으기</b>, 중반기는 차익 준비, 말기(고점권)는 <b>나눠서 현금화</b></li></ul>
   <h4>단기와 장기가 엇갈리면</h4><p>퀀트(단기)는 나쁜데 사이클(장기)은 좋으면 <b>"한 번에 사지 말고 8~12주에 나눠 적립"</b>이에요.</p>
-  <h4>검증 결과</h4><p>반감기 주기대로 했을 때 연 +94%, 그냥 보유 +51%. 다만 사이클이 갈수록 약해지고, 하락장에선 −70~80%까지 빠진 적이 있어요.</p>`;
+  <h4>검증 결과</h4><p>반감기 주기대로 했을 때 연 +94%, 그냥 보유 +51%. 다만 사이클이 갈수록 약해지고, 하락장에선 −70~80%까지 빠진 적이 있어요.</p>
+  <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>매주 남긴 의견을 실제 비트코인 가격과 맞춰 봐요. 종합 의견(매수=오름, 축소=내림)은 <b>3개월 뒤</b>, 퀀트 의견은 <b>1개월 뒤</b> 방향으로 채점해요. 결론은 2027-12-01 연간 점검 때 내요.</p>`;
 HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
   <p>장 마감 전(14:45~15:20)에 <b>오늘 종가에 사서 내일 팔면 유리할지</b>를 점수(−10~+10)로 판정해요.</p>
   <h4>🛒 오늘 할 매매 (카드 맨 위 금색 상자)</h4><p>자동 주문(모의)이 실제로 따르는 <b>통합 판정(C3)</b> 결과예요. 종목은 KODEX 200(069500) 또는 KODEX 인버스(114800), 행동은 <b>매수·홀딩·절반 매도·매도·관망</b>, 크기는 롱 = 예산 전액(절반 축소 뒤엔 절반), 인버스 = 예산 50%(다음 날 15시 판정 때 매도). 주문이 나가면 주식 수와 ✅도 함께 보여요.</p>
