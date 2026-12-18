@@ -1135,6 +1135,9 @@ async function loadPlan() {
     const H = (cgs[k] || {}).h || {}, done = hs.filter(h => (H[h] || {}).n);
     return `${d}일 기록 · ` + (done.length ? done.map(h => `${h}개월 ${H[h].n}건`).join(" · ") + " 채점" : "첫 채점 27.01.06");
   };
+  let dlog = null; try { dlog = await readJson("decision_log.json"); } catch (e) {}
+  const vxd = Array.isArray(dlog) ? dlog.filter(e => e.shadow_vix).length : 0;
+  const vxg = Array.isArray(dlog) ? dlog.filter(e => e.shadow_vix && e.outcome_k200).length : 0;
   const usd = usf && usf.stats && usf.stats.spx ? usf.stats.spx.days : 0;
   const ordd = olog ? (olog.days || []).filter(d => d.mode === "live" && !d.error).length : 0;
   const precd = prec ? (prec.rows || []).filter(r => Object.values(r.stocks || {}).some(x => x.ret_pct != null)).length : 0;
@@ -1157,6 +1160,7 @@ async function loadPlan() {
     {name: "코스피 장기 예측", sub: "매달 16일 12개월 등급 → 6·12개월 뒤 자동 채점 · 기록만", start: "12/12", n: ltn, t: 0, end: "2027-12-01", note: `${ltn}개월 기록`},
     {name: "거시경제 판단 채점", sub: "리스크·비중 → 1·3·6개월 뒤 S&P·코스피 · 기록만", start: "12/6", n: mld, t: 0, end: "2027-12-01", note: cgNote("macro", mld, ["1", "3", "6"])},
     {name: "비트코인 판단 채점", sub: "의견 → 1·3개월 뒤 방향 · 기록만", start: "12/6", n: bld, t: 0, end: "2027-12-01", note: cgNote("btc", bld, ["1", "3"])},
+    {name: "VIX 수준 그림자 점수", sub: "VIX 1년 중 위 20% +1·아래 20% −1 → 다음 날 시가 · 기록만", start: "12/18", n: vxd, t: 0, end: "2027-12-01", note: `${vxd}일 기록 · ${vxg}일 채점`},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
