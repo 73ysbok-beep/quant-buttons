@@ -582,11 +582,11 @@ function story(sy) {
     ${(sy.checks || []).length ? `<div class="syc"><b>👀 이번 주 체크포인트</b>${sy.checks.map((c, i) => `<div>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</div>`).join("")}</div>` : ""}</details></div>`;
 }
 
-// 금리 사이클 단계별 자산 비중 (macro_cycle.py 단계표 × 배율 2.0 — 2026-12-06 검증값, 1년 실운용 동안 고정)
-const CYC_W = [["1-1","인상 개시",20,13,16,5,46],["1-2","인상 가속",20,13,20,1,46],["1-3","인상 말기",30,13,10,5,42],
-  ["2-1","첫 동결",50,23,6,11,10],["2-2","동결 지속",60,19,6,11,4],["2-3","인하 준비",63,12,14,10,0],
-  ["3-1","첫 인하",48,22,15,15,0],["3-2","인하 확산 ⚠️",40,23,26,11,0],["3-3","인하 후 미세 재인상",50,3,16,11,20],
-  ["4-1","인하 후 동결",40,13,6,7,34],["4-2","인상 예고",40,13,6,11,30],["C-1","위기 발발",0,43,16,1,40],["C-2","위기 후 회복",57,3,25,15,0]];
+// 금리 사이클 단계별 자산 비중 (macro_cycle.py 단계표 × 배율 2.0 — 2026-12-06 검증값, 2026-12-19 3-2 인하 확산 주식 40→20 반영)
+const CYC_W = [["1-1","인상 개시",21,13,16,5,45],["1-2","인상 가속",21,13,20,1,45],["1-3","인상 말기",31,13,10,5,41],
+  ["2-1","첫 동결",51,23,6,11,9],["2-2","동결 지속",61,19,6,11,3],["2-3","인하 준비",64,12,14,10,0],
+  ["3-1","첫 인하",49,22,15,14,0],["3-2","인하 확산 ⚠️",1,23,26,11,39],["3-3","인하 후 미세 재인상",51,3,16,11,19],
+  ["4-1","인하 후 동결",41,13,6,7,33],["4-2","인상 예고",41,13,6,11,29],["C-1","위기 발발",1,43,16,1,39],["C-2","위기 후 회복",58,3,24,14,0]];
 let CYC_M = null, CYC_SPLIT = null;
 function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·나스닥·다우 비율대로 나눔(봇이 실제로 쓰는 방식)
   const g = n => (rows || []).filter(r => r.name.includes(n)).reduce((t, r) => t + (r.cur || 0), 0);
@@ -628,6 +628,12 @@ function renderCycleTable(m) {
 }
 renderCycleTable(null);
 
+function rpLine(rp) {               // 연준 6단계 + 연준 돈(QE/QT) → 폭락·폭등 신호 한 줄 (2026-12-19 금리 사이클 보고서)
+  if (!rp || !rp.phase) return "";
+  const c = {good: "#22c55e", mid: "#facc15", bad: "#f43f5e"}[rp.tone] || "var(--ink)";
+  const act = rp.tone === "bad" ? "줄이기" : (String(rp.phase).startsWith("⑤") && rp.qe === "QE 확대") ? "크게 늘리기" : (rp.act || "");
+  return `<div class="ln" style="color:${c}">🚦 <b>${esc(rp.phase)}</b> · 연준 돈 ${esc(rp.qe || "—")} → <b>${esc(act)}</b> <small>(1년 폭락 ${esc(rp.crash)}%)</small></div>`;
+}
 async function loadMacro() {
   const box = $("macroBody");
   try {
@@ -655,6 +661,7 @@ async function loadMacro() {
       <div class="today mtoday"><div class="th">🌐 기준금리 ${esc(st.ffr || "")}${st.last_move ? ` · ${esc(String(st.last_move).slice(5))}` : ""}</div>
       <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(st.name)}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
       ${cyc}
+      ${rpLine(m.rate_phase)}
       ${sy.para ? `<div class="ln">${esc((sy.para[0].split(/(?<=요\.)\s/)[1] || sy.para[0]).trim().replace(/^지금은 그중 .{0,40}? 단계로,\s*/, ""))}</div>${sy.para[1] && /추가 인상|인하를 예상/.test(sy.para[1]) ? `<div class="ln warn">⚠️ ${esc(oneLine(sy.para[1]))}</div>` : ""}` : ""}
       <div class="mw"><div class="mwh">권장 비중 <small>(국면·리스크 반영)</small></div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
       <div class="mwp">퇴직연금용<small>(%)</small>: 주식 ${pw.VOO} · 금 ${pw.GLD} · 장기채 ${pw.TLT} · MMF ${pw.SGOV}</div>
@@ -1212,6 +1219,7 @@ HELP.macro = `<h3>📖 세계거시경제현황 봇</h3>
   <li><b>일요일 08:30</b>: 주간 전체 리포트</li></ul>
   <h4>🛡 긴급 모드</h4><p>회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상이면 켜져요 → <b>주식을 절반으로</b>. S&P500이 10주선을 되찾으면 풀려요. 20가지 방어 장치 중 검증 1위였어요.</p>
   <h4>검증 결과</h4><p>2005~2026년, 단계별 비중대로 했을 때 <b>연 +8.9% · 최대 낙폭 −15%</b>. 3-2(인하 확산) 단계가 폭락이 가장 많았던 구간이라 비중을 가장 방어적으로 둬요.</p>
+  <h4>🚦 연준 6단계 신호 (2026-12-19~)</h4><p>1990~2026년 S&amp;P500을 금리 흐름 6단계와 연준 돈(총자산 26주 변화)으로 나눠 봤어요. <b>첫 인하 뒤 6개월</b>이 12개월 안 −20% 폭락 확률 46%로 1위(평소 14%), <b>인하 중 연준이 돈을 풀 때(QE)</b>가 +20% 폭등 확률 86%로 1위였어요. 카드의 🚦 줄이 지금 단계와 신호예요(표시용). 이 결과로 <b>3-2 인하 확산 주식을 40→20</b>으로 줄였어요(앞·뒤 11년 모두 샤프 개선).</p>
   <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>날마다 남긴 리스크·권장 비중을 <b>1·3·6개월 뒤</b> S&P500·코스피 실제 결과와 맞춰 봐요. 경고(보통·높음) 뒤에 −5% 하락이 왔는지, 권장 비중이 주식60·채권40보다 나았는지. 일요일마다 채점하고 결론은 2027-12-01 연간 점검 때 내요.</p>
   <p class="muted">※ 실전 기대치는 백테스트보다 낮게(연 6~8%, 낙폭 −25~−30%) 잡는 게 안전해요.</p>`;
 HELP.pension = `<h3>📖 퇴직연금 주간 브리핑 봇</h3>
