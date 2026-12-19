@@ -112,6 +112,7 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
 .cwt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px 5px 4px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
 .cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:14.5px}.cwt td:first-child span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}
 .cwt th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:-.3px}
+.bst{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.bst th,.bst td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left;vertical-align:top}.bst th{color:var(--muted);font-weight:600;font-size:13px}.bst td.n{text-align:right;white-space:nowrap;font-weight:700}.bst td small{display:block;color:var(--muted);font-size:12px;line-height:1.25}.bst tr.buy td:first-child{color:#22c55e}.bst tr.sell td:first-child{color:#f43f5e}.bst tr.now td{background:#312e81;color:#fff}
 .cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt tr.now td span{color:#c7d2fe}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
@@ -595,6 +596,23 @@ function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·�
   return t > 0 ? [sp / t, nq / t, dw / t] : [1, 0, 0];
 }
 function setCycSplit(rows) { CYC_SPLIT = eqSplit(rows); renderCycleTable(null); }
+// 주식 사고파는 때 한눈에 (2026-12-19 금리 사이클 검증 정리 — 퇴직연금 실질 주식, 리스크 낮음 기준)
+const BUY_SELL = [["buy","사기①","4-1","인하 후 동결 6개월",44.5,"주식 다시 담기 (재진입)"],
+  ["","유지","4-2","인상 예고",46.5,""],
+  ["sell","팔기①","1-1","첫 인상",22.5,"주식 절반 넘게 줄이기"],
+  ["sell","팔기②","📈","2년물−기준금리 ≥0.75%p",20,"큰 인상 예상 → 바닥(20%)까지"],
+  ["buy","사기②","2-1","인상 멈춤 2개월",57.5,"주식 늘리기 시작"],
+  ["","늘리기","2-2·2-3","동결 지속 → 인하 준비",70,"상한 70%까지"],
+  ["","유지","3-1","첫 인하",56.5,"🧯 매도 점검 신호 지켜보기"],
+  ["sell","팔기③","3-2","인하 확산",20,"폭락 1위 구간 → 바닥(20%)"],
+  ["","유지","3-3","인하 후 미세 재인상",57.5,""],
+  ["sell","위기","C-1","위기 발발",1,"바닥 예외 → 거의 다 팔기"],
+  ["buy","사기③","C-2","위기 후 회복",67.5,"크게 다시 담기"]];
+function buySellTable(code) {
+  const rows = BUY_SELL.map(r => `<tr class="${r[0]}${r[2].split("·").includes(code) ? " now" : ""}"><td><b>${esc(r[1])}</b></td><td>${esc(r[2])} ${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ""}</td><td class="n">${r[4]}</td></tr>`).join("");
+  return `<p style="margin:12px 0 2px"><b>🛒 주식 사고파는 때 한눈에</b></p><table class="bst"><tr><th style="width:24%">할 일</th><th>언제 (단계)</th><th style="width:18%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
+    <p class="muted" style="margin:6px 0 0;font-size:14px">퇴직연금 실질 주식 기준이에요(리스크 낮음). 위기 단계 말고는 최소 20%·최대 70%예요. 🧯 매도 점검과 🚦 6단계 신호는 알림만 하고 비중은 직접 판단해요.</p>`;
+}
 function renderCycleTable(m) {
   if (m) CYC_M = m; m = CYC_M;
   const code = m && m.stage ? m.stage.code : null;
@@ -623,7 +641,7 @@ function renderCycleTable(m) {
   }
   const pct = sp.map(x => Math.round(x * 100));
   $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 70%</b>예요. 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${now}`;
+    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 70%</b>예요. 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${buySellTable(code)}${now}`;
 }
 renderCycleTable(null);
 
