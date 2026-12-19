@@ -634,6 +634,17 @@ function rpLine(rp) {               // 연준 6단계 + 연준 돈(QE/QT) → �
   const act = rp.tone === "bad" ? "줄이기" : (String(rp.phase).startsWith("⑤") && rp.qe === "QE 확대") ? "크게 늘리기" : (rp.act || "");
   return `<div class="ln" style="color:${c}">🚦 <b>${esc(rp.phase)}</b> · 연준 돈 ${esc(rp.qe || "—")} → <b>${esc(act)}</b> <small>(1년 폭락 ${esc(rp.crash)}%)</small></div>`;
 }
+function swLine(sw) {               // 인하기 매도 점검 5신호 (2026-12-19, 표시·알림 전용) — 켜질 때만 카드 위에 한 줄
+  if (!sw || !sw.active) return "";
+  const c = {red: "#f43f5e", orange: "#fb923c", green: "#22c55e"}[sw.level] || "var(--ink)";
+  const on = (sw.signals || []).filter(x => x.on).map(x => x.name.split("(")[0]).join("·");
+  return `<div class="ln" style="color:${c}">🧯 <b>매도 점검 ${esc(String(sw.head || "").split(" — ")[0].slice(2).trim())}</b> <small>(${esc(sw.n)}/5${on ? " · " + esc(on) : ""})</small></div>`;
+}
+function swMore(sw) {               // 자세히 보기 안: 5신호 표
+  if (!sw || !sw.signals) return "";
+  const rows = sw.signals.map(x => `<tr><td>${x.on ? "🔴" : x.na ? "❔" : "⚪"} ${esc(x.name)}<div class="muted" style="font-size:13px">기준 ${esc(x.rule)}</div></td><td style="text-align:right">${esc(x.val)}</td></tr>`).join("");
+  return `<p><b>🧯 인하기 매도 점검</b> — ${esc(sw.head)}</p><table class="cwt">${rows}</table><p class="muted" style="font-size:14px">인하 임박(2-3)·인하기에만 켜져요. 비중은 자동으로 안 바꾸고, 최종 판단은 연준 성명을 보고 직접 해요.</p>`;
+}
 async function loadMacro() {
   const box = $("macroBody");
   try {
@@ -662,6 +673,7 @@ async function loadMacro() {
       <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(st.name)}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
       ${cyc}
       ${rpLine(m.rate_phase)}
+      ${swLine(m.sell_watch)}
       ${sy.para ? `<div class="ln">${esc((sy.para[0].split(/(?<=요\.)\s/)[1] || sy.para[0]).trim().replace(/^지금은 그중 .{0,40}? 단계로,\s*/, ""))}</div>${sy.para[1] && /추가 인상|인하를 예상/.test(sy.para[1]) ? `<div class="ln warn">⚠️ ${esc(oneLine(sy.para[1]))}</div>` : ""}` : ""}
       <div class="mw"><div class="mwh">권장 비중 <small>(국면·리스크 반영)</small></div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
       <div class="mwp">퇴직연금용<small>(%)</small>: 주식 ${pw.VOO} · 금 ${pw.GLD} · 장기채 ${pw.TLT} · MMF ${pw.SGOV}</div>
@@ -670,6 +682,7 @@ async function loadMacro() {
         <p class="muted">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
         <div class="kv">${pick("CPI 전년비", "CPI 전년비")}${pick("근원 PCE 전년비(연준 목표 2%)", "근원 PCE")}${pick("실업률", "실업률")}${pick("미 국채 10년", "미 10년물")}
         ${pick("장단기 금리차 10Y-2Y", "10Y-2Y")}${pick("VIX", "VIX")}${pick("하이일드 OAS", "하이일드 OAS")}${pick("미국 M2 전년비", "M2 전년비")}</div>
+        ${swMore(m.sell_watch)}
 `)}
       <div class="t2">${esc(m.updated)} KST · ${ago(m.updated)} · 매주 일요일 자동 갱신</div>`;
   } catch (e) {
@@ -1220,6 +1233,7 @@ HELP.macro = `<h3>📖 세계거시경제현황 봇</h3>
   <h4>🛡 긴급 모드</h4><p>회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상이면 켜져요 → <b>주식을 절반으로</b>. S&P500이 10주선을 되찾으면 풀려요. 20가지 방어 장치 중 검증 1위였어요.</p>
   <h4>검증 결과</h4><p>2005~2026년, 단계별 비중대로 했을 때 <b>연 +8.9% · 최대 낙폭 −15%</b>. 3-2(인하 확산) 단계가 폭락이 가장 많았던 구간이라 비중을 가장 방어적으로 둬요.</p>
   <h4>🚦 연준 6단계 신호 (2026-12-19~)</h4><p>1990~2026년 S&amp;P500을 금리 흐름 6단계와 연준 돈(총자산 26주 변화)으로 나눠 봤어요. <b>첫 인하 뒤 6개월</b>이 12개월 안 −20% 폭락 확률 46%로 1위(평소 14%), <b>인하 중 연준이 돈을 풀 때(QE)</b>가 +20% 폭등 확률 86%로 1위였어요. 카드의 🚦 줄이 지금 단계와 신호예요(표시용). 이 결과로 <b>3-2 인하 확산 주식을 40→20</b>으로 줄였어요(앞·뒤 11년 모두 샤프 개선).</p>
+  <h4>🧯 인하기 매도 점검 (2026-12-19~)</h4><p>금리 인하가 다가오거나(2-3) 인하기(3-1·3-2)일 때만 켜져요. 5가지를 봐요: <b>VIX 25 이상</b> · <b>달러지수 13주 +7%</b> · <b>6개월 안 0.5%p 빅컷</b> · <b>회사채 스프레드 급등</b>(Baa +0.5%p 또는 하이일드 +1.0%p) · <b>연준 성명 뉘앙스</b>(위기형 단어가 보험형보다 2개 이상 많으면 위기형). 🔴 = 성명이 위기형이거나 빅컷 + 다른 신호(성명이 보험성이면 🟠까지) · 🟠 = 2개 이상 · 🟢 = 보유. <b>비중은 자동으로 안 바꿔요.</b> 성명 판독은 단어 규칙이라 참고용이에요(과거 17번 중 10번 맞힘, 보험성을 위기로 잘못 본 적은 없지만 2001·2020 위기는 놓침). 최종 판단은 루이스 님이 성명을 보고 해요.</p>
   <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>날마다 남긴 리스크·권장 비중을 <b>1·3·6개월 뒤</b> S&P500·코스피 실제 결과와 맞춰 봐요. 경고(보통·높음) 뒤에 −5% 하락이 왔는지, 권장 비중이 주식60·채권40보다 나았는지. 일요일마다 채점하고 결론은 2027-12-01 연간 점검 때 내요.</p>
   <p class="muted">※ 실전 기대치는 백테스트보다 낮게(연 6~8%, 낙폭 −25~−30%) 잡는 게 안전해요.</p>`;
 HELP.pension = `<h3>📖 퇴직연금 주간 브리핑 봇</h3>
