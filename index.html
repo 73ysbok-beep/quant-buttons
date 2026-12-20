@@ -67,7 +67,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .cbar{display:flex;gap:2px;position:relative}.cbar div{flex:1;height:26px;border-radius:5px;display:grid;place-items:center;font-size:10px;letter-spacing:-.3px;font-weight:700;color:#0b0f14;opacity:.35}
 .cbar div.on{opacity:1;outline:2px solid #fff;outline-offset:1px}.cbar div.nx{opacity:.7;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px)}
 .cnote{font-size:13px;margin-top:8px}.cnote b{color:var(--ink)}
-.today.mtoday .tr{flex-wrap:nowrap;margin-top:6px}.today.mtoday .nm{font-size:16.5px;word-break:keep-all;line-height:1.25;flex:1;min-width:0}.today.mtoday .mlv{white-space:nowrap;font-size:12.5px;padding:3px 8px}.pentoday .pgoal{font-size:13.5px}.pentoday .mw{margin-top:6px;padding-top:4px}.pentoday .rrow{display:flex;gap:6px;font-size:13.5px;line-height:1.3;padding:2px 0;border-bottom:1px solid #2a2410}.pentoday .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.pentoday .rv{white-space:nowrap;font-variant-numeric:tabular-nums}.pentoday .rd{width:58px;text-align:right;white-space:nowrap;font-weight:700}.pentoday .rrow.eff{border:0;color:#fde68a}.pentoday .rrow.eff .rd{color:var(--muted);font-weight:400;font-size:12.5px}.pentoday .rbt td,.pentoday .rbt th{padding-top:3px;padding-bottom:3px;font-size:13px}.pentoday .rbt .tag{font-size:11px}.today.mtoday .act{font-size:15px}.today.mtoday .nm{white-space:nowrap}.today.mtoday .cyc{margin:8px 0 2px}.today.mtoday .cnote{margin-top:6px}.today.mtoday .ln{font-size:14px;font-weight:500;line-height:1.45;margin-top:6px}.today.mtoday .ln.warn{color:#fde68a}.today.today.mtoday .mw{border-top:1px solid #5a4a14;margin-top:8px;padding-top:6px}.today.mtoday .wbar{margin:4px 0}.today.mtoday .wleg{gap:2px 8px}.today.mtoday .mwh{font-size:13.5px;color:#fde68a;font-weight:700;margin-bottom:4px}.today.mtoday .mwh small{color:var(--muted);font-weight:400}.today.mtoday .mwp{font-size:13px;color:var(--muted);margin-top:4px}.today.mtoday .ev{margin-top:4px}
+.today.mtoday .tr{flex-wrap:nowrap;margin-top:6px}.today.mtoday .nm{font-size:16.5px;word-break:keep-all;line-height:1.25;flex:1;min-width:0}.today.mtoday .mlv{white-space:nowrap;font-size:12.5px;padding:3px 8px}.pentoday .pgoal{font-size:13.5px}.pentoday .mw{margin-top:6px;padding-top:4px}.pentoday .rrow{display:flex;gap:6px;font-size:13.5px;line-height:1.3;padding:2px 0;border-bottom:1px solid #2a2410}.pentoday .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.pentoday .rv{white-space:nowrap;font-variant-numeric:tabular-nums}.pentoday .rd{width:58px;text-align:right;white-space:nowrap;font-weight:700}.pentoday .rrow.eff{border:0;color:#fde68a}.pentoday .rrow.eff .rd{color:var(--muted);font-weight:400;font-size:12.5px}.pentoday .rbt.wpt{table-layout:auto}.pentoday .rbt.wpt td,.pentoday .rbt.wpt th{padding:1px 2px;border-bottom:1px solid #2a2410;font-size:13px;line-height:1.2}.pentoday .rbt.wpt td:first-child{width:auto;line-height:1.2;overflow-wrap:anywhere;word-break:keep-all;padding-right:4px}.pentoday .rbt.wpt td.r{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}.pentoday .rbt.wpt th{font-size:11.5px;line-height:1.15}.pentoday .rbt.wpt .u{display:inline}.pentoday .rbt.wpt tr.nh td:first-child{color:var(--muted)}.pentoday .rbt.wpt tr:last-child td{border-bottom:0}.pentoday .rbt td,.pentoday .rbt th{padding-top:3px;padding-bottom:3px;font-size:13px}.pentoday .rbt .tag{font-size:11px}.today.mtoday .act{font-size:15px}.today.mtoday .nm{white-space:nowrap}.today.mtoday .cyc{margin:8px 0 2px}.today.mtoday .cnote{margin-top:6px}.today.mtoday .ln{font-size:14px;font-weight:500;line-height:1.45;margin-top:6px}.today.mtoday .ln.warn{color:#fde68a}.today.today.mtoday .mw{border-top:1px solid #5a4a14;margin-top:8px;padding-top:6px}.today.mtoday .wbar{margin:4px 0}.today.mtoday .wleg{gap:2px 8px}.today.mtoday .mwh{font-size:13.5px;color:#fde68a;font-weight:700;margin-bottom:4px}.today.mtoday .mwh small{color:var(--muted);font-weight:400}.today.mtoday .mwp{font-size:13px;color:var(--muted);margin-top:4px}.today.mtoday .ev{margin-top:4px}
 .hbar{display:flex;height:16px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 4px}.hmark{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px}
 button.btc{background:#d97706}button.slate2{background:#1e293b}
 
@@ -752,6 +752,30 @@ const ago = t => { if (!t) return ""; const d = (Date.now() - new Date(t.replace
 const sumBox = (head, body, t, extra) => `<div class="sum"><div class="h">${head}</div>${body}${extra ? more(extra) : ""}<div class="t">${esc(t)} KST · ${ago(t)}</div></div>`;
 const chkHtml = cs => (cs || []).length ? "<b>👀 체크포인트</b>" + cs.map((c, i) => `<p>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</p>`).join("") : "";
 async function tryJson(p) { try { return await readJson(p); } catch (e) { return e.status === 403 ? {__perm: true} : null; } }
+// 주간 브리핑 황금 박스: 이번 주 자산별 종가·변동·등락률 (봇 pension_state.prices, 없으면 pension_history 두 주 비교)
+const PNAME = {"069500": "KODEX 200", "379810": "미국나스닥100", "379800": "미국S&P500", "489250": "미국배당다우존스", "395160": "AI반도체TOP2플러스",
+  "411060": "KRX금현물", "0048J0": "미국머니마켓액티브", "476760": "미국30년국채액티브", "0052S0": "S&P500 혼합50(1Q)", "BTC": "비트코인"};
+async function weekPriceRows(s) {
+  if (Array.isArray(s.prices) && s.prices.length) return s.prices;
+  let h = null; try { h = await readJson("pension_history.json"); } catch (e) {}
+  if (!Array.isArray(h) || !h.length) return null;
+  const cur = h[h.length - 1], prev = h.length > 1 ? h[h.length - 2] : null, w = cur.weights || {};
+  return Object.keys(PNAME).filter(c => cur.assets && cur.assets[c] && cur.assets[c].last != null).map(c => {
+    const a = cur.assets[c], pv = prev && prev.assets && prev.assets[c] ? prev.assets[c].last : null;
+    return {code: c, name: PNAME[c], last: a.last, prev: pv, chg: pv ? a.last - pv : null, w1: pv ? Math.round((a.last / pv - 1) * 1e4) / 100 : a.w1, held: !!w[c]};
+  });
+}
+async function weekPriceBox(s) {
+  const rows = await weekPriceRows(s);
+  if (!rows || !rows.length) return "";
+  const n = v => v == null ? "—" : Math.round(v).toLocaleString("ko-KR");
+  const sg = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + n(Math.abs(v));
+  const col = v => v > 0 ? "#86efac" : v < 0 ? "#fca5a5" : "var(--muted)";
+  const r = [...rows].sort((a, b) => (b.w1 ?? -1e9) - (a.w1 ?? -1e9));
+  const tr = r.map(x => `<tr class="${x.held ? "" : "nh"}"><td>${esc(x.name)}</td><td class="r">${n(x.last)}</td><td class="r" style="color:${col(x.chg)}">${sg(x.chg)}</td><td class="r" style="color:${col(x.w1)}"><b>${x.w1 == null ? "—" : (x.w1 > 0 ? "+" : x.w1 < 0 ? "−" : "") + Math.abs(x.w1).toFixed(2)}</b></td></tr>`).join("");
+  return `<div class="mw"><div class="mwh">📊 이번 주 자산별 가격 <small>(지난주 대비 · 흐린 글씨 = 미보유)</small></div>
+    <table class="rbt nums wpt"><tr><th>자산</th><th class="r">종가<small class="u">(원)</small></th><th class="r">변동<small class="u">(원)</small></th><th class="r">등락률<small class="u">(%)</small></th></tr>${tr}</table></div>`;
+}
 async function loadPension() {
   const s = await tryJson("pension_state.json"), box = $("pensionBody");
   if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
@@ -783,9 +807,9 @@ async function loadPension() {
   const ttl = hd[0].replace(/^금리 사이클 '(.*?)' 단계/, "$1");
   box.innerHTML = `<div class="today mtoday pentoday"><div class="th">📌 ${esc(ttl)}</div>
     <div class="tr"><span class="act ${act[0]}">${act[1]}</span><span class="nm">${esc(A.length ? A.length + "종목 조정" : "이번 주 매매 없음")}</span>${A.length ? `<span class="mlv" style="background:#3a2a05;color:#fde68a">줄이기 ${sell} · 늘리기 ${buy}</span>` : ""}</div>
-    ${rbs || `<div class="mw"><div class="mwh">✅ 이번 주 매매</div>${acts}</div>`}
+    ${await weekPriceBox(s) || rbs || `<div class="mw"><div class="mwh">✅ 이번 주 매매</div>${acts}</div>`}
 </div>
-    ${more(rb + (rb && A.length ? "<b>✅ 이번 주 매매 (매도 먼저, 매수는 다음 날 체결 확인 후)</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : (!rb && A.length > 3 ? "<b>✅ 매매 전체</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : ""))
+    ${more((rb ? `<b>⚖️ 비중 조정 (현재 → 추천)</b>` : "") + rb + (rb && A.length ? "<b>✅ 이번 주 매매 (매도 먼저, 매수는 다음 날 체결 확인 후)</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : (!rb && A.length > 3 ? "<b>✅ 매매 전체</b><ul>" + A.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>" : ""))
       + (s.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(s.checks))}
     <div class="t2">${esc(s.updated)} KST · ${ago(s.updated)} · 매주 자동</div>`;
 }
