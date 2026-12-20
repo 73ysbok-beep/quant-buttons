@@ -671,8 +671,8 @@ function cwLine(cw) {               // 복합 전조 신호 6개 (2026-12-21, �
 function cwMore(cw) {               // 자세히 보기 안: 6신호 표
   if (!cw || !cw.names) return "";
   const rows = Object.keys(cw.names).map(k => { const x = cw.sig ? cw.sig[k] : null;
-    return `<tr><td>${x ? "🔴" : x == null ? "❔" : "⚪"} ${esc(cw.names[k])}<div class="muted" style="font-size:13px">기준 ${esc((cw.rules || {})[k] || "")}</div></td><td style="text-align:right">${esc((cw.val || {})[k] || "자료 없음")}</td></tr>`; }).join("");
-  return `<p><b>🚨 복합 전조 신호</b> — ${esc(cw.score)}/6 켜짐 · 경보 ${cw.on ? "켜짐" + (cw.since ? " (" + esc(cw.since) + "부터)" : "") : "꺼짐"}</p><table class="cwt">${rows}</table><p class="muted" style="font-size:14px">2개 이상이면 경보가 켜지고, S&amp;P가 10개월선 위로 오르거나 1개 이하가 되면 꺼져요. 비중은 자동으로 안 바꾸고, 경보가 뜨면 다른 지표와 함께 보고 직접 정해요. (${esc(cw.updated || "")} 기준)</p>`;
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--line,#232c38)">${x ? "🔴" : x == null ? "❔" : "⚪"} <span style="font-weight:700">${esc(cw.names[k])}</span>: ${esc((cw.val || {})[k] || "자료 없음")}<div class="muted" style="font-size:13px">기준 ${esc((cw.rules || {})[k] || "")}</div></div>`; }).join("");
+  return `<p><b>🚨 복합 전조 신호</b> — ${esc(cw.score)}/6 켜짐 · 경보 ${cw.on ? "켜짐" + (cw.since ? " (" + esc(cw.since) + "부터)" : "") : "꺼짐"}</p><div>${rows}</div><p class="muted" style="font-size:14px">2개 이상이면 경보가 켜지고, S&amp;P가 10개월선 위로 오르거나 1개 이하가 되면 꺼져요. 비중은 자동으로 안 바꾸고, 경보가 뜨면 다른 지표와 함께 보고 직접 정해요. (${esc(cw.updated || "")} 기준)</p>`;
 }
 async function loadMacro() {
   const box = $("macroBody");
