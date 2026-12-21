@@ -74,6 +74,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.kpis:empty{display:none}
+.alarmbox{border:2px solid #475569;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.alarmbox:empty{display:none}.alarmbox.on{border-color:#ef4444;background:#1f0a0a}.alarmbox .ah{font-size:15px;font-weight:900}.alarmbox.on .ah{color:#fca5a5}.alarmbox .as{font-size:13px;color:var(--muted);margin-top:2px}.alarmbox table{margin-top:6px}.alarmbox .chg{color:#fca5a5;font-weight:900}
 .today{background:#1a1505;border:2px solid #d4a72c;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.today:empty{display:none}
 .today .th{font-size:13.5px;color:#fde68a;font-weight:700}.today .tr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .today .act{padding:3px 10px;border-radius:8px;font-weight:900;font-size:17px;color:#0b0f14;white-space:nowrap}
@@ -274,6 +275,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <h2><span class="ttl">코스피 장기 예측</span> <span class="badge" id="b-lt">확인 중</span></h2>
     <button class="gold toprun" id="btn-lt">코스피 장기 예측</button>
     <div class="today" id="ltToday"></div>
+    <div class="alarmbox" id="ltAlarm"></div>
     <div id="ltBody"></div>
     <button type="button" class="helpbtn" data-help="lt">📖 봇 설명</button>
   </div>
@@ -1012,8 +1014,28 @@ async function loadPreopen() {
   if (!s || s.__perm) { box.innerHTML = s && $("preopenToday").innerHTML === "" ? permMsg : ""; return; }
   box.innerHTML = sumBox("📄 텔레그램 전체 리포트", `<p class="muted" style="margin:4px 0">기준가·점수 4가지 근거·아침 루틴</p>`, s.updated, `<pre>${esc(s.text || "")}</pre>`);
 }
+// ── 🚨 코스피 알람 신호 4개 (alarm_state.json · 알림 전용, 비중 자동 변경 없음)
+async function loadAlarm() {
+  const box = $("ltAlarm"), s = await tryJson("alarm_state.json");
+  if (!s || s.__perm) { box.className = "alarmbox"; box.innerHTML = s ? "" : '<div class="ah">🔔 알람 신호</div><div class="as">아직 기록이 없어요. 평일 16:40에 첫 계산이 나와요.</div>'; return; }
+  const K = ["R126", "RSI", "VIX", "EXP"], N = s.names || {}, G = s.sig || {}, a = s.alert;
+  const SD = {buy: "🟢 매수 쪽", sell: "🔴 매도 쪽"}, md = d => d ? esc(d.slice(5).replace("-", "/")) : "—";
+  const recent = a && a.date && daysUntil(a.date) >= -5;
+  box.className = "alarmbox" + (recent ? " on" : "");
+  const head = recent
+    ? `<div class="ah">🚨 알람 신호 — 비중 조정 판정 필요</div><div class="as">${md(a.date)} ${a.keys.map(k => esc(N[k] || k) + " → " + (SD[(a.states || {})[k]] || "")).join(", ")}</div>`
+    : `<div class="ah">🔔 알람 신호 · 최근 5일 변화 없음</div><div class="as">매도 쪽 ${esc(s.sells ?? 0)}/4 · ${a && a.date ? "마지막 변화 " + md(a.date) : "변화 기록 없음"} · ${esc((s.updated || "").slice(5))} 기준</div>`;
+  const SN = {RSI: "주봉 RSI 다이버전스"};
+  const rows = K.map(k => { const g = G[k] || {}, ch = recent && a.keys.includes(k);
+    return `<tr><td>${esc(SN[k] || N[k] || k)}</td><td class="r${ch ? " chg" : ""}">${SD[g.state] || "❔ 자료 없음"}${g.stale ? "<br><small class='muted'>지난 값</small>" : ""}</td><td class="r">${md(g.since)}</td></tr>`; }).join("");
+  const det = K.map(k => { const g = G[k] || {};
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--line,#232c38)"><b>${esc(N[k] || k)}</b>: ${esc(g.val || "")}<div class="muted" style="font-size:13px">기준 ${esc((s.rules || {})[k] || "")}<br>${esc((s.perf || {})[k] || "")}${(g.flips || []).length ? "<br>최근 바뀐 날: " + g.flips.slice(-4).map(f => md(f.date) + (f.state === "sell" ? " 매도" : " 매수")).join(" · ") : ""}</div></div>`; }).join("");
+  box.innerHTML = `${head}<table class="rbt nums"><tr><th>신호</th><th class="r">지금</th><th class="r">바뀐 날</th></tr>${rows}</table>
+    ${more(`${det}<p class="muted" style="font-size:14px">4개 중 하나라도 매수 쪽 ↔ 매도 쪽이 바뀌면 텔레그램으로 알려요. 비중은 자동으로 안 바꾸고, 알림이 뜨면 거시 단계·긴급 모드·복합 전조 신호와 함께 보고 직접 정해요. 코스피 전체에서만 통해서(개별 종목은 앞·뒤 11년 꾸준하지 않음) 코스피 비중 판단에만 써요.</p>`)}`;
+}
 // ── 코스피 장기 예측 (longterm_state.json · 그림자 기록 전용)
 async function loadLt() {
+  try { await loadAlarm(); } catch (e) {}
   const s = await tryJson("longterm_state.json"), top = $("ltToday"), box = $("ltBody");
   if (!s || s.__perm) { top.innerHTML = ""; box.innerHTML = s ? permMsg : '<p class="muted">아직 기록이 없어요. 매달 16일 아침에 나와요. 위 버튼으로 지금 바로 만들 수도 있어요.</p>'; return; }
   const sg = (v, d = 0) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(d);
@@ -1214,6 +1236,8 @@ async function loadPlan() {
     return `${d}일 기록 · ` + (done.length ? done.map(h => `${h}개월 ${H[h].n}건`).join(" · ") + " 채점" : "첫 채점 27.01.06");
   };
   let cws = null; try { cws = await readJson("composite_state.json"); } catch (e) {}
+  let als = null; try { als = await readJson("alarm_state.json"); } catch (e) {}
+  const ald = als ? (als.days || []).length : 0, ale = als ? (als.events || []).length : 0;
   const cwd = cws ? (cws.days || []).length : 0, cwe = cws ? (cws.events || []).filter(e => e.on).length : 0;
   let dlog = null; try { dlog = await readJson("decision_log.json"); } catch (e) {}
   const vxd = Array.isArray(dlog) ? dlog.filter(e => e.shadow_vix).length : 0;
@@ -1245,6 +1269,7 @@ async function loadPlan() {
     {name: "VIX 수준 그림자 점수", sub: "VIX 1년 중 위 20% +1·아래 20% −1 → 다음 날 시가 · 기록만", start: "12/18", n: vxd, t: 0, end: "2027-12-01", note: `${vxd}일 기록 · ${vxg}일 채점`},
     {name: "베이시스 괴리 그림자 점수", sub: "시장 − 이론 베이시스로 3번 점수 다시 계산 → 다음 날 시가 · 기록만", start: "12/19", n: bgd, t: 0, end: "2027-12-01", note: `${bgd}일 기록 · ${bgg}일 채점`},
     {name: "복합 전조 신호 알림", sub: "6개 중 2개↑ 경보 · 켜지면 같이 보고 비중 결정 · 알림·기록만", start: "12/21", n: cwd, t: 0, end: "2027-12-01", note: `${cwd}일 기록 · 경보 ${cwe}번`},
+    {name: "코스피 알람 신호 4개", sub: "126·주봉 RSI·VIX·만기 외국인 선물 → 바뀌면 알림 · 비중은 같이 판정 · 알림·기록만", start: "12/21", n: ald, t: 0, end: "2027-12-01", note: `${ald}일 기록 · 알림 ${ale}번`},
     {name: "첫 월간 점검", sub: "적중률·놓친 신호 자동 정리", start: "-", end: "2027-01-01"},
     {name: "연간 점검 준비", sub: "1년 기록 모아 보기", start: "-", end: "2027-09-01"},
     {name: "1년 실운용 → 연간 점검", sub: "VKOSPI 35↑·외국인 선물 실제값·5/27 뒤 마감 되돌림 함께", start: "12/1", end: "2027-12-01"},
@@ -1367,7 +1392,13 @@ HELP.lt = `<h3>📖 코스피 장기 예측 봇</h3>
   <h4>알아 둘 점</h4><ul><li>방향 적중은 '늘 오른다'고 한 것과 비슷해요(62~65%). <b>타이밍용이 아니라 큰 비중 조절의 참고용</b>이에요.</li>
   <li>범위가 넓어요(높음 등급도 10번 중 8번이 −11~+52%). 6개월 예측은 약해요.</li>
   <li>2016년 뒤 배당이 늘어 '높음'이 자주 나와요. 선행 PER·빚투 잔고는 무료 과거 자료가 없어 넣지 못했어요.</li>
-  <li><b>매매 규칙과 무관한 그림자 기록</b>이에요. 식은 고정하고 2027-12-01 연간 점검 때 쓸지 정해요.</li></ul>`;
+  <li><b>매매 규칙과 무관한 그림자 기록</b>이에요. 식은 고정하고 2027-12-01 연간 점검 때 쓸지 정해요.</li></ul>
+  <h4>🚨 알람 신호 4개 (2026-12-21~)</h4><p>평일 16:40에 코스피로 4개 신호를 계산해서, <b>하나라도 매수 쪽 ↔ 매도 쪽이 바뀌면</b> 텔레그램으로 "비중 조정 판정 필요"를 보내요. 최근 5일 안에 바뀌면 칸이 빨갛게 돼요. <b>비중은 자동으로 안 바꿔요.</b></p><ul>
+  <li><b>126 일봉 점수</b>: +1 이상 매수 쪽, 0 이하 매도 쪽 (뒤 11년 연 +8.3%, 보유 +8.6% · 최대 낙폭 −27%, 보유 −48%)</li>
+  <li><b>주봉 RSI 하락 다이버전스</b>: 주봉 고점은 높아졌는데 RSI는 낮아지면 매도 쪽, 그 고점 위로 주봉이 마감하면 매수 쪽 (연 +11.0% · 낙폭 −35%, 11년 거래 4번)</li>
+  <li><b>VIX 공포 수준</b>: VIX가 1년 중 위 20%면 매수 쪽, 아래 20%면 매도 쪽 (연 +11.6% · 낙폭 −36%)</li>
+  <li><b>만기 전 외국인 선물</b>: 매달 만기 10거래일 전 외국인 선물 20일 누적이 +면 매수 쪽, −면 매도 쪽 (KODEX 200 연 +12.0%, 보유 +12.4% · 낙폭 −25%, 보유 −50%)</li></ul>
+  <p class="muted">검증: '효과 없음'이던 검증들을 매수 신호~매도 신호 구간 수익으로 다시 채점(2004~14로 고르고 2015~26 확인). 같은 횟수·길이로 무작위 날짜에 사고판 1,000번보다 88~96% 나았어요. 개별 종목엔 꾸준히 통하지 않아 코스피 전체에만 써요.</p>`;
 HELP.plan = `<h3>📖 검증 일정표</h3>
   <p>지금 기록을 쌓고 있는 검증들과 <b>언제 결론이 나는지</b> 한눈에 보는 표예요.</p>
   <ul><li>60일·120일짜리 검증은 <b>진행 막대 n/60일</b>이 매일 늘어나요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산해요.</li>
