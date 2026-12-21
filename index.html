@@ -264,6 +264,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .sumit .today{margin-top:0}.sumx{border-top:1px solid #5a4a14;margin-top:10px;padding-top:8px}.sumx .mwh{font-size:14px;color:#fde68a;font-weight:800;margin-bottom:4px}.sumx .mwh small{color:var(--muted);font-weight:400}.sumx .kpis{margin:4px 0 0}.sumx .rb{margin:0}.sumx .rbt td,.sumx .rbt th{border-bottom-color:#2a2410}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
 .sumit[data-src=c-lt] .rbt td:first-child,.sumit[data-src=c-lt] .rbt th:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}
 .sumit[data-src=c-lt] .rbt th.r{white-space:normal;word-break:keep-all}
+.pqtoday .pqt{margin-top:6px}.pqtoday .pqt td,.pqtoday .pqt th{padding:4px 3px;border-bottom:1px solid #2a2410;font-size:13.5px;line-height:1.25;vertical-align:middle}.pqtoday .pqt th{font-size:12px;line-height:1.2;vertical-align:bottom}.pqtoday .pqt th.r{white-space:normal;word-break:keep-all}.pqtoday .pqt td:first-child{word-break:keep-all;overflow-wrap:anywhere}.pqtoday .pqt td:nth-child(2){white-space:nowrap}.pqtoday .pqt td.r{font-size:15px;font-variant-numeric:tabular-nums}.pqtoday .pqt tr:last-child td{border-bottom:0}.pqtoday .pqt small.u{color:var(--muted)}.pqtoday .pb{color:#f87171}.pqtoday .ps{color:#60a5fa}.pqtoday .px{color:#fb923c}.pqtoday .ph{color:#facc15}.pqtoday .mwp{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1753,7 +1754,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".replink"); if (b) { e.preventDefault(); openReport(b.dataset.rep, b.dataset.title); return; }
   if (e.target.closest("#repClose, #repX")) closeReport();
 });
-function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
+function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPq(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
@@ -1894,6 +1895,34 @@ function renderSum() {
     else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "아직 불러오는 중이거나 결과가 없어요."; it.append(e); }
     $("sumList").append(it);
   });
+  $("sumList").append(pqSum());
+}
+// 종합 판정 맨 밑: 종목 퀀트가 연금 자산(주간 브리핑 9개 ETF)을 분석한 결과 (pension_quant.json, 매주 일요일)
+let pqData = null;
+async function loadPq() {
+  const s = await tryJson("pension_quant.json");
+  pqData = s && !s.__perm && s.rows ? s : null;
+  if (document.body.dataset.view === "sum") renderSum();
+}
+function pqSum() {
+  const it = document.createElement("div"); it.className = "sumit"; it.dataset.src = "pq";
+  const rows = pqData ? pqData.rows : [];
+  it.innerHTML = `<button type="button" class="sumhd" data-nav="c-quant">📈 종목 퀀트 · 연금 자산 ${rows.length || ""}개 <span>봇으로 ›</span></button>`;
+  if (!rows.length) { it.insertAdjacentHTML("beforeend", '<div class="empty">아직 불러오는 중이거나 결과가 없어요. (매주 일요일 주간 브리핑 때 분석해요)</div>'); return it; }
+  const op = o => String(o || "").split("(")[0].trim();
+  const cls = o => /매수/.test(o) ? "pb" : /축소/.test(o) ? "ps" : /손절/.test(o) ? "px" : "ph";
+  const cnt = {}; rows.forEach(r => { const k = r.ok ? op(r.opinion) : "분석 안 됨"; cnt[k] = (cnt[k] || 0) + 1; });
+  const tw = rows.some(r => r.ok && r.tw != null);
+  const ORD = k => { const i = ["적극 매수", "분할 매수", "보유 관망", "비중 축소", "손절 및 대피"].findIndex(x => k.startsWith(x)); return i < 0 ? 9 : i; };
+  const nm = n => { const m = String(n).match(/^(KODEX|ACE|TIGER|1Q|RISE|SOL|PLUS|KBSTAR|HANARO)\s+(.*)$/); return m ? `<small class="u">${esc(m[1])}</small>${esc(m[2])}` : esc(n); };
+  const tr = rows.map(r => { const o = op(r.opinion), g = (String(r.gates || "").match(/(\d)\/4단계/) || [])[1];
+    return r.ok ? `<tr><td>${nm(r.name)}</td><td class="${cls(o)}"><b>${esc(o)}</b></td><td class="r">${g != null ? g : "—"}</td>${tw ? `<td class="r">${r.tw != null ? esc(r.tw) : "—"}</td>` : ""}</tr>`
+      : `<tr class="nh"><td>${nm(r.name)}</td><td colspan="${tw ? 3 : 2}" class="muted">${esc(r.why || "분석 안 됨")}</td></tr>`; }).join("");
+  const t = pqData.updated || "";
+  it.insertAdjacentHTML("beforeend", `<div class="today pqtoday"><div class="th">📌 ${Object.entries(cnt).sort((a, b) => ORD(a[0]) - ORD(b[0])).map(([k, v]) => `<span style="white-space:nowrap">${esc(k)} ${v}</span>`).join(" · ")}</div>
+    <table class="rbt pqt"><tr><th>자산</th><th>의견</th><th class="r">주봉 관문<small class="u">(단계/4)</small></th>${tw ? '<th class="r">권장 비중<small class="u">(%)</small></th>' : ""}</tr>${tr}</table>
+    <div class="mwp">${esc(t)} KST 분석 · 매주 일요일 주간 브리핑 때 새로 분석해요.${tw ? "" : " 12/21 바뀐 의견 규칙(1:2:6) 전 결과라, 다음 일요일 분석부터 새 규칙과 권장 비중이 나와요."}</div></div>`);
+  return it;
 }
 new MutationObserver(() => { if (document.body.dataset.view === "sum") { clearTimeout(sumTimer); sumTimer = setTimeout(renderSum, 300); } })
   .observe($("app"), {childList: true, subtree: true, characterData: true});
