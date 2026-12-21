@@ -889,6 +889,13 @@ document.addEventListener("click", e => {
   const keys = Object.keys(all).filter(x => all[x] !== undefined).slice(-30), kept = {}; keys.forEach(x => kept[x] = all[x]);
   store.set("frsel", kept); box.innerHTML = fracInner(F, k);
 });
+// 📐 1:2:6 매매법 한 줄(종목 퀀트): 지금 비중·의견 점수 반영·다음 매수/매도 종가
+function l126Html(L) {
+  if (!L) return "";
+  const one = (a, up) => a && a[0] ? `${up ? "🟢" : "🔴"} ${esc(a[0].what)} ${esc(a[0].px)}${up ? "↑" : "↓"}(${a[0].pct > 0 ? "+" : ""}${esc(a[0].pct)}%)` : "";
+  const nx = [one(L.buy, 1), one(L.sell, 0)].filter(Boolean).join(" · ");
+  return `<p style="margin:4px 0">📐 <b>1:2:6 매매법</b> 비중 <b>${esc(L.w)}%</b> (${esc(L.pos)}) · 의견 점수 ${L.adj > 0 ? "+" : ""}${esc(L.adj)}${nx ? `<br><span class="muted">다음 ${nx}</span>` : ""}</p>`;
+}
 function showQuant(t) {
   const box = $("quantBody");
   const h = t ? quantHist.find(x => x.input === t || x.sym === t) : quantHist[0];
@@ -898,6 +905,7 @@ function showQuant(t) {
   box.innerHTML = sumBox(`📈 ${esc(h.name)} (${esc(h.sym)}) · ${esc(h.price)}`,
     `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
      <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>
+     ${l126Html(h.l126)}
      ${fracHtml(h)}
      ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}
      ${h.pattern_svg ? `<div class="psvg">${h.pattern_svg}</div>` : ""}
@@ -1440,6 +1448,10 @@ const HELP = {
     <h4>1. 무엇을 살지: 좋은 종목·ETF만</h4>
     <ul><li>바닥 매집 검증에서 좋은 자산(삼성, 애플)은 1년 뒤 94~100% 올랐어요. 반면 카카오, 인텔은 실패했어요. 봇 신호는 <b>"좋은 종목을 싸게 살 때"</b>만 믿을 수 있어요.</li>
     <li>같은 신호면 ETF가 유리해요. 국내 ETF는 거래세가 없어서 비용이 개별주의 3분의 1 이하예요.</li></ul>
+    <h4>📐 1:2:6 매매법 (12/21~, 의견 점수에 반영)</h4>
+    <ul><li>종목마다 루이스 님 매매법 단계를 계산해요. 매수 RSI 10%·MACD 20%·구름 아랫선 30%·구름 돌파 40%, 매도 RSI 10%·MACD 40%·구름 윗선 30%·아랫선 나머지.</li>
+    <li><b>비중 60% 이상(구름에 올라탐) +1점, 0%(전부 팜) −1점</b>, 10~30%는 0점으로 의견 점수에 더해요.</li>
+    <li>다음에 사고팔 종가(RSI·MACD가 시그널과 만나는 값, 내일 구름 선)를 같이 보여 줘요.</li></ul>
     <h4>2. 언제 살지: 세 가지가 겹칠 때</h4>
     <ul><li><b>주봉 관문 2단계 이상</b>: 60주선 위예요. 지수에서는 이 방식이 대체로 이겼어요.</li>
     <li><b>이동평균선 분석 "눌림목"</b> 또는 최종 의견 <b>"분할 매수"</b>: 큰 흐름은 위인데 잠깐 쉬는 자리예요.</li>
