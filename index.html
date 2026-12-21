@@ -261,7 +261,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .sumit{margin:0 0 16px}
 .sumhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:2px 2px 4px;background:none;border:0;color:var(--ink);font-size:17px;font-weight:900;text-align:left}
 .sumhd span{font-size:13px;color:#a5b4fc;font-weight:700;white-space:nowrap}
-.sumit .today{margin-top:0}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
+.sumit .today{margin-top:0}.sumx{border-top:1px solid #5a4a14;margin-top:10px;padding-top:8px}.sumx .mwh{font-size:14px;color:#fde68a;font-weight:800;margin-bottom:4px}.sumx .mwh small{color:var(--muted);font-weight:400}.sumx .kpis{margin:4px 0 0}.sumx .rb{margin:0}.sumx .rbt td,.sumx .rbt th{border-bottom-color:#2a2410}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
 .sumit[data-src=c-lt] .rbt td:first-child,.sumit[data-src=c-lt] .rbt th:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}
 .sumit[data-src=c-lt] .rbt th.r{white-space:normal;word-break:keep-all}
 </style>
@@ -1867,6 +1867,13 @@ async function start() {
 }
 // ── 시작 화면 · 봇 하나씩 보기 · 종합 판정 (주소 #뒤로 화면을 정해서 휴대폰 '뒤로' 버튼도 돼요)
 const VIEWS = {"c-set": ["c-runs", "c-set", "bizBtn"]};
+// 종합 판정에서 황금 박스 아래에 더 붙이는 것 (봇 화면에 이미 있는 값을 그대로 복사)
+const SUM_EXTRA = {
+  "c-pension": [["⚖️ 비중 조정 <small>(현재 → 추천)</small>", "#pensionBody .rb"]],
+  "c-preclose": [["📊 누적 적중률 · 누적 수익률", "#preKpi"]],
+  "c-paper": [["📊 누적 현황 · 단계별 적중률", "#paperBody .sum table"]],
+  "c-usfc": [["📊 누적 적중률", "#usfcBody .sum table"]]
+};
 const SUM_IDS = ["c-macro", "c-lt", "c-pension", "c-btc", "c-preclose", "c-paper", "c-usfc"];
 let fromHome = false, sumTimer = null;
 function renderSum() {
@@ -1878,7 +1885,10 @@ function renderSum() {
     const hd = document.createElement("button"); hd.type = "button"; hd.className = "sumhd"; hd.dataset.nav = id;
     hd.innerHTML = `${esc(name)} <span>봇으로 ›</span>`; it.append(hd);
     const box = [...card.querySelectorAll(".today")].find(b => b.textContent.trim());
-    if (box) { const c = box.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
+    if (box) { const c = box.cloneNode(true); c.removeAttribute("id");
+      (SUM_EXTRA[id] || []).forEach(([hd, sel]) => { const src = card.querySelector(sel); if (!src || !src.textContent.trim()) return;
+        const w = document.createElement("div"); w.className = "mw sumx"; w.innerHTML = `<div class="mwh">${hd}</div>`; w.append(src.cloneNode(true)); c.append(w); });
+      c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
     else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "아직 불러오는 중이거나 결과가 없어요."; it.append(e); }
     $("sumList").append(it);
   });
