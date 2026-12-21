@@ -1036,13 +1036,15 @@ function paperKpi(s) {
 function comboPlanFallback(cs) {      // 봇이 plan을 남기기 전 기록용 대체 계산
   const day = cs.last_decision, rows = [], p = cs.position;
   if (!day) return null;
-  if (p) rows.push(p.date === day ? {code: "069500", name: "KODEX 200", act: "매수", size: p.half ? "예산 절반" : "예산 전액", note: "최대 10거래일 보유"}
-                                  : {code: "069500", name: "KODEX 200", act: "홀딩", size: p.half ? "예산 절반" : "예산 전액", note: `보유 ${p.days || 0}/10거래일`});
-  if ((cs.inverse || []).some(i => i.date === day)) rows.push({code: "114800", name: "KODEX 인버스", act: "매수", size: "예산 50%", note: "내일 15시 판정 때 매도"});
+  const sz = p ? `예산 ${Math.round((p.w ?? 1) * (p.frac ?? (p.half ? .5 : 1)) * 100)}%` : "", inv = (cs.inverse || []).find(i => i.date === day);
+  if (p) rows.push(p.date === day ? {code: "069500", name: "KODEX 200", act: "매수", size: sz, note: p.oneday ? "하루 보유" : "최대 10거래일 보유"}
+                                  : {code: "069500", name: "KODEX 200", act: "홀딩", size: sz, note: `보유 ${p.days || 0}/10거래일`});
+  if (inv) rows.push({code: "114800", name: "KODEX 인버스", act: "매수", size: `예산 ${Math.round((inv.w ?? .5) * 100)}%`, note: "내일 15시 판정 때 매도"});
   return {date: day, rows};
 }
-// C3 매수 기준 한 줄 (봇이 남긴 그날 기준 — 금요일·휴장 전날은 ±5로 강화)
-function thTxt(th) {
+// C3 매수 기준 한 줄: 12/22부터 봇이 남긴 점수별 비중 문구(rule), 그 전 기록은 국면별 문턱(thresholds)
+function thTxt(th, rule) {
+  if (rule) return `기준: ${esc(rule)}<br>`;
   th = th || {up: 2, mixed: 3, down: 2};
   return `기준: 상승 +${th.up} · 혼조 ±${th.mixed} · 하락 −${th.down}${th.mixed >= 5 ? " (휴장 전날 강화)" : ""}<br>`;
 }
@@ -1068,7 +1070,7 @@ async function loadPreToday(s) {
       <span class="nt">${esc(r.code)} · ${esc(r.note)}${ordTxt(r.code) ? " · " + esc(ordTxt(r.code)) : ""}</span></div>`).join("")
     : `<div class="tr"><span class="act none">관망</span><span class="nm">오늘 매매 없음</span><span class="nt">KODEX 200·KODEX 인버스 둘 다 0주</span></div>`;
   box.innerHTML = `<div class="th">🛒 ${isToday ? "오늘" : md} 할 매매 · ${md} ${esc(lv.date === plan.date ? lv.time || "" : "")} 통합 판정(C3)</div>${rows}
-    <div class="ft">${isToday ? "" : "⏳ 오늘 판정은 평일 15:05에 자동으로 나와요. 위는 지난 판정이에요.<br>"}${thTxt(lv.date === plan.date ? lv.thresholds : null)}자동 주문(모의)이 이대로 15시쯤 시장가로 주문해요. 아래 '장 마감 점수'는 참고용 단독 판정이에요.</div>`;
+    <div class="ft">${isToday ? "" : "⏳ 오늘 판정은 평일 15:05에 자동으로 나와요. 위는 지난 판정이에요.<br>"}${thTxt(lv.date === plan.date ? lv.thresholds : null, lv.date === plan.date ? lv.rule : null)}자동 주문(모의)이 이대로 15시쯤 시장가로 주문해요. 아래 '장 마감 점수'는 참고용 단독 판정이에요.</div>`;
 }
 // 🧪 마감 전 판정 + 알람 그림자 기록(preclose_record.json shadow) — 실제 자동매매와 무관
 async function loadPreShadow() {
@@ -1118,13 +1120,13 @@ function preopenKeyFallback(ol, cs) {
   const k = {date: r.date, time: r.time, late: !!r.late, score: total, wind: total >= 4 ? "순풍" : total <= -4 ? "역풍" : "혼조", gap: r.gap || null};
   if (p) {
     const stop = +p.stop, t1 = +p.t1;
-    Object.assign(k, {hold: "KODEX 200 롱" + (p.half ? " (절반 익절 후)" : ""), note: `${p.date || ""} 진입 · ${p.days || 0}/10거래일`});
+    Object.assign(k, {hold: `KODEX 200 롱 ${Math.round((p.w ?? 1) * (p.frac ?? 1) * 100)}%` + (p.half ? " (절반 익절 후)" : ""), note: `${p.date || ""} 진입 · ${p.oneday ? "하루 보유" : (p.days || 0) + "/10거래일"}`});
     if (total <= -4) Object.assign(k, {act: "시가 확인", cls: "stop", line: `시가가 ${won(stop)}원 이하로 시작할 때만 규칙대로 청산해요. 그 위면 그대로 보유.`});
     else if (total >= 4 && !p.half && t1 / +p.entry - 1 < 0.012) Object.assign(k, {act: "익절 확인", cls: "sell", line: `시가가 ${won(t1)}원 위에서 시작하면 절반 익절 후 본전 스탑이에요.`});
     else Object.assign(k, {act: "보유 유지", cls: "hold", line: `아침에 따로 팔지 않아요. ${p.half ? "본전 스탑" : "손절"} ${won(stop)}원 · 1차 목표 ${won(t1)}원 닿을 때만 규칙대로.`});
   } else if (inv) {
     const e = +inv.entry, tp = etfTick(e * 0.99), sl = etfTick(e * (1 + (+inv.sl || 0.012)));
-    Object.assign(k, {hold: "KODEX 인버스 50%", note: `${inv.date || ""} 진입 · 하루 보유 · KODEX 200 ${won(e)}원 기준`});
+    Object.assign(k, {hold: `KODEX 인버스 ${Math.round((inv.w ?? .5) * 100)}%`, note: `${inv.date || ""} 진입 · 하루 보유 · KODEX 200 ${won(e)}원 기준`});
     if (total >= 4) Object.assign(k, {act: "익절 확인", cls: "sell", line: `KODEX 200 시가가 ${won(tp)}원 아래면 절반 익절 (−1.8% 아래면 전량).`});
     else if (total <= -4) Object.assign(k, {act: "손절 확인", cls: "stop", line: `KODEX 200 시가가 ${won(sl)}원 위에서 시작하면 손절. 아니면 기준가 걸어 두고 종가 정리.`});
     else Object.assign(k, {act: "기준가 유지", cls: "hold", line: `익절 ${won(tp)}원 · 손절 ${won(sl)}원 걸어 두고, 안 닿으면 종가에 정리.`});
@@ -1571,10 +1573,16 @@ HELP.btc = `<h3>📖 비트코인 투자분석 봇</h3>
   <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>매주 남긴 의견을 실제 비트코인 가격과 맞춰 봐요. 종합 의견(매수=오름, 축소=내림)은 <b>3개월 뒤</b>, 퀀트 의견은 <b>1개월 뒤</b> 방향으로 채점해요. 결론은 2027-12-01 연간 점검 때 내요.</p>`;
 HELP.preclose = `<h3>📖 KOSPI 마감 전 선매수 판정 봇</h3>
   <p>장 마감 전(14:45~15:20)에 <b>오늘 종가에 사서 내일 팔면 유리할지</b>를 점수(−10~+10)로 판정해요.</p>
-  <h4>🛒 오늘 할 매매 (카드 맨 위 금색 상자)</h4><p>자동 주문(모의)이 실제로 따르는 <b>통합 판정(C3)</b> 결과예요. 종목은 KODEX 200(069500) 또는 KODEX 인버스(114800), 행동은 <b>매수·홀딩·절반 매도·매도·관망</b>, 크기는 롱 = 예산 전액(절반 축소 뒤엔 절반), 인버스 = 예산 50%(다음 날 15시 판정 때 매도). 주문이 나가면 주식 수와 ✅도 함께 보여요.</p>
+  <h4>🛒 오늘 할 매매 (카드 맨 위 금색 상자)</h4><p>자동 주문(모의)이 실제로 따르는 <b>통합 판정(C3)</b> 결과예요. 종목은 KODEX 200(069500) 또는 KODEX 인버스(114800), 행동은 <b>매수·추가 매수·홀딩·일부/절반 매도·매도·관망</b>, 크기는 국면과 점수에 따라 KODEX 200 = 예산 25·50·100%, 인버스 = 예산 25·50%(다음 날 15시 판정 때 매도). 주문이 나가면 주식 수와 ✅도 함께 보여요.</p>
   <h4>무엇을 보나</h4><ul><li>글로벌(나스닥 선물·환율), 수급(현물·비차익 프로그램·외국인 선물), 차트·베이시스, 아시아 반도체</li></ul>
   <h4>판정</h4><ul><li><b>+3점 이상</b>: 매수 쪽 · <b>−3점 이하</b>: 하락 쪽 · 그 사이: 관망</li><li><b>VKOSPI 50 이상</b>이면 점수와 상관없이 <b>전면 관망</b>(극단적 변동성)</li>
-  <li>통합 판정(C3): 국면별 문턱(<b>상승 +2점 이상 · 혼조 +3점 이상/−3점 이하 · 하락 −2점 이하</b>, 금요일·휴장 전날은 ±5점)으로 KODEX 200 롱(최대 10일) 또는 인버스 1X 50%(하루) — <b>모의만</b></li></ul>
+  <li>통합 판정(C3, 국면·점수별 비중) — <b>모의만</b>. 금요일·휴장 전날 새 매수는 ±5점부터. 인버스와 하락 국면의 KODEX 200은 하루 보유, 그 밖의 KODEX 200은 최대 10거래일. KODEX 200을 든 동안엔 인버스를 새로 사지 않고, −4점 이하면 절반을 팔아요.</li></ul>
+  <table class="rbt nums"><tr><th>점수</th><th class="r">상승<small class="u">(%)</small></th><th class="r">혼조<small class="u">(%)</small></th><th class="r">하락<small class="u">(%)</small></th></tr>
+    <tr><td>+3 이상<br><span class="muted">KODEX 200</span></td><td class="r">100</td><td class="r">100</td><td class="r">50</td></tr>
+    <tr><td>+1~+2<br><span class="muted">KODEX 200</span></td><td class="r">100</td><td class="r">50</td><td class="r">25</td></tr>
+    <tr><td>0</td><td class="r">관망</td><td class="r">관망</td><td class="r">관망</td></tr>
+    <tr><td>−1~−2<br><span class="muted">인버스</span></td><td class="r">관망</td><td class="r">25</td><td class="r">25</td></tr>
+    <tr><td>−3 이하<br><span class="muted">인버스</span></td><td class="r">25</td><td class="r">50</td><td class="r">50</td></tr></table>
   <h4>쓰는 법</h4><ul><li>예약 실행이 자주 늦어서 <b>평일 15:00 알람 → 이 버튼</b>을 누르면 그날 판정이 돼요(14:30~14:44는 잠금).</li><li>다음 날 09:35에 <b>09:30 기준 채점</b>이 오고, 위 숫자 칸에 누적 적중률이 쌓여요.</li><li><b>🧪 알람 그림자</b>: 마감 전 판정에 코스피 알람 4개(전날 장 마감 뒤 값)를 겹쳐 봐요. A = 판정 + 이고 알람 매수 쪽 3개 이상이면 KODEX 200 100%, B = A에 더해 판정 − 이고 알람 매수 쪽 1개 이하면 인버스 50%. 15:10 → 다음 날 시가, 비용 0.1% 빼고 복리로 쌓아요. 검증(2024-08~2026-12): A 누적 +23.6%(최대 낙폭 −16.8%), B +15.7%, 판정 그대로 롱 100/인버스 50은 −24.2%. 실제 자동매매는 안 바꿔요(2027-12-01 점검).</li><li><b>📊 KOSPI 선매수 판정실적</b>: 점수 부호대로 적은 ETF(−면 KODEX 인버스, 0이면 pass, +면 KODEX 200)의 15:10 가격 → 다음 날 시가 증감율을 매일 쌓는 기록표예요. 새 창으로 열려요. 검증·매매 규칙과는 따로예요.</li></ul>
   <h4>검증 결과</h4><p>점수만으로는 동전 던지기 수준, 현물 수급·비차익을 넣으면 하락 판정이 27% → 39%로 좋아졌어요. <b>실제 돈은 넣지 않고 1년 기록</b>으로 확인 중이에요.</p>`;
 HELP.preopen = `<h3>📖 개장전 매매 전략 봇</h3>
