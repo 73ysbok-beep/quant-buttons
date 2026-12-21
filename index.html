@@ -74,7 +74,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.kpis:empty{display:none}
-.alarmbox{border:2px solid #475569;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.alarmbox:empty{display:none}.alarmbox.on{border-color:#ef4444;background:#1f0a0a}.alarmbox .ah{font-size:15px;font-weight:900}.alarmbox.on .ah{color:#fca5a5}.alarmbox .as{font-size:13px;color:var(--muted);margin-top:2px}.alarmbox table{margin-top:6px}.alarmbox .chg{color:#fca5a5;font-weight:900}.alarmbox .sc{font-weight:900}.alarmbox .sc.p{color:#4ade80}.alarmbox .sc.m{color:#f87171}.alarmbox .dl{font-size:12px;color:var(--muted)}.alarmbox tr:has(+ tr.sprow) td{border-bottom:0;padding-bottom:0}.alarmbox tr.sprow td{padding:0 0 6px}.alarmbox .nx{font-size:14px;padding:2px 0 2px}.alarmbox tr.sprow svg{width:100%;height:auto;display:block}.atr{margin-top:8px}.atr svg{width:100%;height:auto;display:block}.atr .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:2px}.atr .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.alarmbox{border:2px solid #475569;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.alarmbox:empty{display:none}.alarmbox.on{border-color:#ef4444;background:#1f0a0a}.alarmbox .ah{font-size:15px;font-weight:900}.alarmbox.on .ah{color:#fca5a5}.alarmbox .as{font-size:13px;color:var(--muted);margin-top:2px}.alarmbox table{margin-top:6px}.alarmbox .chg{color:#fca5a5;font-weight:900}.alarmbox .sc{font-weight:900}.alarmbox .sc.p{color:#4ade80}.alarmbox .sc.m{color:#f87171}.alarmbox .dl{font-size:12px;color:var(--muted)}.alarmbox tr:has(+ tr.sprow) td{border-bottom:0;padding-bottom:0}.alarmbox tr.sprow td{padding:0 0 6px}.expwin:empty{display:none}.expwin{border:2px solid #d28e05;border-radius:12px;padding:8px 12px;margin:4px 0 10px;background:#1c1606}.expwin .eh{font-size:15px;font-weight:900;color:#fde68a}.expwin .es{font-size:13px;color:var(--muted);margin-top:2px}.expwin .chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}.expwin .chip{font-size:13px;border:1px solid #3a2f10;border-radius:8px;padding:2px 6px;font-variant-numeric:tabular-nums}.expwin .chip b.p{color:#4ade80}.expwin .chip b.m{color:#f87171}.alarmbox .nx{font-size:14px;padding:2px 0 2px}.alarmbox tr.sprow svg{width:100%;height:auto;display:block}.atr{margin-top:8px}.atr svg{width:100%;height:auto;display:block}.atr .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:2px}.atr .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .today{background:#1a1505;border:2px solid #d4a72c;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.today:empty{display:none}
 .today .th{font-size:13.5px;color:#fde68a;font-weight:700}.today .tr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .today .act{padding:3px 10px;border-radius:8px;font-weight:900;font-size:17px;color:#0b0f14;white-space:nowrap}
@@ -278,6 +278,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 
   <div class="card" id="c-lt">
     <h2><span class="ttl">코스피 장기 예측</span> <span class="badge" id="b-lt">확인 중</span></h2>
+    <div class="expwin" id="ltExpWin"></div>
     <button class="gold toprun" id="btn-lt">코스피 장기 예측</button>
     <div class="today" id="ltToday"></div>
     <div class="alarmbox" id="ltAlarm"></div>
@@ -1036,6 +1037,15 @@ async function loadPreopen() {
 // ── 🚨 코스피 알람 신호 4개 (alarm_state.json · 알림 전용, 비중 자동 변경 없음)
 async function loadAlarm() {
   const box = $("ltAlarm"), s = await tryJson("alarm_state.json");
+  // 외국인 선물 판정 기간(판정일 ~ 만기 전날)에만: 매일 강도(참고용) — 카드 맨 위
+  const ew = $("ltExpWin"), W = s && !s.__perm && s.sig && s.sig.EXP && s.sig.EXP.window, L = s && s.sig && s.sig.EXP && s.sig.EXP.last;
+  if (W && W.days && W.days.length && daysUntil(W.expiry) > 0) {
+    const sg = x => (x > 0 ? "+" : "") + x, m2 = d => esc(d.slice(5).replace("-", "/"));
+    const j0 = W.days[0].score, now = W.days[W.days.length - 1].score;
+    ew.innerHTML = `<div class="eh">📅 외국인 선물 판정 기간 · 만기 ${m2(W.expiry)}</div>
+      <div class="es">판정일 ${m2(W.judge)}: ${esc((L && L.verdict) || "")} · 강도 ${sg(j0)} → 오늘 ${sg(now)} (${now > j0 ? "▲" + (now - j0) : now < j0 ? "▼" + (j0 - now) : "같음"}) · 판정은 판정일 값 그대로, 매일 점수는 참고용</div>
+      <div class="chips">${W.days.map(d => `<span class="chip">${m2(d.date)} <b class="${d.score > 0 ? "p" : d.score < 0 ? "m" : ""}">${sg(d.score)}</b></span>`).join("")}</div>`;
+  } else ew.innerHTML = "";
   if (!s || s.__perm) { box.className = "alarmbox"; box.innerHTML = s ? "" : '<div class="ah">🔔 알람 신호</div><div class="as">아직 기록이 없어요. 평일 16:40에 첫 계산이 나와요.</div>'; return; }
   const K = ["R126", "RSI", "VIX", "EXP"], N = s.names || {}, G = s.sig || {}, a = s.alert;
   const SD = {buy: "🟢 매수 쪽", sell: "🔴 매도 쪽"}, md = d => d ? esc(d.slice(5).replace("-", "/")) : "—";
@@ -1450,7 +1460,7 @@ HELP.lt = `<h3>📖 코스피 장기 예측 봇</h3>
   <li><b>126</b>: 126 점수(−2~+2)×3 + 코스피가 60일선보다 2.5% 위/아래일 때마다 ±1(최대 ±4)</li>
   <li><b>RSI</b>: 지금 쪽(매수 +5, 매도 −5) + (주봉 RSI−50)÷4(최대 ±5). 매도 쪽이어도 RSI가 오르면 −10에서 0 쪽으로 올라와요.</li>
   <li><b>VIX</b>: VIX의 1년 중 위치 0% → −10, 50% → 0, 100% → +10 (공포가 클수록 매수 쪽)</li>
-  <li><b>외국인 선물</b>: 판정일(만기 10거래일 전)에 한 번만 20일 누적 ÷ 1년 표준편차 × 4로 계산하고 다음 판정일까지 그대로 둬요. 그래프 대신 다음 만기일·판정일과 지난 판정(매수 쪽이 좋습니다 / 매도 쪽이 좋습니다 / 직전과 같으면 현재 상태 홀딩)을 보여 줘요.</li></ul>
+  <li><b>외국인 선물</b>: 판정일(만기 10거래일 전)에 한 번만 20일 누적 ÷ 1년 표준편차 × 4로 계산하고 다음 판정일까지 그대로 둬요. 그래프 대신 다음 만기일·판정일과 지난 판정(매수 쪽이 좋습니다 / 매도 쪽이 좋습니다 / 직전과 같으면 현재 상태 홀딩)을 보여 줘요. 판정일부터 만기 전날까지는 카드 맨 위 📅 칸에 매일 강도를 보여 줘요(참고용, 판정은 바뀌지 않음). 기간이 끝나면 칸이 사라져요.</li></ul>
   <p class="muted">지난 5년 주별 값 점검: 점수 부호와 매수/매도 쪽이 같은 비율 126 86% · RSI 95% · VIX 82%. ±10에 붙은 주 126 17% · RSI 24% · VIX 9%.</p>
   <p class="muted">검증: '효과 없음'이던 검증들을 매수 신호~매도 신호 구간 수익으로 다시 채점(2004~14로 고르고 2015~26 확인). 같은 횟수·길이로 무작위 날짜에 사고판 1,000번보다 88~95% 나았어요. 개별 종목엔 꾸준히 통하지 않아 코스피 전체에만 써요.</p>`;
 HELP.plan = `<h3>📖 검증 일정표</h3>
