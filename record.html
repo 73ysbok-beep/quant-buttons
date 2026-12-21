@@ -23,7 +23,7 @@ th small{display:block;font-weight:500;font-size:.9em;opacity:.85}
 td{padding:7px 3px;border-bottom:1px solid #1f2937;text-align:right;font-size:15.5px;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 td.d{font-size:14px;color:#cbd5e1}td.k{text-align:center;font-size:13px;line-height:1.2;white-space:normal}th.k{text-align:center}
-td.ch{font-size:14px}td.ch i{font-style:normal;color:var(--muted);font-size:12px;display:block}
+td.sh{font-size:12.5px;line-height:1.35;white-space:nowrap}td.ch{font-size:14px}td.ch i{font-style:normal;color:var(--muted);font-size:12px;display:block}
 .up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--muted)}
 .tag{display:inline-block;border-radius:6px;padding:1px 5px;font-size:12px}
 .t-l{background:#3b0d0d;color:#fca5a5}.t-i{background:#0c2340;color:#93c5fd}.t-p{background:#1f2937;color:#94a3b8}
@@ -65,7 +65,7 @@ async function load() {
 }
 
 function render(d) {
-  const rows = (d.rows || []).slice().reverse(), s = d.summary || {};
+  const rows = (d.rows || []).slice().reverse(), s = d.summary || {}, S = d.shadow && d.shadow.start ? d.shadow : null;
   $("upd").textContent = `기록 ${rows.length}일 · 업데이트 ${d.updated || "—"}`;
   const done = rows.filter(x => x.ret_pct != null);
   const win = done.length ? Math.round(done.filter(x => x.ret_pct > 0).length / done.length * 100) : null;
@@ -74,7 +74,8 @@ function render(d) {
   const k = (lab, v, u, c) => `<div class="kpi"><span>${lab}</span><b class="${c || ""}">${v}${v === "—" ? "" : `<small style="font-size:.6em">${u}</small>`}</b></div>`;
   $("kpis").innerHTML = k("플러스 비율", win == null ? "—" : win, "%", "") +
     k("평균 증감율", avg == null ? "—" : pc(avg), "%", cls(avg)) +
-    k("단순 합계", sum == null ? "—" : pc(sum), "%", cls(sum));
+    k("단순 합계", sum == null ? "—" : pc(sum), "%", cls(sum)) +
+    (S ? k("그림자 A 누적", pc(S.A.cum), "%", cls(S.A.cum)) + k("그림자 B 누적", pc(S.B.cum), "%", cls(S.B.cum)) : "");
   if (!rows.length) { $("body").innerHTML = '<p class="mu" style="padding:8px 4px">아직 기록이 없어요.</p>'; return; }
   const tr = rows.map(x => {
     const day = `${x.date.slice(5).replace("-", ".")}<span class="mu">(${WD[new Date(x.date + "T12:00:00Z").getUTCDay()]})</span>`;
@@ -84,9 +85,12 @@ function render(d) {
       : x.score === 0 ? '<span class="tag t-p">pass</span>' : '<span class="mu">—</span>';
     const ret = x.ret_pct != null ? `<span class="${cls(x.ret_pct)}">${pc(x.ret_pct)}</span>`
       : (x.code ? '<span class="mu" style="font-size:12.5px">대기</span>' : '<span class="mu">—</span>');
-    return `<tr><td class="d">${day}</td><td class="${cls(x.score)}"><b>${sg(x.score)}</b></td><td class="ch">${ch}</td><td class="k">${tag}</td><td>${ret}</td><td class="${cls(x.preopen)}">${sg(x.preopen)}</td></tr>`;
+    const shw = (w, v) => !w ? '<span class="mu">쉼</span>' : v == null ? '<span class="mu">대기</span>' : `<span class="${cls(v)}">${pc(v)}</span>`;
+    const sh = x.alarm_nb == null ? '<span class="mu">—</span>' : `${x.alarm_nb}개<br>A ${shw(x.shA_w, x.shA)}<br>B ${shw(x.shB_w, x.shB)}`;
+    return `<tr><td class="d">${day}</td><td class="${cls(x.score)}"><b>${sg(x.score)}</b></td><td class="ch">${ch}</td><td class="k">${tag}</td><td>${ret}</td><td class="${cls(x.preopen)}">${sg(x.preopen)}</td><td class="sh">${sh}</td></tr>`;
   }).join("");
-  $("body").innerHTML = `<table><tr><th>날짜</th><th>마감전<br>판정점수<small>(점)</small></th><th>1시→3시<br>점수 변화<small>(점)</small></th><th class="k">매수<br>종목</th><th>증감율<small>(%)</small></th><th>다음날<br>개장전<small>(점)</small></th></tr>${tr}</table>`;
+  $("body").innerHTML = `<table><tr><th>날짜</th><th>마감전<br>판정점수<small>(점)</small></th><th>1시→3시<br>점수 변화<small>(점)</small></th><th class="k">매수<br>종목</th><th>증감율<small>(%)</small></th><th>다음날<br>개장전<small>(점)</small></th><th>알람<br>그림자<small>(%)</small></th></tr>${tr}</table>
+    ${S ? `<p class="mu" style="padding:8px 4px;font-size:13px">🧪 알람 그림자 = 전날 장 마감 뒤 알람 매수 쪽 개수. A: 판정 +·알람 3개↑면 KODEX 200 100% · B: A + 판정 −·알람 1개↓면 인버스 50% · '쉼'은 그날 안 삼. 비용 0.1%×비중 뺀 값.</p>` : ""}`;
 }
 load().catch(e => { $("upd").textContent = ""; $("body").innerHTML = `<p class="err">불러오지 못했어요: ${esc(e.message)}</p>`; });
 </script>
