@@ -74,7 +74,7 @@ button.btc{background:#d97706}button.slate2{background:#1e293b}
 .plan td:first-child{width:58%}.plan .sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .pbar{height:6px;background:#1f2937;border-radius:4px;margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#d4a72c)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.kpis:empty{display:none}
-.alarmbox{border:2px solid #475569;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.alarmbox:empty{display:none}.alarmbox.on{border-color:#ef4444;background:#1f0a0a}.alarmbox .ah{font-size:15px;font-weight:900}.alarmbox.on .ah{color:#fca5a5}.alarmbox .as{font-size:13px;color:var(--muted);margin-top:2px}.alarmbox table{margin-top:6px}.alarmbox .chg{color:#fca5a5;font-weight:900}
+.alarmbox{border:2px solid #475569;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.alarmbox:empty{display:none}.alarmbox.on{border-color:#ef4444;background:#1f0a0a}.alarmbox .ah{font-size:15px;font-weight:900}.alarmbox.on .ah{color:#fca5a5}.alarmbox .as{font-size:13px;color:var(--muted);margin-top:2px}.alarmbox table{margin-top:6px}.alarmbox .chg{color:#fca5a5;font-weight:900}.alarmbox .sc{font-weight:900}.alarmbox .sc.p{color:#4ade80}.alarmbox .sc.m{color:#f87171}.alarmbox .dl{font-size:12px;color:var(--muted)}.atr{margin-top:8px}.atr svg{width:100%;height:auto;display:block}.atr .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:2px}.atr .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .today{background:#1a1505;border:2px solid #d4a72c;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.today:empty{display:none}
 .today .th{font-size:13.5px;color:#fde68a;font-weight:700}.today .tr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .today .act{padding:3px 10px;border-radius:8px;font-weight:900;font-size:17px;color:#0b0f14;white-space:nowrap}
@@ -1044,13 +1044,38 @@ async function loadAlarm() {
   const head = recent
     ? `<div class="ah">🚨 알람 신호 — 비중 조정 판정 필요</div><div class="as">${md(a.date)} ${a.keys.map(k => esc(N[k] || k) + " → " + (SD[(a.states || {})[k]] || "")).join(", ")}</div>`
     : `<div class="ah">🔔 알람 신호 · 최근 5일 변화 없음</div><div class="as">매도 쪽 ${esc(s.sells ?? 0)}/4 · ${a && a.date ? "마지막 변화 " + md(a.date) : "변화 기록 없음"} · ${esc((s.updated || "").slice(5))} 기준</div>`;
-  const SN = {RSI: "주봉 RSI 다이버전스"};
+  const SN = {RSI: "주봉 RSI 다이버전스"}, T = s.trend || {}, TD = T.dates || [];
+  const scv = (k, back = 0) => { const v = (T[k] || [])[(T[k] || []).length - 1 - back]; return v == null ? null : v; };
+  const scCell = k => { const v = scv(k), p = scv(k, 1); if (v == null) return "—";
+    const d = p == null ? "" : v > p ? `<br><span class="dl">▲${v - p} 지난주</span>` : v < p ? `<br><span class="dl">▼${p - v} 지난주</span>` : `<br><span class="dl">= 지난주</span>`;
+    return `<span class="sc ${v > 0 ? "p" : v < 0 ? "m" : ""}">${v > 0 ? "+" : ""}${v}</span>${d}`; };
   const rows = K.map(k => { const g = G[k] || {}, ch = recent && a.keys.includes(k);
-    return `<tr><td>${esc(SN[k] || N[k] || k)}</td><td class="r${ch ? " chg" : ""}">${SD[g.state] || "❔ 자료 없음"}${g.stale ? "<br><small class='muted'>지난 값</small>" : ""}</td><td class="r">${md(g.since)}</td></tr>`; }).join("");
+    return `<tr><td>${esc(SN[k] || N[k] || k)}</td><td class="r${ch ? " chg" : ""}">${SD[g.state] || "❔ 자료 없음"}${g.stale ? "<br><small class='muted'>지난 값</small>" : ""}</td><td class="r">${scCell(k)}</td><td class="r">${md(g.since)}</td></tr>`; }).join("");
+  // 강도 점수 주별 추이(최근 13주) — 선 4개, 0선, 위 +10 매수 최강 · 아래 −10 매도 최강
+  const COL = {R126: "#338ced", RSI: "#e76624", VIX: "#00a888", EXP: "#d28e05"}, LB = {R126: "126", RSI: "RSI", VIX: "VIX", EXP: "외국인 선물"};
+  let chart = "";
+  if (TD.length >= 2) {
+    const W = 340, H = 130, L = 26, R = 30, Tp = 8, B = 18, n = TD.length;
+    const X = i => L + (W - L - R) * i / (n - 1), Y = v => Tp + (H - Tp - B) * (10 - v) / 20;
+    let g = [10, 5, 0, -5, -10].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#64748b" : "#1e293b"}" stroke-width="1"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${v > 0 ? "+" : ""}${v}</text>`).join("");
+    g += [0, Math.floor((n - 1) / 2), n - 1].map(i => `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(TD[i].slice(5).replace("-", "/"))}</text>`).join("");
+    const ends = [];
+    K.forEach(k => { const v = T[k] || []; let d = "", pts = "";
+      v.forEach((y, i) => { if (y == null) return; d += (d && v[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + "," + Y(y).toFixed(1);
+        pts += `<circle cx="${X(i)}" cy="${Y(y)}" r="7" fill="transparent"><title>${esc(LB[k])} ${esc(TD[i].slice(5).replace("-", "/"))}: ${y > 0 ? "+" : ""}${y}</title></circle>`; });
+      const li = v.length - 1;
+      if (v[li] != null) ends.push({k, y: Y(v[li]), v: v[li]});
+      g += `<path d="${d}" fill="none" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>${v[li] != null ? `<circle cx="${X(li)}" cy="${Y(v[li])}" r="3" fill="${COL[k]}" stroke="#0f172a" stroke-width="2"/>` : ""}${pts}`; });
+    ends.sort((p, q) => p.y - q.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11;
+    g += ends.map(e => `<text x="${W - R + 4}" y="${e.y + 4}" font-size="10" fill="#cbd5e1">${e.v > 0 ? "+" : ""}${e.v}</text>`).join("");
+    chart = `<div class="atr"><div class="as">강도 추이 (최근 ${n}주 · +10 매수 최강, −10 매도 최강)</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="알람 신호 강도 주별 추이">${g}</svg>
+      <div class="lg">${K.map(k => `<span><i style="background:${COL[k]}"></i>${esc(LB[k])}</span>`).join("")}</div></div>`;
+  }
+  const trTable = TD.length ? `<table class="rbt nums" style="margin-top:6px"><tr><th>주</th>${K.map(k => `<th class="r">${esc(LB[k])}</th>`).join("")}</tr>${TD.map((d, i) => `<tr><td>${esc(d.slice(5).replace("-", "/"))}</td>${K.map(k => { const v = (T[k] || [])[i]; return `<td class="r">${v == null ? "—" : (v > 0 ? "+" : "") + v}</td>`; }).join("")}</tr>`).reverse().join("")}</table>` : "";
   const det = K.map(k => { const g = G[k] || {};
-    return `<div style="padding:6px 0;border-bottom:1px solid var(--line,#232c38)"><b>${esc(N[k] || k)}</b>: ${esc(g.val || "")}<div class="muted" style="font-size:13px">기준 ${esc((s.rules || {})[k] || "")}<br>${esc((s.perf || {})[k] || "")}${(g.flips || []).length ? "<br>최근 바뀐 날: " + g.flips.slice(-4).map(f => md(f.date) + (f.state === "sell" ? " 매도" : " 매수")).join(" · ") : ""}</div></div>`; }).join("");
-  box.innerHTML = `${head}<table class="rbt nums"><tr><th>신호</th><th class="r">지금</th><th class="r">바뀐 날</th></tr>${rows}</table>
-    ${more(`${det}<p class="muted" style="font-size:14px">4개 중 하나라도 매수 쪽 ↔ 매도 쪽이 바뀌면 텔레그램으로 알려요. 비중은 자동으로 안 바꾸고, 알림이 뜨면 거시 단계·긴급 모드·복합 전조 신호와 함께 보고 직접 정해요. 코스피 전체에서만 통해서(개별 종목은 앞·뒤 11년 꾸준하지 않음) 코스피 비중 판단에만 써요.</p>`)}`;
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--line,#232c38)"><b>${esc(N[k] || k)}</b>: ${esc(g.val || "")}<div class="muted" style="font-size:13px">기준 ${esc((s.rules || {})[k] || "")}${(s.score_rule || {})[k] ? "<br>강도 " + esc(s.score_rule[k]) : ""}<br>${esc((s.perf || {})[k] || "")}${(g.flips || []).length ? "<br>최근 바뀐 날: " + g.flips.slice(-4).map(f => md(f.date) + (f.state === "sell" ? " 매도" : " 매수")).join(" · ") : ""}</div></div>`; }).join("");
+  box.innerHTML = `${head}<table class="rbt nums"><tr><th>신호</th><th class="r">지금</th><th class="r">강도</th><th class="r">바뀐 날</th></tr>${rows}</table>${chart}
+    ${more(`${det}<div class="as" style="margin-top:8px">강도 주별 값</div>${trTable}<p class="muted" style="font-size:14px">4개 중 하나라도 매수 쪽 ↔ 매도 쪽이 바뀌면 텔레그램으로 알려요. 비중은 자동으로 안 바꾸고, 알림이 뜨면 거시 단계·긴급 모드·복합 전조 신호와 함께 보고 직접 정해요. 코스피 전체에서만 통해서(개별 종목은 앞·뒤 11년 꾸준하지 않음) 코스피 비중 판단에만 써요.</p>`)}`;
 }
 // ── 코스피 장기 예측 (longterm_state.json · 그림자 기록 전용)
 async function loadLt() {
@@ -1416,10 +1441,16 @@ HELP.lt = `<h3>📖 코스피 장기 예측 봇</h3>
   <li><b>매매 규칙과 무관한 그림자 기록</b>이에요. 식은 고정하고 2027-12-01 연간 점검 때 쓸지 정해요.</li></ul>
   <h4>🚨 알람 신호 4개 (2026-12-21~)</h4><p>평일 16:40에 코스피로 4개 신호를 계산해서, <b>하나라도 매수 쪽 ↔ 매도 쪽이 바뀌면</b> 텔레그램으로 "비중 조정 판정 필요"를 보내요. 최근 5일 안에 바뀌면 칸이 빨갛게 돼요. <b>비중은 자동으로 안 바꿔요.</b></p><ul>
   <li><b>126 일봉 점수</b>: +1 이상 매수 쪽, 0 이하 매도 쪽 (뒤 11년 연 +8.3%, 보유 +8.6% · 최대 낙폭 −27%, 보유 −48%)</li>
-  <li><b>주봉 RSI 하락 다이버전스</b>: 주봉 고점은 높아졌는데 RSI는 낮아지면 매도 쪽, 그 고점 위로 주봉이 마감하면 매수 쪽 (연 +11.0% · 낙폭 −35%, 11년 거래 4번)</li>
+  <li><b>주봉 RSI 다이버전스</b>: 주봉 고점은 높아졌는데 RSI는 낮아지면(하락 다이버전스) 매도 쪽, 주봉 저점의 RSI가 직전 저점 RSI보다 높아지면(상승 다이버전스, 가격 저점 위치 상관없음) 매수 쪽 (뒤 11년 연 +14.0%, 보유 +8.7% · 낙폭 −43% · 헛신호 0번). 12/21부터 고점 돌파 재매수는 뺐어요.</li>
   <li><b>VIX 공포 수준</b>: VIX가 1년 중 위 20%면 매수 쪽, 아래 20%면 매도 쪽 (연 +11.6% · 낙폭 −36%)</li>
   <li><b>만기 전 외국인 선물</b>: 매달 만기 10거래일 전 외국인 선물 20일 누적이 +면 매수 쪽, −면 매도 쪽 (KODEX 200 연 +12.0%, 보유 +12.4% · 낙폭 −25%, 보유 −50%)</li></ul>
-  <p class="muted">검증: '효과 없음'이던 검증들을 매수 신호~매도 신호 구간 수익으로 다시 채점(2004~14로 고르고 2015~26 확인). 같은 횟수·길이로 무작위 날짜에 사고판 1,000번보다 88~96% 나았어요. 개별 종목엔 꾸준히 통하지 않아 코스피 전체에만 써요.</p>`;
+  <h4>강도 점수 (−10 매도 최강 ~ +10 매수 최강, 표시용)</h4><p>매수 쪽·매도 쪽만으론 '얼마나 강한지', '점점 어느 쪽으로 가는지'가 안 보여서 신호마다 점수를 매겨 주마다 그려요. <b>알람이 켜지고 꺼지는 규칙과는 무관</b>해요. 표의 ▲▼는 지난주 대비예요.</p><ul>
+  <li><b>126</b>: 126 점수(−2~+2)×3 + 코스피가 60일선보다 2.5% 위/아래일 때마다 ±1(최대 ±4)</li>
+  <li><b>RSI</b>: 지금 쪽(매수 +5, 매도 −5) + (주봉 RSI−50)÷4(최대 ±5). 매도 쪽이어도 RSI가 오르면 −10에서 0 쪽으로 올라와요.</li>
+  <li><b>VIX</b>: VIX의 1년 중 위치 0% → −10, 50% → 0, 100% → +10 (공포가 클수록 매수 쪽)</li>
+  <li><b>외국인 선물</b>: 오늘까지 20일 누적 ÷ 1년 표준편차 × 4. 판정은 만기 10거래일 전 하루지만, 매일 값으로 다음 판정이 어느 쪽으로 갈지 봐요.</li></ul>
+  <p class="muted">지난 5년 주별 값 점검: 점수 부호와 매수/매도 쪽이 같은 비율 126 86% · RSI 95% · VIX 82%. ±10에 붙은 주 126 17% · RSI 24% · VIX 9%.</p>
+  <p class="muted">검증: '효과 없음'이던 검증들을 매수 신호~매도 신호 구간 수익으로 다시 채점(2004~14로 고르고 2015~26 확인). 같은 횟수·길이로 무작위 날짜에 사고판 1,000번보다 88~95% 나았어요. 개별 종목엔 꾸준히 통하지 않아 코스피 전체에만 써요.</p>`;
 HELP.plan = `<h3>📖 검증 일정표</h3>
   <p>지금 기록을 쌓고 있는 검증들과 <b>언제 결론이 나는지</b> 한눈에 보는 표예요.</p>
   <ul><li>60일·120일짜리 검증은 <b>진행 막대 n/60일</b>이 매일 늘어나요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산해요.</li>
