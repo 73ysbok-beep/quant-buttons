@@ -322,9 +322,11 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
     <button class="gold toprun" id="btn-lt">코스피 장기 예측</button>
     <div class="expwin" id="ltExpWin"></div>
     <div class="today" id="ltToday"></div>
+    <div class="fitbody" id="ltMore"><!-- 알람·1:2:6·기록을 한 묶음으로: 길면 '자세히 보기 ▼'로 접혀 카드가 휴대폰 한 화면 안에 -->
     <div class="alarmbox" id="ltAlarm"></div>
     <div class="alarmbox luisbox" id="ltLuis"></div>
     <div id="ltBody"></div>
+    </div>
     <button type="button" class="helpbtn" data-help="lt">📖 봇 설명</button>
   </div>
 
@@ -977,7 +979,7 @@ async function loadWatch() {
   const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
   const tr = it.map(x => `<tr><td>${esc(x.name)}<span class="tag" style="color:var(--muted)"> ${esc((x.last && x.last.opinion || "").split("(")[0])}${x.pos && x.pos.qty > 0 ? ` · 보유 ${x.pos.tranches}/3` : ""}</span></td><td class="r"><b>${sg(x.ret_pct)}</b></td><td class="r">${sg(x.hold_pct)}</td><td class="r">${x.n_trades || 0}</td></tr>`).join("");
   box.innerHTML = sumBox(`🧪 관심 종목 모의매매 · 평균 ${sg(s.avg_ret)}% (그냥 보유 ${sg(s.avg_hold)}%)`,
-    `<p class="muted" style="margin:4px 0">${(s.days || []).length}/${s.target || 120}일 · 규칙: 관문 2단계↑+분할 매수 의견이면 1/3씩, 손절선·의견·과열로 매도</p>`, s.updated,
+    `<p class="muted" style="margin:4px 0">${(s.days || []).length}/${s.target || 120}일 · 규칙: 관문 2단계↑+분할 매수 의견이면 1/3씩, 손절선·의견·과열로 매도</p><p class="muted" style="margin:4px 0">ℹ️ 의견은 검증 시작 때 규칙(예전 이동평균선 점수 + ML) 그대로예요. 12/21 바뀐 종목 퀀트(1:2:6) 의견과 다를 수 있어요.</p>`, s.updated,
     `<table class="rbt nums"><tr><th>종목</th><th class="r">모의<small class="u">(%)</small></th><th class="r">보유<small class="u">(%)</small></th><th class="r">매매<small class="u">(회)</small></th></tr>${tr}</table>`);
 }
 
