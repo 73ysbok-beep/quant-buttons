@@ -140,6 +140,16 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
   main{max-width:1680px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.frbox{margin:10px 0 4px;border:1px solid #334155;border-radius:12px;padding:10px;background:#0b1118}
+.frh{font-weight:800;font-size:15px;margin-bottom:6px}.frh small{color:var(--muted);font-weight:600}
+.frgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.frc,.frnow{display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:12px;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.frnow{cursor:default;border-color:#f59e0b55}.frc.on{border-color:#facc15}.frc svg,.frnow svg{display:block;width:100%;height:auto;border-radius:10px}
+.frtag{display:block;font-size:12px;color:var(--muted);line-height:1.35;padding:3px 4px 2px}.frc.on .frtag{color:#fde68a}
+.frbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.frbtns button{min-height:42px;padding:2px 3px;line-height:1.25;border-radius:10px;border:1px solid #475569;background:#111827;color:var(--text,#e2e8f0);font-weight:700;font-size:14px}
+.frbtns button.on{background:#facc15;color:#111;border-color:#facc15}
+.frres{margin-top:8px;border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.55;background:#111827}.frres p{margin:3px 0}
+.frres.up{border-left:4px solid #22c55e}.frres.dn{border-left:4px solid #ef4444}.frres.mid{border-left:4px solid #94a3b8}
 .psvg{margin:8px 0;border-radius:10px;overflow:hidden}.psvg svg{display:block;width:100%;height:auto}
 details.more{margin-top:6px}details.more>summary{list-style:none;color:#a5b4fc;font-weight:700;font-size:14.5px;padding:8px 0}
 details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"자세히 보기 ▼"}details.more[open]>summary{display:none}
@@ -851,6 +861,33 @@ async function loadPension() {
       + (s.para || []).map(x => `<p>${esc(x)}</p>`).join("") + chkHtml(s.checks))}
     <div class="t2">${esc(s.updated)} KST · ${ago(s.updated)} · 매주 자동</div>`;
 }
+// 닮은 과거 3구간 그림 고르기 (봇 quant_state.fractal · 2026-12-21) — 고르거나 '모두 취소'하면 봇이 미리 계산한 결과를 보여 줘요. 의견 점수와 무관.
+const FRAC = {};
+function fracInner(F, k) {
+  const sel = (store.get("frsel", {}))[k];
+  const cards = F.cards.map(c => `<button type="button" class="frc${sel === c.no ? " on" : ""}" data-n="${c.no}">${c.svg}<span class="frtag">${esc(c.tags.join(" · "))}</span></button>`).join("");
+  let res;
+  if (sel === 0) res = `<div class="frres mid"><p>${esc(F.cancel)}</p></div>`;
+  else if (sel) { const c = F.cards.find(x => x.no === sel); res = c ? `<div class="frres ${c.tone > 0 ? "up" : c.tone < 0 ? "dn" : "mid"}"><p><b>${sel}번을 골랐어요</b></p>${c.lines.map(l => `<p>${esc(l)}</p>`).join("")}<p class="muted">과거 한 번의 사례예요. 참고용이고 의견 점수엔 들어가지 않아요.</p></div>` : ""; }
+  else res = `<div class="frres mid"><p class="muted">지금 그림과 닮아 보이는 것을 하나 누르거나, 닮은 게 없으면 '모두 취소'를 눌러 주세요.</p></div>`;
+  return `<div class="frh">🔍 닮은 과거 그림 고르기 <small>(최근 20일 · ${esc(F.look)} 안)</small></div>
+    <div class="frgrid"><div class="frnow">${F.now_svg}<span class="frtag">${esc(F.now_tags.join(" · "))}</span></div>${cards}</div>
+    <p class="muted" style="margin:4px 0 0;font-size:12px">주황 세로선 = 구간 끝 · 점선 = 그 뒤 60일 · 보라 = RSI(70·30선)</p>
+    <div class="frbtns">${F.cards.map(c => `<button type="button" class="frb${sel === c.no ? " on" : ""}" data-n="${c.no}">${c.no}번<br>비슷해요</button>`).join("")}<button type="button" class="frb${sel === 0 ? " on" : ""}" data-n="0">모두<br>취소</button></div>${res}`;
+}
+function fracHtml(h) {
+  const F = h.fractal; if (!F || !F.cards || !F.cards.length) return "";
+  const k = h.sym + "@" + h.time; FRAC[k] = F;
+  return `<div class="frbox" data-k="${esc(k)}">${fracInner(F, k)}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".frc,.frb"); if (!b) return;
+  const box = b.closest(".frbox"), k = box && box.dataset.k, F = FRAC[k]; if (!F) return;
+  const all = store.get("frsel", {}), n = Number(b.dataset.n);
+  all[k] = all[k] === n ? undefined : n;
+  const keys = Object.keys(all).filter(x => all[x] !== undefined).slice(-30), kept = {}; keys.forEach(x => kept[x] = all[x]);
+  store.set("frsel", kept); box.innerHTML = fracInner(F, k);
+});
 function showQuant(t) {
   const box = $("quantBody");
   const h = t ? quantHist.find(x => x.input === t || x.sym === t) : quantHist[0];
@@ -860,6 +897,7 @@ function showQuant(t) {
   box.innerHTML = sumBox(`📈 ${esc(h.name)} (${esc(h.sym)}) · ${esc(h.price)}`,
     `<p style="margin:4px 0"><b>${esc(h.opinion)}</b></p><p style="margin:4px 0">${esc(h.head.split(" — ").slice(1).join(" — ") || h.head)}</p>
      <p class="muted" style="margin:4px 0">손절 ${esc(h.stop)} · 1차 목표 ${esc(h.t1)} · 손익비 1:${esc(h.rr)}</p>
+     ${fracHtml(h)}
      ${h.pattern ? `<p style="margin:4px 0">📐 <b>차트 패턴</b> ${esc(h.pattern)}</p>` : ""}
      ${h.pattern_svg ? `<div class="psvg">${h.pattern_svg}</div>` : ""}
      ${h.gates ? `<p style="margin:4px 0">🪜 <b>주봉 관문</b> ${esc(h.gates)}</p>` : ""}`, h.time,
@@ -1393,6 +1431,9 @@ const HELP = {
     <h4>🧪 관심 종목 모의매매</h4>
     <p>위 규칙대로 관심 10종목(비트코인 포함)을 매일 17:17에 모의매매해서, <b>그냥 들고 있었을 때</b>와 수익·최대 낙폭을 비교해요. 120거래일(약 6개월) 뒤 규칙이 실제로 도움이 되는지 결론을 내요.</p>
     <p class="muted">※ 이동평균선(5·20·60·120일, 주봉은 60·120주)은 <b>EMA(지수 이동평균)</b>로 계산해요(2026-12-21부터). 126 판정·60일 이격도·차트 선 모두 EMA예요. 관심 종목 모의매매와 다른 봇은 지금처럼 단순 이동평균이에요.</p>
+    <h4>🔍 닮은 과거 그림 고르기</h4>
+    <p>최근 20일(수익률 흐름·RSI·MACD)과 가장 닮은 과거 3구간을 <b>10년 안</b>에서 찾아 그 뒤 60일 흐름과 RSI까지 그려요. 닮아 보이는 그림을 누르면 "그 그림대로면 며칠 뒤 손절선·1차 목표에 닿는지"로 의견을 보여 주고, '모두 취소'면 원래 의견 그대로예요.</p>
+    <p class="muted">※ 2026-12-21 검증(16개 자산, 40가지 방식)에서 닮은 구간을 자동 표로 쓰면 수익이 늘지 않아(뒤 11년 −0.2~−0.5%p) <b>의견 점수에서 뺐어요</b>. 그림은 참고용이에요.</p>
     <p class="muted">※ 주봉 관문·바닥 매집은 지수·대형주로 검증했어요. 개별 종목에서 이 규칙의 수익은 모의매매로 확인 중이에요.</p>`,
 };
 
