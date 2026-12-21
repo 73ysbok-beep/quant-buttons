@@ -1056,11 +1056,12 @@ async function loadAlarm() {
     const X = i => L + (W - L - R) * i / (n - 1), Y = y => Tp + (H - Tp - B) * (10 - y) / 20;
     let g = [10, 0, -10].map(y => `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="${y === 0 ? "#64748b" : "#1e293b"}" stroke-width="1"/><text x="${L - 4}" y="${Y(y) + 3.5}" text-anchor="end" font-size="9" fill="#94a3b8">${y > 0 ? "+" : ""}${y}</text>`).join("");
     g += [0, n - 1].map(i => `<text x="${X(i)}" y="${H - 2}" text-anchor="${i ? "end" : "start"}" font-size="9" fill="#94a3b8">${esc(TD[i].slice(5).replace("-", "/"))}</text>`).join("");
-    let d = "", pts = "";
+    let d = "", pts = "", dots = "";
     v.forEach((y, i) => { if (y == null) return; d += (d && v[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + "," + Y(y).toFixed(1);
+      dots += `<circle cx="${X(i)}" cy="${Y(y)}" r="2.5" fill="${COL[k]}"/>`;
       pts += `<circle cx="${X(i)}" cy="${Y(y)}" r="7" fill="transparent"><title>${esc(LB[k])} ${esc(TD[i].slice(5).replace("-", "/"))}: ${y > 0 ? "+" : ""}${y}</title></circle>`; });
     const li = v.length - 1, lv = v[li];
-    g += `<path d="${d}" fill="none" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+    g += `<path d="${d}" fill="none" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>${dots}`;
     if (lv != null) g += `<circle cx="${X(li)}" cy="${Y(lv)}" r="3" fill="${COL[k]}" stroke="#0f172a" stroke-width="2"/><text x="${W - R + 4}" y="${Y(lv) + 3.5}" font-size="10" fill="#cbd5e1">${lv > 0 ? "+" : ""}${lv}</text>`;
     return `<tr class="sprow"><td colspan="4"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(LB[k])} 강도 최근 ${n}주">${g}${pts}</svg></td></tr>`; };
   const rows = K.map(k => { const g = G[k] || {}, ch = recent && a.keys.includes(k);
