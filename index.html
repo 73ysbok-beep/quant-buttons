@@ -113,6 +113,7 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
 .cwt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px;table-layout:fixed}.cwt th,.cwt td{padding:5px 1px 5px 4px;border-bottom:1px solid #1f2937;text-align:right;white-space:nowrap}
 .cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:14.5px}.cwt td:first-child span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}
 .cwt th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:-.3px}
+.bsnow{background:linear-gradient(180deg,#2a2006,#1a1505);border:2px solid #d4a72c;border-radius:12px;padding:8px 12px;margin:0 0 10px}.bsnow .bh{font-size:18px;font-weight:800;color:#fde68a}.bsnow .bh b{font-size:19px}.bsnow .bl{font-size:13.5px;line-height:1.4;margin-top:3px;color:var(--ink)}.bsnow .bl small{color:var(--muted)}
 .bst{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.bst th,.bst td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left;vertical-align:top}.bst th{color:var(--muted);font-weight:600;font-size:13px}.bst td.n{text-align:right;white-space:nowrap;font-weight:700}.bst td small{display:block;color:var(--muted);font-size:12px;line-height:1.25}.bst tr.buy td:first-child{color:#22c55e}.bst tr.sell td:first-child{color:#f43f5e}.bst tr.now td{background:#312e81;color:#fff}
 .cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt tr.now td span{color:#c7d2fe}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
@@ -268,6 +269,10 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
     <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><button type="button" class="replink" data-rep="macro" data-title="거시경제 리포트" title="봇이 만든 HTML 리포트 보기" aria-label="거시경제 리포트 HTML 리포트 보기">📑</button><span class="badge" id="b-macro">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
+    <details id="bsBox"><summary>🛒 주식 사고파는 때 한눈에</summary>
+      <div id="bsTable"></div>
+    </details>
+    <div style="height:12px"></div>
     <button type="button" class="helpbtn" data-help="macro">📖 봇 설명</button>
   </div>
 
@@ -612,8 +617,20 @@ const BUY_SELL = [["buy","사기①","4-1","인하 후 동결 6개월",44.5,"주
   ["buy","사기③","C-2","위기 후 회복",82.5,"크게 다시 담기"]];
 function buySellTable(code) {
   const rows = BUY_SELL.map(r => `<tr class="${r[0]}${r[2].split("·").includes(code) ? " now" : ""}"><td><b>${esc(r[1])}</b></td><td>${esc(r[2])} ${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ""}</td><td class="n">${r[4]}</td></tr>`).join("");
-  return `<p style="margin:12px 0 2px"><b>🛒 주식 사고파는 때 한눈에</b></p><table class="bst"><tr><th style="width:24%">할 일</th><th>언제 (단계)</th><th style="width:18%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
+  return `<table class="bst"><tr><th style="width:24%">할 일</th><th>언제 (단계)</th><th style="width:18%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
     <p class="muted" style="margin:6px 0 0;font-size:14px">퇴직연금 실질 주식 기준이에요(리스크 낮음). 위기 단계 말고는 최소 20%·최대 85%예요. 🧯 매도 점검과 🚦 6단계 신호는 알림만 하고 비중은 직접 판단해요.</p>`;
+}
+function renderBuySell(code) { const el = $("bsTable"); if (el) el.innerHTML = buySellTable(code); }
+renderBuySell(null);
+// 거시경제 카드 맨 위 황금 박스: 지금 단계가 위 표의 '사기·팔기·위기' 줄에 해당할 때만 그 줄을 그대로 띄워요(평소엔 안 보임)
+function bsVerdict(m) {
+  const code = m && m.stage ? m.stage.code : null; if (!code) return "";
+  let row = BUY_SELL.find(r => r[0] && r[2].split("·").includes(code));
+  if (m.expect_watch && m.expect_watch.on && !code.startsWith("C")) row = BUY_SELL.find(r => r[2] === "📈");
+  if (!row) return "";
+  const buy = row[0] === "buy", c = buy ? "#22c55e" : "#f43f5e";
+  return `<div class="bsnow"><div class="bh">${buy ? "🟢" : "🔴"} 현재는 <b style="color:${c}">${buy ? "살 시기" : "팔 시기"}</b>입니다</div>
+    <div class="bl"><b style="color:${c}">${esc(row[1])}</b> — ${esc(row[2])} ${esc(row[3])} → 연금 실질 주식 <b>${row[4]}%</b>${row[5] ? `<br><small>${esc(row[5])}</small>` : ""}</div></div>`;
 }
 function renderCycleTable(m) {
   if (m) CYC_M = m; m = CYC_M;
@@ -643,7 +660,7 @@ function renderCycleTable(m) {
   }
   const pct = sp.map(x => Math.round(x * 100));
   $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 85%</b>예요. 주식 55% 넘는 단계는 +15%p 더 담아요(3-3 제외, 직접 위험자산은 70% 한도라 넘는 몫은 혼합형). 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${buySellTable(code)}${now}`;
+    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 85%</b>예요. 주식 55% 넘는 단계는 +15%p 더 담아요(3-3 제외, 직접 위험자산은 70% 한도라 넘는 몫은 혼합형). 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${now}`;
 }
 renderCycleTable(null);
 
@@ -682,6 +699,7 @@ async function loadMacro() {
     const m = await readJson("macro_state.json");
     let cw = null; try { cw = await readJson("composite_state.json"); } catch (e) {}
     try { renderCycleTable(m); } catch (e) {}
+    try { renderBuySell(m.stage ? m.stage.code : null); } catch (e) {}
     const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(st.code || "X")[0]] || "#94a3b8";
     const ind = Object.fromEntries((m.indicators || []).map(i => [i.name, i]));
     const pick = (n, lbl) => { const i = ind[n]; return `<div><span>${esc(lbl)}</span><b>${!i || i.v === null ? "확인 불가" : esc((typeof i.v === "number" ? (Math.abs(i.v) >= 100 ? i.v.toLocaleString("ko-KR") : i.v) : i.v)) + esc(i.u)}</b></div>`; };
@@ -700,7 +718,8 @@ async function loadMacro() {
       <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
       <div class="cnote">다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
     const sy = m.story || {};
-    box.innerHTML = `${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}${m.guard && m.guard.on && !(m.changes || []).some(c => c.includes("긴급")) ? `<div class="malert">🛡 긴급 모드 켜짐${m.guard.since ? " (" + esc(m.guard.since) + "부터)" : ""} — 주식을 절반으로 줄인 비중이에요</div>` : ""}
+    let bsv = ""; try { bsv = bsVerdict(m); } catch (e) {}
+    box.innerHTML = `${bsv}${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}${m.guard && m.guard.on && !(m.changes || []).some(c => c.includes("긴급")) ? `<div class="malert">🛡 긴급 모드 켜짐${m.guard.since ? " (" + esc(m.guard.since) + "부터)" : ""} — 주식을 절반으로 줄인 비중이에요</div>` : ""}
       <div class="today mtoday"><div class="th">🌐 기준금리 ${esc(st.ffr || "")}${st.last_move ? ` · ${esc(String(st.last_move).slice(5))}` : ""}</div>
       <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(st.name)}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
       ${cyc}
@@ -1154,7 +1173,9 @@ function fitCards() {
         if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped", "fitctl"); } });
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
       const keep = new Set();                                       // 버튼은 그대로 두고 다시 쓰기(지웠다 새로 만들면 PC 마우스 클릭이 빗나가요)
-      const total = card.getBoundingClientRect().height;
+      // 카드에 따로 펼쳐 둔 표(예: 🛒 사고파는 때)는 닫힌 높이로 계산 → 펼쳐도 위 본문이 쪼그라들지 않게
+      const openX = [...card.querySelectorAll(":scope > details[open]")].reduce((t, d) => { const sm = d.querySelector(":scope > summary"); return t + d.getBoundingClientRect().height - (sm ? sm.getBoundingClientRect().height : 0); }, 0);
+      const total = card.getBoundingClientRect().height - openX;
       if (total <= avail) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
       const natural = bodies.map(b => b.getBoundingClientRect().height);
       let budget = avail - (total - natural.reduce((a, x) => a + x, 0)) - 52;   // 52 = '자세히 보기' 버튼 자리
