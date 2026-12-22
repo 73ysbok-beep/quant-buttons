@@ -259,7 +259,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .hm-big:active,.hm-grid button:active{transform:scale(.97)}
 #sumView{max-width:820px;margin:0 auto}
 #sumView>h2{font-size:24px;margin:2px 0 10px}#sumView>h2 .ttl{padding-bottom:12px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
-.sumit{margin:0 0 16px}
+.sumit{margin:0 0 16px}.sumjoin{border-top:2px solid #d4a72c;margin-top:14px;padding-top:12px}.sumjoin>.sumhd{min-height:32px;padding:6px 0 0}.sumhd b{white-space:nowrap}
 .sumhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:2px 2px 4px;background:none;border:0;color:var(--ink);font-size:17px;font-weight:900;text-align:left}
 .sumhd span{font-size:13px;color:#a5b4fc;font-weight:700;white-space:nowrap}
 .sumit .today{margin-top:0}.sumx{border-top:1px solid #5a4a14;margin-top:10px;padding-top:8px}.sumx .mwh{font-size:14px;color:#fde68a;font-weight:800;margin-bottom:4px}.sumx .mwh small{color:var(--muted);font-weight:400}.sumx .kpis{margin:4px 0 0}.sumx .rb{margin:0}.sumx .rbt td,.sumx .rbt th{border-bottom-color:#2a2410}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
@@ -1907,16 +1907,20 @@ function ltBrief(c) {
   w.querySelectorAll(".sprow").forEach(x => { if (!x.querySelector("svg")) x.remove(); });
   c.append(w);
 }
-const SUM_IDS = ["c-macro", "c-lt", "c-pension", "c-btc", "c-preclose", "c-preopen", "c-paper", "c-usfc"];
+const SUM_IDS = ["c-preclose", "c-preopen", "c-macro", "c-lt", "c-pension", "c-btc", "c-paper", "c-usfc"];
+// 마감 전 판정과 개장 전 청산은 한 제목, 한 황금 박스 안에 이어서 보여줘요 (루이스 님 요청 12/23)
+const SUM_TITLE = {"c-preclose": "<b>코스피 마감 전 선매수 판정 /</b> <b>개장 전 청산 판정</b>"}, SUM_JOIN = {"c-preopen": "c-preclose"};
 let fromHome = false, sumTimer = null;
 function renderSum() {
   $("sumList").innerHTML = "";
   SUM_IDS.forEach(id => {
     const card = $(id); if (!card) return;
     const ttl = card.querySelector(".ttl"), name = ttl ? ttl.textContent.trim() : id;
-    const it = document.createElement("div"); it.className = "sumit"; it.dataset.src = id;
+    const up = SUM_JOIN[id] && $("sumList").querySelector(`.sumit[data-src="${SUM_JOIN[id]}"] > .today`);
+    const it = document.createElement("div"); it.className = up ? "sumx sumjoin" : "sumit"; it.dataset.src = id;
     const hd = document.createElement("button"); hd.type = "button"; hd.className = "sumhd"; hd.dataset.nav = id;
-    hd.innerHTML = `${esc(name)} <span>봇으로 ›</span>`; it.append(hd);
+    hd.innerHTML = up ? `<i></i><span>${esc(name)}으로 ›</span>` : `<div>${SUM_TITLE[id] || esc(name)}</div> <span>봇으로 ›</span>`;
+    if (!up) it.append(hd);
     const box = [...card.querySelectorAll(".today")].find(b => b.textContent.trim());
     if (box) { const c = box.cloneNode(true); c.removeAttribute("id");
       if (id === "c-lt") ltBrief(c);
@@ -1926,7 +1930,8 @@ function renderSum() {
       if (id === "c-preopen") { const w = poCompare(); if (w) c.append(w); }
       c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
     else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "아직 불러오는 중이거나 결과가 없어요."; it.append(e); }
-    $("sumList").append(it);
+    if (up) { const t = it.querySelector(":scope > .today"); if (t) t.replaceWith(...t.childNodes); it.append(hd); }
+    (up || $("sumList")).append(it);
   });
   $("sumList").append(pqSum());
 }
