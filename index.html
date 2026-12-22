@@ -1886,7 +1886,7 @@ const SUM_EXTRA = {
   "c-paper": [["📊 누적 현황 · 단계별 적중률", "#paperBody .sum table"]],
   "c-usfc": [["📊 누적 적중률", "#usfcBody .sum table"]]
 };
-// 종합 판정의 코스피 장기 예측: 12개월·6개월 뒤 표만 남기고(근거·식 예상 뺌), 그 밑에 알람 신호 4개(그래프·설명 뺌)
+// 종합 판정의 코스피 장기 예측: 12개월·6개월 뒤 표만 남기고(근거·식 예상 뺌), 그 밑에 알람 신호 4개와 강도 그래프(설명·외국인 선물 지난 결과는 뺌)
 function ltBrief(c) {
   const g = c.querySelector(".tr .act"), th = c.querySelector("table th");
   if (g && th) th.innerHTML = `과거 '${esc(g.textContent.trim().split(/\s+/).pop())}'<br>등급일 때`;
@@ -1894,7 +1894,7 @@ function ltBrief(c) {
   const src = $("ltAlarm"); if (!src || !src.textContent.trim()) return;
   const w = document.createElement("div"); w.className = src.className + " sumx";
   [".ah", ".as", "table"].forEach(q => { const x = src.querySelector(":scope > " + q); if (x) w.append(x.cloneNode(true)); });
-  w.querySelectorAll(".sprow").forEach(x => x.remove());
+  w.querySelectorAll(".sprow").forEach(x => { if (!x.querySelector("svg")) x.remove(); });
   c.append(w);
 }
 const SUM_IDS = ["c-macro", "c-lt", "c-pension", "c-btc", "c-preclose", "c-paper", "c-usfc"];
