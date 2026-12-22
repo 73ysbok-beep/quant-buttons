@@ -259,13 +259,14 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .hm-big:active,.hm-grid button:active{transform:scale(.97)}
 #sumView{max-width:820px;margin:0 auto}
 #sumView>h2{font-size:24px;margin:2px 0 10px}#sumView>h2 .ttl{padding-bottom:12px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
-.sumit{margin:0 0 16px}
+.sumit{margin:0 0 16px}.sumx.sumjoin{border-top:0;margin-top:16px;padding-top:0}.sumjoin::before{content:"";display:block;width:50%;height:3px;border-radius:2px;background:#d4a72c;margin-bottom:12px}.sumjoin>.sumhd{min-height:32px;padding:6px 0 0}.sumhd b{white-space:nowrap}
 .sumhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:2px 2px 4px;background:none;border:0;color:var(--ink);font-size:17px;font-weight:900;text-align:left}
 .sumhd span{font-size:13px;color:#a5b4fc;font-weight:700;white-space:nowrap}
 .sumit .today{margin-top:0}.sumx{border-top:1px solid #5a4a14;margin-top:10px;padding-top:8px}.sumx .mwh{font-size:14px;color:#fde68a;font-weight:800;margin-bottom:4px}.sumx .mwh small{color:var(--muted);font-weight:400}.sumx .kpis{margin:4px 0 0}.sumx .rb{margin:0}.sumx .rbt td,.sumx .rbt th{border-bottom-color:#2a2410}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
 .sumit[data-src=c-lt] .rbt td:first-child,.sumit[data-src=c-lt] .rbt th:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}
 .sumit[data-src=c-lt] .rbt th.r{white-space:normal;word-break:keep-all}
 .sumx.alarmbox,.sumx.alarmbox.on{border:0;border-top:1px solid #5a4a14;border-radius:0;background:none;padding:10px 0 0;margin:10px 0 0}
+.pot{table-layout:fixed;width:min(100%,400px);margin:0 auto}.sumx .pot td,.sumx .pot th{padding-left:2px;padding-right:2px}.pot .g th{text-align:center;vertical-align:middle;color:#fde68a;font-weight:800;font-size:min(13px,3.5vw);word-break:keep-all;background:#2a2410;border-radius:6px 6px 0 0}.sumx .pot .sp{border-bottom:0;padding:0;background:none}.pot td{vertical-align:top;line-height:1.3;font-size:14.5px}.pot th{vertical-align:bottom;line-height:1.2;font-size:12.5px}.pot td.r{vertical-align:bottom;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}.pot td:not(.r){word-break:keep-all}.pot .u{display:block}.pot .up{color:#fca5a5}.pot .dn{color:#93c5fd}.pot tr:not(.g) td:first-child{white-space:nowrap}.pot td:first-child b{white-space:normal;font-size:min(14.5px,3.8vw);letter-spacing:-.4px}.pot .as{font-size:min(11.5px,3vw);letter-spacing:-.3px;white-space:nowrap;color:var(--muted)}.pot .pow{color:#4ade80;font-weight:800}.pot .pol{color:#f87171;font-weight:800}.pot .wk{font-weight:400;opacity:.8}
 .pqtoday .pqt{margin-top:6px}.pqtoday .pqt td,.pqtoday .pqt th{padding:4px 3px;border-bottom:1px solid #2a2410;font-size:13.5px;line-height:1.25;vertical-align:middle}.pqtoday .pqt th{font-size:12px;line-height:1.2;vertical-align:bottom}.pqtoday .pqt th.r{white-space:normal;word-break:keep-all}.pqtoday .pqt td:first-child{word-break:keep-all;overflow-wrap:anywhere}.pqtoday .pqt td:nth-child(2){white-space:nowrap}.pqtoday .pqt td.r{font-size:15px;font-variant-numeric:tabular-nums}.pqtoday .pqt tr:last-child td{border-bottom:0}.pqtoday .pqt small.u{color:var(--muted)}.pqtoday .pb{color:#f87171}.pqtoday .ps{color:#60a5fa}.pqtoday .px{color:#fb923c}.pqtoday .ph{color:#facc15}.pqtoday .mwp{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 </style>
 </head>
@@ -1146,9 +1147,12 @@ async function loadPreopenToday(s) {
   if (!k || !k.date) { box.innerHTML = ""; return; }
   const n = kst(), today = n.toISOString().slice(0, 10), isToday = k.date === today, md = k.date.slice(5).split("-").map(Number).join("/");
   const sg = v => (v > 0 ? "+" : "") + Number(v).toFixed(2);
+  // 종합 판정에서는 '순풍/역풍' 대신 누구에게 유리한지 풀어서 보여줘요 (점수는 들고 있는 종목 기준, 없으면 코스피 상승 기준)
+  const who = /인버스/.test(k.hold || "") ? "들고 있는 인버스에" : /KODEX 200/.test(k.hold || "") ? "들고 있는 KODEX 200에" : "코스피 상승에";
+  const plain = k.wind === "순풍" ? `${who} 유리` : k.wind === "역풍" ? `${who} 불리` : "뚜렷한 방향 없음";
   const g = k.gap ? `<div class="nt">📏 예상 시초가 ${sg(k.gap.pred)}% · 50% 범위 ${sg(k.gap.lo50)} ~ ${sg(k.gap.hi50)}%</div>` : "";
   box.innerHTML = `<div class="th">🌅 ${isToday ? "오늘" : md} 아침 핵심 · ${md} ${esc(k.time || "")}${k.late ? " (개장 뒤 늦은 실행)" : ""} · 참고용</div>
-    <div class="tr"><span class="act ${esc(k.cls || "hold")}">${esc(k.act || "")}</span><span class="nm">${esc(k.hold || "")}</span><span class="sz">밤사이 ${k.score > 0 ? "+" : ""}${esc(k.score)}점 · ${esc(k.wind || "")}</span>
+    <div class="tr"><span class="act ${esc(k.cls || "hold")}">${esc(k.act || "")}</span><span class="nm">${esc(k.hold || "")}</span><span class="sz" data-plain="${esc(plain)}">밤사이 ${k.score > 0 ? "+" : ""}${esc(k.score)}점 · ${esc(k.wind || "")}</span>
       <span class="ln">${esc(k.line || "")}</span><span class="nt">${esc(k.note || "")}</span></div>${g}
     <div class="ft">${isToday ? "" : "⏳ 오늘 아침 분석은 평일 07:30~08:30쯤 나와요. 위는 지난 기록이에요.<br>"}참고용 알림이에요. 밤사이 점수만 보고 시가에 팔면 백테스트상 손해라, 정해진 손절·익절가에 닿을 때만 처리해요. 새 매수는 15:05 통합 판정(C3)에서만.</div>`;
 }
@@ -1769,7 +1773,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".replink"); if (b) { e.preventDefault(); openReport(b.dataset.rep, b.dataset.title); return; }
   if (e.target.closest("#repClose, #repX")) closeReport();
 });
-function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPq(); loadPreclose(); loadPreopen(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
+function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPq(); loadPreclose(); loadPreopen(); loadPoCompare(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
@@ -1903,26 +1907,83 @@ function ltBrief(c) {
   w.querySelectorAll(".sprow").forEach(x => { if (!x.querySelector("svg")) x.remove(); });
   c.append(w);
 }
-const SUM_IDS = ["c-macro", "c-lt", "c-pension", "c-btc", "c-preclose", "c-paper", "c-usfc"];
+const SUM_IDS = ["c-preclose", "c-preopen", "c-macro", "c-lt", "c-pension", "c-btc", "c-paper", "c-usfc"];
+// 마감 전 판정과 개장 전 청산은 한 제목, 한 황금 박스 안에 이어서 보여줘요 (루이스 님 요청 12/23)
+const SUM_TITLE = {"c-preclose": "<b>코스피 마감 전 선매수 판정 /</b> <b>개장 전 청산 판정</b>"}, SUM_JOIN = {"c-preopen": "c-preclose"};
 let fromHome = false, sumTimer = null;
 function renderSum() {
   $("sumList").innerHTML = "";
   SUM_IDS.forEach(id => {
     const card = $(id); if (!card) return;
     const ttl = card.querySelector(".ttl"), name = ttl ? ttl.textContent.trim() : id;
-    const it = document.createElement("div"); it.className = "sumit"; it.dataset.src = id;
+    const up = SUM_JOIN[id] && $("sumList").querySelector(`.sumit[data-src="${SUM_JOIN[id]}"] > .today`);
+    const it = document.createElement("div"); it.className = up ? "sumx sumjoin" : "sumit"; it.dataset.src = id;
     const hd = document.createElement("button"); hd.type = "button"; hd.className = "sumhd"; hd.dataset.nav = id;
-    hd.innerHTML = `${esc(name)} <span>봇으로 ›</span>`; it.append(hd);
+    hd.innerHTML = up ? `<i></i><span>${esc(name)}으로 ›</span>` : `<div>${SUM_TITLE[id] || esc(name)}</div> <span>봇으로 ›</span>`;
+    if (!up) it.append(hd);
     const box = [...card.querySelectorAll(".today")].find(b => b.textContent.trim());
     if (box) { const c = box.cloneNode(true); c.removeAttribute("id");
       if (id === "c-lt") ltBrief(c);
+      c.querySelectorAll("[data-plain]").forEach(x => { x.textContent = x.textContent.replace(/ · .*$/, " · " + x.dataset.plain); });
       (SUM_EXTRA[id] || []).forEach(([hd, sel]) => { const src = card.querySelector(sel); if (!src || !src.textContent.trim()) return;
         const w = document.createElement("div"); w.className = "mw sumx"; w.innerHTML = `<div class="mwh">${hd}</div>`; w.append(src.cloneNode(true)); c.append(w); });
+      if (id === "c-preopen") { const w = poCompare(); if (w) c.append(w); }
       c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
     else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "아직 불러오는 중이거나 결과가 없어요."; it.append(e); }
-    $("sumList").append(it);
+    if (up) { const t = it.querySelector(":scope > .today"); if (t) t.replaceWith(...t.childNodes); it.append(hd); }
+    (up || $("sumList")).append(it);
   });
   $("sumList").append(pqSum());
+}
+// 종합 판정의 개장 전 청산: 날짜별로 '마감 전 점수·판정'과 '다음 날 아침 밤사이 점수'를 나란히 (최근 7번)
+let poRows = null;
+async function loadPoCompare() {
+  const [dl, ov, ol, cs] = await Promise.all(["decision_log.json", "overnight_log.json", "order_log.json", "combo_state.json"].map(tryJson));
+  if (!Array.isArray(dl) || !Array.isArray(ov)) { poRows = null; return; }
+  const byDate = a => Object.fromEntries((a || []).filter(x => x && x.date).map(x => [x.date, x]));   // 같은 날이 여러 번이면 마지막 것
+  const D = byDate(dl), N = byDate(ov), O = byDate(ol && ol.days), C = cs && !cs.__perm ? cs : {}, days = Object.keys(D).sort(), nights = Object.keys(N).sort();
+  const pct = w => Math.round(w * 100) + "%";
+  // 판정은 실제 모의매매(통합 판정 C3) 기준. 주문 기록이 없는 날은 모의 매매 기록에서 찾아요
+  const pick = d => {
+    const o = O[d], t = o && !o.error && o.target;
+    if (t) {
+      const P = o.paper || {}, p = P.position, i = (P.inverse_today || [])[0];
+      if (t["069500"] > 0) return {k: "L", t: `코스피${p && p.date !== d ? " 보유" : ""}${p ? " " + pct((p.w ?? 1) * (p.frac ?? 1)) : ""}`};
+      if (t["114800"] > 0) return {k: "I", t: `인버스 ${pct(i && i.w != null ? i.w : .5)}`};
+      return {k: "N", t: "관망"};
+    }
+    const T = C.trades || [], inv = (C.inverse || []).find(x => x.date === d);
+    if (inv) return {k: "I", t: `인버스 ${pct(inv.w ?? .5)}`};
+    if (T.some(x => /인버스/.test(x.side) && x.in === d)) return {k: "I", t: "인버스 50%"};
+    if ((C.position && C.position.date <= d) || T.some(x => !/인버스/.test(x.side) && x.in <= d && d < x.out)) return {k: "L", t: "코스피 보유"};
+    return {k: "N", t: "관망"};
+  };
+  poRows = days.map((d, i) => {
+    const nx = days[i + 1], nd = nights.find(x => x > d && (!nx || x <= nx)), n = nd ? N[nd] : null, v = pick(d);
+    // 모든 줄 같은 기준: +면 어제 판정 쪽에 유리. 관망한 날은 점수가 −면 인버스, 0점·+면 KODEX 200을 샀다고 보고 매겨요 (루이스 님 결정 12/23)
+    const t = +D[d].total, side = v.k !== "N" ? v.k : t < 0 ? "I" : "L";
+    const sc = n && n.total_long != null ? (side === "I" ? 0 - n.total_long : +n.total_long) : null;
+    // 실제 움직임: 판정 때(15시쯤) KODEX 200 가격 → 다음 거래일 시초가 (봇이 그날 장 마감 뒤 채움)
+    const real = (D[d].outcome_k200 || {}).open_ret;
+    return {d, score: D[d].total, v, side, nd, sc, real: real == null ? null : +real, late: !!n && String(n.time || "") >= "09:00"};
+  }).slice(-7).reverse();
+  if (document.body.dataset.view === "sum") renderSum();
+}
+function poCompare() {
+  if (!poRows || !poRows.length) return null;
+  const md = d => `${d.slice(5).split("-").map(Number).join("/")}(${"일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()]})`, sg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+  const wind = r => r.sc >= 4 ? ["순풍", "pow"] : r.sc <= -4 ? ["역풍", "pol"]
+    : r.sc > 0 ? ["약한 순풍", "pow wk"] : r.sc < 0 ? ["약한 역풍", "pol wk"] : ["중립", "muted"];
+  const w = document.createElement("div"); w.className = "mw sumx";
+  w.innerHTML = `<div class="mwh">🔁 어제 판정 ↔ 오늘 아침 <small>(최근 ${poRows.length}번)</small></div>
+    <table class="rbt pot"><colgroup><col style="width:26%"><col style="width:9%"><col style="width:3%"><col style="width:26%"><col style="width:9%"><col style="width:3%"><col style="width:24%"></colgroup>
+      <tr class="g"><th colspan="2">마감 전 판정 결과</th><th class="sp"></th><th colspan="2">개장 전 판정 결과</th><th class="sp"></th><th style="white-space:nowrap;letter-spacing:-.3px">KODEX 200</th></tr>
+      <tr><th>판정</th><th class="r">점수</th><th class="sp"></th><th style="white-space:nowrap">다음 날 아침</th><th class="r">점수</th><th class="sp"></th><th class="r">시초가<small>(%)</small></th></tr>${poRows.map(r => {
+      const a = r.sc == null ? null : wind(r);
+      return `<tr><td><small class="u">${md(r.d)}</small>${r.v.k === "N" ? `관망 <span class="as">(${r.side === "L" ? "코스피" : "인버스"})</span>` : `<b>${esc(r.v.t)}</b>`}</td><td class="r">${r.score == null ? "—" : sg(+r.score)}</td><td class="sp"></td>
+        ${a ? `<td><small class="u">${md(r.nd)}${r.late ? " 개장 뒤 실행" : ""}</small><span class="${a[1]}">${a[0]}</span></td><td class="r">${sg(r.sc)}</td>` : '<td class="muted">아직 없음</td><td class="r">—</td>'}<td class="sp"></td><td class="r ${r.real > 0 ? "up" : r.real < 0 ? "dn" : ""}">${r.real == null ? '<span class="muted">—</span>' : (r.real > 0 ? "+" : r.real < 0 ? "−" : "") + Math.abs(r.real).toFixed(2)}</td></tr>`; }).join("")}</table>
+    <div class="ft"><b>KODEX 200</b>은 판정 때(오후 3시쯤) 가격보다 다음 거래일 시초가가 몇 % 오르거나 내렸는지예요. 인버스 쪽 판정은 내려야 맞아요. 그날 오후 4시쯤 채워져요.<br>아침 점수는 <b>+면 어제 판정에 유리, −면 불리</b>예요 (1~3점은 약함, 4점부터 뚜렷함).<br><b>관망</b>은 실제로 사지 않았지만 괄호 속 종목을 샀다고 보고 매겨요 (점수가 −면 인버스, 0점·+면 코스피).<br>순풍은 아침 <b>시작</b>이 유리하다는 뜻까지만이에요. 장이 열린 뒤 방향은 과거 검증에서 거의 못 맞혔어요.</div>`;
+  return w;
 }
 // 종합 판정 맨 밑: 종목 퀀트가 연금 자산(주간 브리핑 9개 ETF)을 분석한 결과 (pension_quant.json, 매주 일요일)
 let pqData = null;
