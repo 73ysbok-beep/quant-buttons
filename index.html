@@ -259,6 +259,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .hm-big:active,.hm-grid button:active{transform:scale(.97)}
 #sumView{max-width:820px;margin:0 auto}
 #sumView>h2{font-size:24px;margin:2px 0 10px}#sumView>h2 .ttl{padding-bottom:12px;background:linear-gradient(#d4a72c,#d4a72c) left bottom 6px/100% 2px no-repeat,linear-gradient(#b8860b,#b8860b) left bottom/100% 2px no-repeat}
+#preopenToday.pofold:not(.open) :is(.cau,.pocmp .ft,.pot tr:nth-child(n+4)){display:none}#preopenToday .pobtn{margin:4px 0 0}@media(max-width:400px){#preopenToday{margin-left:-12px;margin-right:-12px;padding-left:11px;padding-right:11px}}
 .sumit{margin:0 0 16px}.sumx.sumjoin{border-top:0;margin-top:16px;padding-top:0}.sumjoin::before{content:"";display:block;width:50%;height:3px;border-radius:2px;background:#d4a72c;margin-bottom:12px}.sumjoin>.sumhd{min-height:32px;padding:6px 0 0}.sumhd b{white-space:nowrap}
 .sumhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:2px 2px 4px;background:none;border:0;color:var(--ink);font-size:17px;font-weight:900;text-align:left}
 .sumhd span{font-size:13px;color:#a5b4fc;font-weight:700;white-space:nowrap}
@@ -1147,14 +1148,15 @@ async function loadPreopenToday(s) {
   if (!k || !k.date) { box.innerHTML = ""; return; }
   const n = kst(), today = n.toISOString().slice(0, 10), isToday = k.date === today, md = k.date.slice(5).split("-").map(Number).join("/");
   const sg = v => (v > 0 ? "+" : "") + Number(v).toFixed(2);
-  // 종합 판정에서는 '순풍/역풍' 대신 누구에게 유리한지 풀어서 보여줘요 (점수는 들고 있는 종목 기준, 없으면 코스피 상승 기준)
+  // '순풍/역풍' 대신 누구에게 유리한지 풀어서 보여줘요 (점수는 들고 있는 종목 기준, 없으면 코스피 상승 기준)
   const who = /인버스/.test(k.hold || "") ? "들고 있는 인버스에" : /KODEX 200/.test(k.hold || "") ? "들고 있는 KODEX 200에" : "코스피 상승에";
   const plain = k.wind === "순풍" ? `${who} 유리` : k.wind === "역풍" ? `${who} 불리` : "뚜렷한 방향 없음";
   const g = k.gap ? `<div class="nt">📏 예상 시초가 ${sg(k.gap.pred)}% · 50% 범위 ${sg(k.gap.lo50)} ~ ${sg(k.gap.hi50)}%</div>` : "";
   box.innerHTML = `<div class="th">🌅 ${isToday ? "오늘" : md} 아침 핵심 · ${md} ${esc(k.time || "")}${k.late ? " (개장 뒤 늦은 실행)" : ""} · 참고용</div>
-    <div class="tr"><span class="act ${esc(k.cls || "hold")}">${esc(k.act || "")}</span><span class="nm">${esc(k.hold || "")}</span><span class="sz" data-plain="${esc(plain)}">밤사이 ${k.score > 0 ? "+" : ""}${esc(k.score)}점 · ${esc(k.wind || "")}</span>
+    <div class="tr"><span class="act ${esc(k.cls || "hold")}">${esc(k.act || "")}</span><span class="nm">${esc(k.hold || "")}</span><span class="sz">밤사이 ${k.score > 0 ? "+" : ""}${esc(k.score)}점 · ${esc(plain)}</span>
       <span class="ln">${esc(k.line || "")}</span><span class="nt">${esc(k.note || "")}</span></div>${g}
-    <div class="ft">${isToday ? "" : "⏳ 오늘 아침 분석은 평일 07:30~08:30쯤 나와요. 위는 지난 기록이에요.<br>"}참고용 알림이에요. 밤사이 점수만 보고 시가에 팔면 백테스트상 손해라, 정해진 손절·익절가에 닿을 때만 처리해요. 새 매수는 15:05 통합 판정(C3)에서만.</div>`;
+    <div class="ft">${isToday ? "" : "⏳ 오늘 아침 분석은 평일 07:30~08:30쯤 나와요. 위는 지난 기록이에요."}<div class="cau">참고용 알림이에요. 밤사이 점수만 보고 시가에 팔면 백테스트상 손해라, 정해진 손절·익절가에 닿을 때만 처리해요. 새 매수는 15:05 통합 판정(C3)에서만.</div></div>`;
+  poCard();
 }
 async function loadPreopen() {
   const s = await tryJson("preopen_state.json"), box = $("preopenBody");
@@ -1368,6 +1370,7 @@ function fitCards() {
       const bodies = [...card.querySelectorAll(FIT_SEL)].filter(b => !b.closest(".fitbody") || b.classList.contains("fitbody"));
       bodies.forEach(b => { if (!b.dataset.fitOpen && b.querySelector("details.more[open]")) b.dataset.fitOpen = "1";   // 안쪽을 펼쳐 둔 곳은 다시 자르지 않아요
         if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped", "fitctl"); } });
+      if (card.querySelector(".pofold.open")) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
       const keep = new Set();                                       // 버튼은 그대로 두고 다시 쓰기(지웠다 새로 만들면 PC 마우스 클릭이 빗나가요)
       // 카드에 따로 펼쳐 둔 표(예: 🛒 사고파는 때)는 닫힌 높이로 계산 → 펼쳐도 위 본문이 쪼그라들지 않게
@@ -1924,10 +1927,9 @@ function renderSum() {
     const box = [...card.querySelectorAll(".today")].find(b => b.textContent.trim());
     if (box) { const c = box.cloneNode(true); c.removeAttribute("id");
       if (id === "c-lt") ltBrief(c);
-      c.querySelectorAll("[data-plain]").forEach(x => { x.textContent = x.textContent.replace(/ · .*$/, " · " + x.dataset.plain); });
       (SUM_EXTRA[id] || []).forEach(([hd, sel]) => { const src = card.querySelector(sel); if (!src || !src.textContent.trim()) return;
         const w = document.createElement("div"); w.className = "mw sumx"; w.innerHTML = `<div class="mwh">${hd}</div>`; w.append(src.cloneNode(true)); c.append(w); });
-      if (id === "c-preopen") { const w = poCompare(); if (w) c.append(w); }
+      if (id === "c-preopen") { c.querySelectorAll(".pocmp, .pobtn").forEach(x => x.remove()); const w = poCompare(); if (w) c.append(w); }
       c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
     else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "아직 불러오는 중이거나 결과가 없어요."; it.append(e); }
     if (up) { const t = it.querySelector(":scope > .today"); if (t) t.replaceWith(...t.childNodes); it.append(hd); }
@@ -1967,7 +1969,20 @@ async function loadPoCompare() {
     const real = (D[d].outcome_k200 || {}).open_ret;
     return {d, score: D[d].total, v, side, nd, sc, real: real == null ? null : +real, late: !!n && String(n.time || "") >= "09:00"};
   }).slice(-7).reverse();
+  poCard();
   if (document.body.dataset.view === "sum") renderSum();
+}
+// 개장 전 청산 봇 카드의 황금 박스에도 같은 비교표. 휴대폰 한 화면에 들어가게 최근 한 줄만 보이고, 나머지는 '자세히 보기 ▼'
+function poCard() {
+  const box = $("preopenToday"); if (!box) return;
+  box.querySelectorAll(".pocmp, .pobtn").forEach(x => x.remove());
+  const w = box.textContent.trim() ? poCompare() : null;
+  box.classList.toggle("pofold", !!w); if (!w) return;
+  w.classList.add("pocmp");
+  const b = document.createElement("button"); b.type = "button"; b.className = "fitbtn pobtn";
+  const lab = () => { const o = box.classList.contains("open"); b.textContent = o ? "▲ 접기" : "자세히 보기 ▼"; b.classList.toggle("fold", o); };
+  b.onclick = () => { const o = box.classList.toggle("open"); lab(); if (!o) box.closest(".card").scrollIntoView({block: "start"}); fitSoon(); };
+  lab(); box.append(w, b);
 }
 function poCompare() {
   if (!poRows || !poRows.length) return null;
