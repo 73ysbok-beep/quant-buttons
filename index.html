@@ -266,7 +266,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .sumit[data-src=c-lt] .rbt td:first-child,.sumit[data-src=c-lt] .rbt th:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}
 .sumit[data-src=c-lt] .rbt th.r{white-space:normal;word-break:keep-all}
 .sumx.alarmbox,.sumx.alarmbox.on{border:0;border-top:1px solid #5a4a14;border-radius:0;background:none;padding:10px 0 0;margin:10px 0 0}
-.pot{table-layout:fixed;width:min(100%,335px);margin:0 auto}.pot .g th{text-align:center;color:#fde68a;font-weight:800;font-size:13.5px;word-break:keep-all;background:#2a2410;border-radius:6px 6px 0 0}.sumx .pot .sp{border-bottom:0;padding:0;background:none}.pot td{vertical-align:top;line-height:1.3;font-size:14.5px}.pot th{vertical-align:bottom;line-height:1.2;font-size:12.5px}.pot td.r{vertical-align:bottom;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}.pot td:not(.r){word-break:keep-all}.pot .u{display:block}.pot .pow{color:#4ade80;font-weight:800}.pot .pol{color:#f87171;font-weight:800}
+.pot{table-layout:fixed;width:min(100%,335px);margin:0 auto}.pot .g th{text-align:center;color:#fde68a;font-weight:800;font-size:13.5px;word-break:keep-all;background:#2a2410;border-radius:6px 6px 0 0}.sumx .pot .sp{border-bottom:0;padding:0;background:none}.pot td{vertical-align:top;line-height:1.3;font-size:14.5px}.pot th{vertical-align:bottom;line-height:1.2;font-size:12.5px}.pot td.r{vertical-align:bottom;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}.pot td:not(.r){word-break:keep-all}.pot .u{display:block}.pot .as{font-size:min(13px,3.3vw);white-space:nowrap;color:var(--muted)}.pot .pow{color:#4ade80;font-weight:800}.pot .pol{color:#f87171;font-weight:800}.pot .wk{font-weight:400;opacity:.8}
 .pqtoday .pqt{margin-top:6px}.pqtoday .pqt td,.pqtoday .pqt th{padding:4px 3px;border-bottom:1px solid #2a2410;font-size:13.5px;line-height:1.25;vertical-align:middle}.pqtoday .pqt th{font-size:12px;line-height:1.2;vertical-align:bottom}.pqtoday .pqt th.r{white-space:normal;word-break:keep-all}.pqtoday .pqt td:first-child{word-break:keep-all;overflow-wrap:anywhere}.pqtoday .pqt td:nth-child(2){white-space:nowrap}.pqtoday .pqt td.r{font-size:15px;font-variant-numeric:tabular-nums}.pqtoday .pqt tr:last-child td{border-bottom:0}.pqtoday .pqt small.u{color:var(--muted)}.pqtoday .pb{color:#f87171}.pqtoday .ps{color:#60a5fa}.pqtoday .px{color:#fb923c}.pqtoday .ph{color:#facc15}.pqtoday .mwp{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 </style>
 </head>
@@ -1955,26 +1955,27 @@ async function loadPoCompare() {
   };
   poRows = days.map((d, i) => {
     const nx = days[i + 1], nd = nights.find(x => x > d && (!nx || x <= nx)), n = nd ? N[nd] : null, v = pick(d);
-    // 봇과 같은 기준: 인버스를 샀으면 부호를 뒤집어요. 관망이면 코스피 방향으로만 적어요
-    const sc = n && n.total_long != null ? (v.k === "I" ? -n.total_long : +n.total_long) : null;
-    return {d, score: D[d].total, v, nd, sc, late: !!n && String(n.time || "") >= "09:00"};
+    // 모든 줄 같은 기준: +면 어제 판정 쪽에 유리. 관망한 날은 점수가 −면 인버스, 0점·+면 KODEX 200을 샀다고 보고 매겨요 (루이스 님 결정 12/23)
+    const t = +D[d].total, side = v.k !== "N" ? v.k : t < 0 ? "I" : "L";
+    const sc = n && n.total_long != null ? (side === "I" ? 0 - n.total_long : +n.total_long) : null;
+    return {d, score: D[d].total, v, side, nd, sc, late: !!n && String(n.time || "") >= "09:00"};
   }).slice(-7).reverse();
   if (document.body.dataset.view === "sum") renderSum();
 }
 function poCompare() {
   if (!poRows || !poRows.length) return null;
   const md = d => `${d.slice(5).split("-").map(Number).join("/")}(${"일월화수목금토"[new Date(d + "T00:00:00Z").getUTCDay()]})`, sg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
-  const wind = r => r.v.k === "N" ? (r.sc >= 4 ? ["코스피 상승", ""] : r.sc <= -4 ? ["코스피 하락", ""] : ["방향 불분명", "muted"])
-    : r.sc >= 4 ? ["순풍 (유리)", "pow"] : r.sc <= -4 ? ["역풍 (불리)", "pol"] : ["방향 불분명", "muted"];
+  const wind = r => r.sc >= 4 ? ["순풍 (유리)", "pow"] : r.sc <= -4 ? ["역풍 (불리)", "pol"]
+    : r.sc > 0 ? ["약한 순풍", "pow wk"] : r.sc < 0 ? ["약한 역풍", "pol wk"] : ["중립", "muted"];
   const w = document.createElement("div"); w.className = "mw sumx";
   w.innerHTML = `<div class="mwh">🔁 어제 판정 ↔ 오늘 아침 <small>(최근 ${poRows.length}번)</small></div>
     <table class="rbt pot"><colgroup><col style="width:27%"><col style="width:11%"><col style="width:10%"><col style="width:38%"><col style="width:14%"></colgroup>
       <tr class="g"><th colspan="2">마감 전 판정 결과</th><th class="sp"></th><th colspan="2">개장 전 청산 판정 결과</th></tr>
       <tr><th>판정</th><th class="r">점수</th><th class="sp"></th><th>다음 날 아침</th><th class="r">점수</th></tr>${poRows.map(r => {
       const a = r.sc == null ? null : wind(r);
-      return `<tr><td><small class="u">${md(r.d)}</small>${r.v.k === "N" ? r.v.t : `<b>${esc(r.v.t)}</b>`}</td><td class="r">${r.score == null ? "—" : sg(+r.score)}</td><td class="sp"></td>
+      return `<tr><td><small class="u">${md(r.d)}</small>${r.v.k === "N" ? `관망 <span class="as">(${r.side === "L" ? "KODEX 200" : "인버스"})</span>` : `<b>${esc(r.v.t)}</b>`}</td><td class="r">${r.score == null ? "—" : sg(+r.score)}</td><td class="sp"></td>
         ${a ? `<td><small class="u">${md(r.nd)}${r.late ? " 개장 뒤 실행" : ""}</small><span class="${a[1]}">${a[0]}</span></td><td class="r">${sg(r.sc)}</td>` : '<td class="muted">아직 없음</td><td class="r">—</td>'}</tr>`; }).join("")}</table>
-    <div class="ft"><b>순풍</b>은 어제 판정에 유리하게 <b>시작할</b> 가능성이 높다는 뜻이에요. 장이 열린 뒤 방향은 과거 검증에서 거의 못 맞혔어요.<br>관망한 날은 산 게 없어서 코스피 방향만 적어요. 판정은 모의매매(통합 판정) 기준이에요.</div>`;
+    <div class="ft">오른쪽 점수는 <b>+면 어제 판정에 유리, −면 불리</b>예요 (1~3점은 약함, 4점부터 뚜렷함).<br><b>관망</b>은 실제로 사지 않았지만 괄호 속 종목을 샀다고 보고 매겨요 (점수가 −면 인버스, 0점·+면 KODEX 200).<br>아침 <b>시작</b>이 유리하다는 뜻까지만이에요. 장이 열린 뒤 방향은 과거 검증에서 거의 못 맞혔어요.</div>`;
   return w;
 }
 // 종합 판정 맨 밑: 종목 퀀트가 연금 자산(주간 브리핑 9개 ETF)을 분석한 결과 (pension_quant.json, 매주 일요일)
