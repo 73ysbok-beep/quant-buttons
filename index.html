@@ -264,6 +264,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 .sumit .today{margin-top:0}.sumx{border-top:1px solid #5a4a14;margin-top:10px;padding-top:8px}.sumx .mwh{font-size:14px;color:#fde68a;font-weight:800;margin-bottom:4px}.sumx .mwh small{color:var(--muted);font-weight:400}.sumx .kpis{margin:4px 0 0}.sumx .rb{margin:0}.sumx .rbt td,.sumx .rbt th{border-bottom-color:#2a2410}.sumit .empty{color:var(--muted);font-size:14px;padding:10px 12px;border:1px dashed #5a4a14;border-radius:12px}
 .sumit[data-src=c-lt] .rbt td:first-child,.sumit[data-src=c-lt] .rbt th:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}
 .sumit[data-src=c-lt] .rbt th.r{white-space:normal;word-break:keep-all}
+.sumx.alarmbox,.sumx.alarmbox.on{border:0;border-top:1px solid #5a4a14;border-radius:0;background:none;padding:10px 0 0;margin:10px 0 0}
 .pqtoday .pqt{margin-top:6px}.pqtoday .pqt td,.pqtoday .pqt th{padding:4px 3px;border-bottom:1px solid #2a2410;font-size:13.5px;line-height:1.25;vertical-align:middle}.pqtoday .pqt th{font-size:12px;line-height:1.2;vertical-align:bottom}.pqtoday .pqt th.r{white-space:normal;word-break:keep-all}.pqtoday .pqt td:first-child{word-break:keep-all;overflow-wrap:anywhere}.pqtoday .pqt td:nth-child(2){white-space:nowrap}.pqtoday .pqt td.r{font-size:15px;font-variant-numeric:tabular-nums}.pqtoday .pqt tr:last-child td{border-bottom:0}.pqtoday .pqt small.u{color:var(--muted)}.pqtoday .pb{color:#f87171}.pqtoday .ps{color:#60a5fa}.pqtoday .px{color:#fb923c}.pqtoday .ph{color:#facc15}.pqtoday .mwp{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 </style>
 </head>
@@ -1885,6 +1886,17 @@ const SUM_EXTRA = {
   "c-paper": [["📊 누적 현황 · 단계별 적중률", "#paperBody .sum table"]],
   "c-usfc": [["📊 누적 적중률", "#usfcBody .sum table"]]
 };
+// 종합 판정의 코스피 장기 예측: 12개월·6개월 뒤 표만 남기고(근거·식 예상 뺌), 그 밑에 알람 신호 4개(그래프·설명 뺌)
+function ltBrief(c) {
+  const g = c.querySelector(".tr .act"), th = c.querySelector("table th");
+  if (g && th) th.innerHTML = `과거 '${esc(g.textContent.trim().split(/\s+/).pop())}'<br>등급일 때`;
+  c.querySelectorAll(".tr, details").forEach(x => x.remove());
+  const src = $("ltAlarm"); if (!src || !src.textContent.trim()) return;
+  const w = document.createElement("div"); w.className = src.className + " sumx";
+  [".ah", ".as", "table"].forEach(q => { const x = src.querySelector(":scope > " + q); if (x) w.append(x.cloneNode(true)); });
+  w.querySelectorAll(".sprow").forEach(x => x.remove());
+  c.append(w);
+}
 const SUM_IDS = ["c-macro", "c-lt", "c-pension", "c-btc", "c-preclose", "c-paper", "c-usfc"];
 let fromHome = false, sumTimer = null;
 function renderSum() {
@@ -1897,6 +1909,7 @@ function renderSum() {
     hd.innerHTML = `${esc(name)} <span>봇으로 ›</span>`; it.append(hd);
     const box = [...card.querySelectorAll(".today")].find(b => b.textContent.trim());
     if (box) { const c = box.cloneNode(true); c.removeAttribute("id");
+      if (id === "c-lt") ltBrief(c);
       (SUM_EXTRA[id] || []).forEach(([hd, sel]) => { const src = card.querySelector(sel); if (!src || !src.textContent.trim()) return;
         const w = document.createElement("div"); w.className = "mw sumx"; w.innerHTML = `<div class="mwh">${hd}</div>`; w.append(src.cloneNode(true)); c.append(w); });
       c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); it.append(c); }
