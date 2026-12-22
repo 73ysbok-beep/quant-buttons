@@ -1943,14 +1943,14 @@ async function loadPoCompare() {
     const o = O[d], t = o && !o.error && o.target;
     if (t) {
       const P = o.paper || {}, p = P.position, i = (P.inverse_today || [])[0];
-      if (t["069500"] > 0) return {k: "L", t: `KODEX 200 ${p && p.date !== d ? "보유" : "매수"}${p ? " " + pct((p.w ?? 1) * (p.frac ?? 1)) : ""}`};
+      if (t["069500"] > 0) return {k: "L", t: `코스피${p && p.date !== d ? " 보유" : ""}${p ? " " + pct((p.w ?? 1) * (p.frac ?? 1)) : ""}`};
       if (t["114800"] > 0) return {k: "I", t: `인버스 ${pct(i && i.w != null ? i.w : .5)}`};
       return {k: "N", t: "관망"};
     }
     const T = C.trades || [], inv = (C.inverse || []).find(x => x.date === d);
     if (inv) return {k: "I", t: `인버스 ${pct(inv.w ?? .5)}`};
     if (T.some(x => /인버스/.test(x.side) && x.in === d)) return {k: "I", t: "인버스 50%"};
-    if ((C.position && C.position.date <= d) || T.some(x => !/인버스/.test(x.side) && x.in <= d && d < x.out)) return {k: "L", t: "KODEX 200 보유"};
+    if ((C.position && C.position.date <= d) || T.some(x => !/인버스/.test(x.side) && x.in <= d && d < x.out)) return {k: "L", t: "코스피 보유"};
     return {k: "N", t: "관망"};
   };
   poRows = days.map((d, i) => {
@@ -1975,9 +1975,9 @@ function poCompare() {
       <tr class="g"><th colspan="2">마감 전 판정 결과</th><th class="sp"></th><th colspan="2">개장 전 청산 판정 결과</th><th class="sp"></th><th>실제 움직임</th></tr>
       <tr><th>판정</th><th class="r">점수</th><th class="sp"></th><th>다음 날<br>아침</th><th class="r">점수</th><th class="sp"></th><th class="r">시초가<small class="u">(%)</small></th></tr>${poRows.map(r => {
       const a = r.sc == null ? null : wind(r);
-      return `<tr><td><small class="u">${md(r.d)}</small>${r.v.k === "N" ? `관망 <span class="as">(${r.side === "L" ? "KODEX 200" : "인버스"})</span>` : `<b>${esc(r.v.t)}</b>`}</td><td class="r">${r.score == null ? "—" : sg(+r.score)}</td><td class="sp"></td>
+      return `<tr><td><small class="u">${md(r.d)}</small>${r.v.k === "N" ? `관망 <span class="as">(${r.side === "L" ? "코스피" : "인버스"})</span>` : `<b>${esc(r.v.t)}</b>`}</td><td class="r">${r.score == null ? "—" : sg(+r.score)}</td><td class="sp"></td>
         ${a ? `<td><small class="u">${md(r.nd)}${r.late ? " 개장 뒤 실행" : ""}</small><span class="${a[1]}">${a[0]}</span></td><td class="r">${sg(r.sc)}</td>` : '<td class="muted">아직 없음</td><td class="r">—</td>'}<td class="sp"></td><td class="r ${r.real > 0 ? "up" : r.real < 0 ? "dn" : ""}">${r.real == null ? '<span class="muted">—</span>' : (r.real > 0 ? "+" : r.real < 0 ? "−" : "") + Math.abs(r.real).toFixed(2)}</td></tr>`; }).join("")}</table>
-    <div class="ft"><b>실제 움직임</b>은 모두 KODEX 200 기준이에요. 판정 때(오후 3시쯤) 가격보다 다음 거래일 시초가가 몇 % 오르거나 내렸는지예요. 인버스 쪽 판정은 내려야 맞아요. 그날 오후 4시쯤 채워져요.<br>아침 점수는 <b>+면 어제 판정에 유리, −면 불리</b>예요 (1~3점은 약함, 4점부터 뚜렷함).<br><b>관망</b>은 실제로 사지 않았지만 괄호 속 종목을 샀다고 보고 매겨요 (점수가 −면 인버스, 0점·+면 KODEX 200).<br>순풍은 아침 <b>시작</b>이 유리하다는 뜻까지만이에요. 장이 열린 뒤 방향은 과거 검증에서 거의 못 맞혔어요.</div>`;
+    <div class="ft"><b>실제 움직임</b>은 모두 코스피(KODEX 200 가격) 기준이에요. 판정 때(오후 3시쯤) 가격보다 다음 거래일 시초가가 몇 % 오르거나 내렸는지예요. 인버스 쪽 판정은 내려야 맞아요. 그날 오후 4시쯤 채워져요.<br>아침 점수는 <b>+면 어제 판정에 유리, −면 불리</b>예요 (1~3점은 약함, 4점부터 뚜렷함).<br><b>관망</b>은 실제로 사지 않았지만 괄호 속 종목을 샀다고 보고 매겨요 (점수가 −면 인버스, 0점·+면 코스피).<br>순풍은 아침 <b>시작</b>이 유리하다는 뜻까지만이에요. 장이 열린 뒤 방향은 과거 검증에서 거의 못 맞혔어요.</div>`;
   return w;
 }
 // 종합 판정 맨 밑: 종목 퀀트가 연금 자산(주간 브리핑 9개 ETF)을 분석한 결과 (pension_quant.json, 매주 일요일)
