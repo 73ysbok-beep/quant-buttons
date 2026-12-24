@@ -96,6 +96,7 @@ dialog#repDlg::backdrop{background:rgba(2,6,23,.85)}
 .rp-top button{width:auto;min-height:0;height:34px;padding:0 12px;margin:0}#repFrame{flex:1;width:100%;border:0;background:#fff}
 #repMsg{flex:1;padding:18px;font-size:15px;line-height:1.6;overflow:auto}.rp-in>.fold{margin:0;border-radius:0}
 a.eggbtn{display:block;margin:0 0 12px;padding:6px 12px;border:1.5px solid #d4a72c;border-radius:12px;color:#fde68a;font-size:16.5px;font-weight:700;text-align:center;text-decoration:none}
+.eggrow{display:flex;gap:8px;margin:0 0 12px}.eggrow a.eggbtn{margin:0;padding:6px 4px;font-size:15px;white-space:nowrap;flex:1 1 auto}
 a.reclink{display:block;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-decoration:none}
 button.helpbtn{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-align:left}
 dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
@@ -315,7 +316,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
   <div class="card macro" id="c-macro">
     <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><button type="button" class="replink" data-rep="macro" data-title="거시경제 리포트" title="봇이 만든 HTML 리포트 보기" aria-label="거시경제 리포트 HTML 리포트 보기">📑</button><span class="badge" id="b-macro">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
-    <a class="eggbtn" href="rate_egg.html" target="_blank" rel="noopener">🥚 금리사이클 달걀이론 ↗</a>
+    <div class="eggrow"><a class="eggbtn" href="rate_egg.html" target="_blank" rel="noopener">🥚 금리사이클 달걀이론 ↗</a><a class="eggbtn" href="rate_now.html" target="_blank" rel="noopener">📍 현단계 ↗</a></div>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
     <details id="bsBox"><summary>🛒 주식 사고파는 때 한눈에</summary>
       <div id="bsTable"></div>
