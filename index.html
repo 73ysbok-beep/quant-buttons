@@ -96,6 +96,7 @@ dialog#repDlg::backdrop{background:rgba(2,6,23,.85)}
 .rp-top button{width:auto;min-height:0;height:34px;padding:0 12px;margin:0}#repFrame{flex:1;width:100%;border:0;background:#fff}
 #repMsg{flex:1;padding:18px;font-size:15px;line-height:1.6;overflow:auto}.rp-in>.fold{margin:0;border-radius:0}
 a.eggbtn{display:block;margin:0 0 12px;padding:6px 12px;border:1.5px solid #d4a72c;border-radius:12px;color:#fde68a;font-size:16.5px;font-weight:700;text-align:center;text-decoration:none}
+.eggrow{display:flex;gap:8px;margin:0 0 12px}.eggrow a.eggbtn{margin:0;padding:6px 4px;font-size:15px;white-space:nowrap;flex:1 1 auto}
 a.reclink{display:block;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-decoration:none}
 button.helpbtn{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0;margin-top:4px;color:#a5b4fc;font-size:14.5px;font-weight:700;text-align:left}
 dialog#helpDlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:94vw;max-height:88vh}
@@ -315,7 +316,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
   <div class="card macro" id="c-macro">
     <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><button type="button" class="replink" data-rep="macro" data-title="거시경제 리포트" title="봇이 만든 HTML 리포트 보기" aria-label="거시경제 리포트 HTML 리포트 보기">📑</button><span class="badge" id="b-macro">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
-    <a class="eggbtn" href="rate_egg.html" target="_blank" rel="noopener">🥚 금리사이클 달걀이론 ↗</a>
+    <div class="eggrow"><a class="eggbtn" href="rate_egg.html" target="_blank" rel="noopener">🥚 금리사이클 달걀이론 ↗</a><a class="eggbtn" href="rate_now.html" target="_blank" rel="noopener">📍 현단계 ↗</a></div>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
     <details id="bsBox"><summary>🛒 주식 사고파는 때 한눈에</summary>
       <div id="bsTable"></div>
@@ -347,7 +348,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
       <label class="chk"><input type="checkbox" id="pfSave" checked> 저장해서 다음 주 자동 브리핑에도 쓰기</label>
       <p class="muted" style="margin:6px 0 0">이 칸을 고친 경우에만 값을 보내요. 고치지 않으면 저장된 값을 그대로 써요.</p>
     </details>
-    <details id="cycBox"><summary>📊 금리 사이클 단계별 자산 비중</summary>
+    <details id="cycBox"><summary>📊 금리 단계별 비중 (달걀이론)</summary>
       <div id="cycTable"></div>
     </details>
     <div style="height:12px"></div>
@@ -638,8 +639,11 @@ async function readJson(path) {
   return r.json();
 }
 const LVC = {Low: ["#052e1a", "#86efac", "낮음"], Medium: ["#3a2a05", "#fde68a", "보통"], High: ["#3b0d0d", "#fca5a5", "높음"]};
-const SC = {"1": "#f97316", "2": "#facc15", "3": "#22c55e", "4": "#a78bfa", C: "#f43f5e", A: "#facc15", B: "#22c55e", D: "#a78bfa", E: "#f97316", F: "#facc15"};
-const AC = {VOO: ["#3b82f6", "미국주식"], TLT: ["#a78bfa", "장기채"], GLD: ["#facc15", "금"], BTC: ["#f97316", "BTC"], SGOV: ["#64748b", "단기채·현금"]};
+const SC = {"1": "#4fc3dc", "2": "#1f9d55", "3": "#ffe11f", "4": "#ff9435", "5": "#ef3e3a", "6": "#4f9ff0"};      // 달걀 그림과 같은 색
+// 금리사이클 달걀이론 6단계 (kospi_bot rate_egg.py와 같은 열쇠). 5R = 5단계에서 금리 재인상, 4S = 팔기 신호 뒤, 5N = 팔기 신호 없는 인하 지속
+const EGG_OLD = {"1-1":"1","1-2":"2","1-3":"2","2-1":"3","2-2":"3","2-3":"3","3-1":"4","3-2":"5","3-3":"5R","4-1":"6","4-2":"6","C-1":"5","C-2":"6"};   // 봇이 아직 새로 안 돌았을 때 옛 단계 읽기
+const eggKey = st => st ? (st.key || EGG_OLD[st.code] || null) : null;
+const AC = {VOO: ["#3b82f6", "3대지수"], TLT: ["#a78bfa", "장기채"], GLD: ["#facc15", "금"], BTC: ["#f97316", "BTC"], SGOV: ["#22c55e", "달러"]};
 const permMsg = '<p class="muted">거시 리포트를 화면에 보여 주려면 GitHub 토큰에 <b style="color:var(--ink)">Contents 읽기(Read-only)</b> 권한을 추가해야 해요. 토큰 설정 → quant-buttons 토큰 → Edit → Permissions에서 Contents를 Read-only로 바꾸면 돼요. 텔레그램 리포트는 권한과 상관없이 와요.</p>';
 function more(inner) {
   return `<details class="more"><summary></summary><div class="mbody">${inner}</div><button type="button" class="fold">▲ 접기</button></details>`;
@@ -667,12 +671,11 @@ function story(sy) {
     ${(sy.checks || []).length ? `<div class="syc"><b>👀 이번 주 체크포인트</b>${sy.checks.map((c, i) => `<div>${i + 1}. <b>${esc(c[0])}</b> — ${esc(c[1])}</div>`).join("")}</div>` : ""}</details></div>`;
 }
 
-// 금리 사이클 단계별 퇴직연금 목표 비중 (macro_cycle.py target_weights, 리스크 낮음·M2 보정 없음 — 2026-12-19 기준:
-// 3-2 주식 축소, 실질 주식 바닥 20%(C-x 위기 제외)·상한 85%(주식 55%↑ 단계 +15%p), 혼합형 몫은 주식·현금에 나눠 넣음). [단계, 이름, 주식, 장기채, 금, 현금, 혼합형, 📈 켜지면 주식]
-const CYC_W = [["1-1","인상 개시",22.5,14,16.5,47,0,20],["1-2","인상 가속",21.5,13.5,20,45,0,20],["1-3","인상 말기",33,14,10.5,42.5,0,20],
-  ["2-1","첫 동결",72.5,17.5,0,10,5,36],["2-2","동결 지속",83.5,3,0,13.5,27,47],["2-3","인하 준비",85,0,0,15,30,73.5],
-  ["3-1","첫 인하",71.5,26,0.5,2,4,37.5],["3-2","인하 확산 ⚠️",20,26,29,25,0,20],["3-3","인하 후 미세 재인상",57.5,3.5,18,21,11,36],
-  ["4-1","인하 후 동결",44.5,14,6,35.5,0,23.5],["4-2","인상 예고",46.5,15,6.5,32,0,24.5],["C-1","위기 발발",1,43.5,16,39.5,0,1],["C-2","위기 후 회복",82.5,3.5,0.5,13.5,26,82.5]];
+// 달걀이론 단계별 비중 (rate_egg.py judge·pension_mix와 같은 값). [열쇠, 번호와 이름, 붙임말, 3대지수, 금, 달러, 퇴직연금 금, 퇴직연금 달러]
+// 퇴직연금은 주식+금이 85%까지라(직접 위험자산 70% + 혼합형 30%의 절반) 넘는 만큼 금을 줄이고 달러를 늘려요
+const CYC_W = [["1","1 인상 시작","",10,17.5,72.5],["2","2 인상 지속","처음",22.5,30,47.5],["2","2 인상 지속","6개월 뒤",40,30,30],["3","3 고점 동결","",72.5,20,7.5,12.5,15],
+  ["4","4 인하 시작","팔기 신호 전",72.5,22.5,5,12.5,15],["4S","4 인하 시작","팔기 신호 뒤",20,30,50],["5","5 인하 지속","",10,30,60],["5R","5 인하 지속","금리 재인상",57.5,18,24.5],
+  ["6","6 저점 동결","처음",30,20,50],["6","6 저점 동결","6개월 뒤",70,20,10,15,15]];
 let CYC_M = null, CYC_SPLIT = null;
 function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·나스닥·다우 비율대로 나눔(봇이 실제로 쓰는 방식)
   const g = n => (rows || []).filter(r => r.name.includes(n)).reduce((t, r) => t + (r.cur || 0), 0);
@@ -680,83 +683,60 @@ function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·�
   return t > 0 ? [sp / t, nq / t, dw / t] : [1, 0, 0];
 }
 function setCycSplit(rows) { CYC_SPLIT = eqSplit(rows); renderCycleTable(null); }
-// 주식 사고파는 때 한눈에 (2026-12-19 금리 사이클 검증 정리 — 퇴직연금 실질 주식, 리스크 낮음 기준)
-const BUY_SELL = [["buy","사기①","4-1","인하 후 동결 6개월",44.5,"주식 다시 담기 (재진입)"],
-  ["","유지","4-2","인상 예고",46.5,""],
-  ["sell","팔기①","1-1","첫 인상",22.5,"주식 절반 넘게 줄이기"],
-  ["sell","팔기②","📈","2년물−기준금리 ≥0.75%p",20,"큰 인상 예상 → 바닥(20%)까지"],
-  ["buy","사기②","2-1","인상 멈춤 2개월",72.5,"주식 늘리기 시작"],
-  ["","늘리기","2-2·2-3","동결 지속 → 인하 준비",85,"상한 85%까지"],
-  ["","유지","3-1","첫 인하",71.5,"🧯 매도 점검 신호 지켜보기"],
-  ["sell","팔기③","3-2","인하 확산",20,"폭락 1위 구간 → 바닥(20%)"],
-  ["","유지","3-3","인하 후 미세 재인상",57.5,"+15%p 제외 — 재인상 이어지는지 보고 판단"],
-  ["sell","위기","C-1","위기 발발",1,"바닥 예외 → 거의 다 팔기"],
-  ["buy","사기③","C-2","위기 후 회복",82.5,"크게 다시 담기"]];
-function buySellTable(code) {
-  const rows = BUY_SELL.map(r => `<tr class="${r[0]}${r[2].split("·").includes(code) ? " now" : ""}"><td><b>${esc(r[1])}</b></td><td>${esc(r[2])} ${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ""}</td><td class="n">${r[4]}</td></tr>`).join("");
-  return `<table class="bst"><tr><th style="width:24%">할 일</th><th>언제 (단계)</th><th style="width:18%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:14px">퇴직연금 실질 주식 기준이에요(리스크 낮음). 위기 단계 말고는 최소 20%·최대 85%예요. 🧯 매도 점검과 🚦 6단계 신호는 알림만 하고 비중은 직접 판단해요.</p>`;
+// 주식 사고파는 때 한눈에 (달걀이론의 사기·팔기 네 때). [종류, 할 일, 단계 열쇠, 언제, 주식, 한마디]
+const BUY_SELL = [["sell","팔기①","1","1단계 — 기준금리를 처음 올린 날","10","크게 줄이고 달러로"],
+  ["buy","사기①","3","3단계 — 마지막 인상 2개월 뒤","72.5","크게 늘리기"],
+  ["sell","팔기②","4S","4단계 — 첫 인하 뒤 빅컷 0.5% 이상 · VIX 25 이상 · 달러 3개월 +7% 이상 중 하나","20","5단계에선 10까지"],
+  ["buy","사기②","6","6단계 — 마지막 빅컷 3개월 뒤","30→70","3개월마다 20씩 늘리기 · 팔기 신호가 없던 인하면 바로 70"],
+  ["sell","줄이기","📈","2년물이 기준금리 상단보다 0.75%p 이상 높을 때","−20%p","인상 예상 신호 · 20% 밑으로는 안 줄여요"]];
+function buySellTable(key) {
+  const rows = BUY_SELL.map(r => `<tr class="${r[0]}${r[2] === key ? " now" : ""}"><td><b>${esc(r[1])}</b></td><td>${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ""}</td><td class="n">${r[4]}</td></tr>`).join("");
+  return `<table class="bst"><tr><th style="width:20%">할 일</th><th>언제</th><th style="width:20%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
+    <p class="muted" style="margin:6px 0 0;font-size:14px">단계가 바뀌는 날 비중도 바뀌어요. 🛡 긴급 모드가 켜지면 어느 단계든 주식을 절반으로 줄여요.</p>`;
 }
 function renderBuySell(code) { const el = $("bsTable"); if (el) el.innerHTML = buySellTable(code); }
 renderBuySell(null);
-// 거시경제 카드 맨 위 황금 박스: 지금 단계가 위 표의 '사기·팔기·위기' 줄에 해당할 때만 그 줄을 그대로 띄워요(평소엔 안 보임)
+// 거시경제 카드 맨 위 황금 박스: 지금 단계가 위 표의 '사기·팔기' 줄에 해당할 때만 그 줄을 그대로 띄워요(평소엔 안 보임)
 function bsVerdict(m) {
-  const code = m && m.stage ? m.stage.code : null; if (!code) return "";
-  let row = BUY_SELL.find(r => r[0] && r[2].split("·").includes(code));
-  if (m.expect_watch && m.expect_watch.on && !code.startsWith("C")) row = BUY_SELL.find(r => r[2] === "📈");
+  const key = eggKey(m && m.stage); if (!key) return "";
+  const ew = m.expect_watch || {}, w = (m.weights || {}).pension || {};
+  const row = ew.on && ew.adj ? BUY_SELL.find(r => r[2] === "📈") : BUY_SELL.find(r => r[2] === key);
   if (!row) return "";
   const buy = row[0] === "buy", c = buy ? "#22c55e" : "#f43f5e";
   return `<div class="bsnow"><div class="bh">${buy ? "🟢" : "🔴"} 현재는 <b style="color:${c}">${buy ? "살 시기" : "팔 시기"}</b>입니다</div>
-    <div class="bl"><b style="color:${c}">${esc(row[1])}</b> — ${esc(row[2])} ${esc(row[3])} → 연금 실질 주식 <b>${row[4]}%</b>${row[5] ? `<br><small>${esc(row[5])}</small>` : ""}</div></div>`;
+    <div class="bl"><b style="color:${c}">${esc(row[1])}</b> — ${esc(row[3])} → 연금 실질 주식 <b>${esc(w.VOO != null ? w.VOO : row[4])}%</b>${row[5] ? `<br><small>${esc(row[5])}</small>` : ""}</div></div>`;
 }
 function renderCycleTable(m) {
   if (m) CYC_M = m; m = CYC_M;
-  const code = m && m.stage ? m.stage.code : null;
-  const sp = CYC_SPLIT || [1, 0, 0];
-  const split = v => sp.map(x => Math.round(v * x));
-  const round100 = xs => {                 // 합이 정확히 100이 되게 반올림(나머지가 큰 칸부터 1씩)
-    const fl = xs.map(Math.floor); let left = 100 - fl.reduce((a, b) => a + b, 0);
-    xs.map((x, i) => [x - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
-    return fl; };
-  const rowsV = CYC_W.map(r => [r[0], r[1], ...round100([...sp.map(k => r[2] * k), r[3], r[4], r[5]]), Math.round(r[7])]);
-  const IDX = [2, 3, 4, 5, 6, 7];
-  const max = IDX.map(i => Math.max(...rowsV.map(r => r[i])));
-  const H = `<tr><th>단계</th>${["S&amp;P", "나스닥", "다우", "장기채", "금", "현금", "📈<br>주식"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>`;
-  const rows = rowsV.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td><b>${r[0]}</b><span>${esc(r[1])}</span></td>${
-    IDX.map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}<td>${r[8]}</td></tr>`).join("");
+  const key = eggKey(m && m.stage), sp = CYC_SPLIT || [1, 0, 0];
+  const v = x => x === undefined || x === null ? "–" : (+x).toFixed(1).replace(/\.0$/, "");
+  const sk = m && m.stage ? m.stage.stock : null;                  // 2·6단계는 지금 주식 비중에 가까운 줄 하나만 표시
+  const same = CYC_W.filter(r => r[0] === (key === "5N" ? "4" : key)),   // 5N(팔기 신호 없는 인하 지속) = 4단계 신호 전 비중
+    nowRow = same.length > 1 && sk != null ? same.reduce((a, b) => Math.abs(b[3] - sk) < Math.abs(a[3] - sk) ? b : a) : same[0];
+  const rows = CYC_W.map(r => { const top = Math.max(r[3], r[4], r[5]);
+    const c = (x, y) => `<td class="${x === top ? "hi" : ""}">${v(x)}${y !== undefined ? `<small style="display:block;font-weight:500">연금 ${v(y)}</small>` : ""}</td>`;
+    return `<tr class="${r === nowRow ? "now" : ""}"><td><b>${esc(r[1])}</b>${r[2] ? `<span>${esc(r[2])}</span>` : ""}</td>${c(r[3])}${c(r[4], r[6])}${c(r[5], r[7])}</tr>`; }).join("");
   let now = "";
   if (m && m.weights) {
-    const f = m.weights.final || {}, p = m.weights.pension || {};
-    const v = x => x === undefined || x === null ? "–" : (+x).toFixed(1).replace(/\.0$/, "");
-    const e3 = x => sp.map(k => v(x * k));
-    const kb = 100 / (100 - (f.BTC || 0));
-    now = `<table class="cwt" style="margin-top:10px"><tr><th>실제 목표</th>${["S&amp;P", "나스닥", "다우", "장기채", "금", "현금"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>
-      <tr><td>거시경제 봇</td>${e3((f.VOO || 0) * kb).map(x => `<td>${x}</td>`).join("")}<td>${v((f.TLT || 0) * kb)}</td><td>${v((f.GLD || 0) * kb)}</td><td>${v((f.SGOV || 0) * kb)}</td></tr>
-      <tr><td>퇴직연금</td>${e3(p.VOO || 0).map(x => `<td>${x}</td>`).join("")}<td>${v(p.TLT)}</td><td>${v(p.GLD)}</td><td>${v(p.SGOV)}</td></tr></table>
-      <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금: 위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
+    const p = m.weights.pension || {}, bond = +p.TLT > 0;
+    now = `<table class="cwt" style="margin-top:10px"><tr><th>지금 목표</th>${["S&amp;P", "나스닥", "다우", ...(bond ? ["장기채"] : []), "금", "달러"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>
+      <tr><td>퇴직연금</td>${sp.map(k => `<td>${v((p.VOO || 0) * k)}</td>`).join("")}${bond ? `<td>${v(p.TLT)}</td>` : ""}<td>${v(p.GLD)}</td><td>${v(p.SGOV)}</td></tr></table>
+      <p class="muted" style="margin:6px 0 0;font-size:15px">3대지수는 지금 보유 비율(${sp.map(x => Math.round(x * 100)).join(" : ")})대로 나눠요.${p.MIX ? ` 혼합형(0052S0) ${v(p.MIX)}% 안의 주식·채권도 주식·달러 칸에 반씩 넣었어요.` : ""}</p>`;
   }
-  const pct = sp.map(x => Math.round(x * 100));
-  $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 85%</b>예요. 주식 55% 넘는 단계는 +15%p 더 담아요(3-3 제외, 직접 위험자산은 70% 한도라 넘는 몫은 혼합형). 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${now}`;
+  $("cycTable").innerHTML = `<table class="cwt"><tr><th style="width:40%">단계</th>${["3대지수", "금", "달러"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>${rows}</table>
+    <p class="muted" style="margin:6px 0 0;font-size:15px">금리사이클 달걀이론 비중이에요(2026-12-24 반영). 2단계와 6단계는 3개월마다 조금씩 늘려요. <b>연금</b>이라고 적힌 칸은 퇴직연금 위험자산 한도 때문에 금을 줄이고 달러로 둔 값이에요. 노란 글씨 = 그 단계에서 가장 많은 자산.</p>${now}`;
 }
 renderCycleTable(null);
 
-function rpLine(rp) {               // 연준 6단계 + 연준 돈(QE/QT) → 폭락·폭등 신호 한 줄 (2026-12-19 금리 사이클 보고서)
-  if (!rp || !rp.phase) return "";
-  const c = {good: "#22c55e", mid: "#facc15", bad: "#f43f5e"}[rp.tone] || "var(--ink)";
-  const act = rp.tone === "bad" ? "줄이기" : (String(rp.phase).startsWith("⑤") && rp.qe === "QE 확대") ? "크게 늘리기" : (rp.act || "");
-  return `<div class="ln" style="color:${c}">🚦 <b>${esc(rp.phase)}</b> · 연준 돈 ${esc(rp.qe || "—")} → <b>${esc(act)}</b> <small>(1년 폭락 ${esc(rp.crash)}%)</small></div>`;
-}
-function swLine(sw) {               // 인하기 매도 점검 5신호 (2026-12-19, 표시·알림 전용) — 켜질 때만 카드 위에 한 줄
+function swLine(sw) {               // 달걀이론 팔기 신호(빅컷·VIX·달러) — 4·5단계일 때만 카드 위에 한 줄
   if (!sw || !sw.active) return "";
   const c = {red: "#f43f5e", orange: "#fb923c", green: "#22c55e"}[sw.level] || "var(--ink)";
-  const on = (sw.signals || []).filter(x => x.on).map(x => x.name.split("(")[0]).join("·");
-  return `<div class="ln" style="color:${c}">🧯 <b>매도 점검 ${esc(String(sw.head || "").split(" — ")[0].slice(2).trim())}</b> <small>(${esc(sw.n)}/5${on ? " · " + esc(on) : ""})</small></div>`;
+  return `<div class="ln" style="color:${c}">🧯 <b>${esc(String(sw.head || "").replace(/^\S+\s*/, ""))}</b></div>`;
 }
-function swMore(sw) {               // 자세히 보기 안: 5신호 표
+function swMore(sw) {               // 자세히 보기 안: 팔기 신호 표
   if (!sw || !sw.signals) return "";
-  const rows = sw.signals.map(x => `<tr><td>${x.on ? "🔴" : x.na ? "❔" : "⚪"} ${esc(x.name)}<div class="muted" style="font-size:13px">기준 ${esc(x.rule)}</div></td><td style="text-align:right">${esc(x.val)}</td></tr>`).join("");
-  return `<p><b>🧯 인하기 매도 점검</b> — ${esc(sw.head)}</p><table class="cwt">${rows}</table><p class="muted" style="font-size:14px">인하 임박(2-3)·인하기에만 켜져요. 비중은 자동으로 안 바꾸고, 최종 판단은 연준 성명을 보고 직접 해요.</p>`;
+  const rows = sw.signals.map(x => `<tr><td>${x.on ? "🔴" : x.na ? "❔" : "⚪"} ${esc(x.name)}<div class="muted" style="font-size:13px">기준 ${esc(x.rule)}</div></td><td style="text-align:right;white-space:normal">${esc(x.val)}</td></tr>`).join("");
+  return `<p><b>🧯 팔기 신호</b> — ${esc(sw.head)}</p><table class="cwt">${rows}</table><p class="muted" style="font-size:14px">첫 인하 뒤 빅컷·VIX·달러 중 하나라도 켜지면 주식을 20%로 줄여요. (참고)로 적힌 줄은 비중을 바꾸지 않아요.</p>`;
 }
 function cwLine(cw) {               // 복합 전조 신호 6개 (2026-12-21, 알림 전용) — 경보 켜짐 또는 신호 1개↑일 때 한 줄
   if (!cw || cw.score == null) return "";
@@ -776,37 +756,33 @@ async function loadMacro() {
     const m = await readJson("macro_state.json");
     let cw = null; try { cw = await readJson("composite_state.json"); } catch (e) {}
     try { renderCycleTable(m); } catch (e) {}
-    try { renderBuySell(m.stage ? m.stage.code : null); } catch (e) {}
-    const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(st.code || "X")[0]] || "#94a3b8";
+    const key = eggKey(m.stage);
+    try { renderBuySell(key); } catch (e) {}
+    try { localStorage.setItem("eggStage", key || ""); } catch (e) {}          // 달걀 그림 창의 '현단계' 표시용(같은 주소라 읽을 수 있어요)
+    const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(key || "X")[0]] || "#94a3b8";
     const ind = Object.fromEntries((m.indicators || []).map(i => [i.name, i]));
     const pick = (n, lbl) => { const i = ind[n]; return `<div><span>${esc(lbl)}</span><b>${!i || i.v === null ? "확인 불가" : esc((typeof i.v === "number" ? (Math.abs(i.v) >= 100 ? i.v.toLocaleString("ko-KR") : i.v) : i.v)) + esc(i.u)}</b></div>`; };
     const fw = m.weights.final;
     const bar = Object.keys(AC).map(k => `<div style="width:${fw[k]}%;background:${AC[k][0]}" title="${AC[k][1]} ${fw[k]}%"></div>`).join("");
-    const leg = Object.keys(AC).map(k => `<span><i style="background:${AC[k][0]}"></i>${AC[k][1]} ${fw[k]}%</span>`).join("");
+    const leg = Object.keys(AC).filter(k => +fw[k] > 0).map(k => `<span><i style="background:${AC[k][0]}"></i>${AC[k][1]} ${fw[k]}%</span>`).join("");
     const pw = m.weights.pension;
-    const ORDER = [["1-1","인상 개시"],["1-2","인상 가속"],["1-3","인상 말기"],["2-1","첫 동결"],["2-2","동결 지속"],["2-3","인하 준비"],
-                   ["3-1","첫 인하"],["3-2","인하 확산"],["3-3","미세 재인상"],["4-1","인하 후 동결"],["4-2","인상 예고"],["C-1","위기 발발"],["C-2","위기 후 회복"]];
-    const NEXT = {"1-1":["1-2"],"1-2":["1-3"],"1-3":["2-1"],"2-1":["2-2","2-3"],"2-2":["2-3"],"2-3":["3-1"],"3-1":["3-2"],"3-2":["4-1","3-3"],
-                  "3-3":["1-1","3-1"],"4-1":["3-1","4-2"],"4-2":["1-1"],"C-1":["C-2"],"C-2":["4-2"]};
-    const GRP = [["① 인상기",3,"#f97316"],["② 고점 동결",3,"#facc15"],["③ 인하기",3,"#22c55e"],["④ 저점 동결",2,"#a78bfa"],["위기",2,"#f43f5e"]];
-    const nx = NEXT[st.code] || [];
-    const nameOf = c => (ORDER.find(o => o[0] === c) || [c, ""])[1];
-    const cyc = `<div class="cyc"><div class="cgrp">${GRP.map(g => `<div style="width:${g[1] / ORDER.length * 100}%;color:${g[2]}">${g[0]}</div>`).join("")}</div>
-      <div class="cbar">${ORDER.map(([c, n]) => `<div class="${c === st.code ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c[0]]}" title="${esc(n)}">${c}</div>`).join("")}</div>
-      <div class="cnote">다음 예상: <b>${nx.map(c => esc(c + " " + nameOf(c))).join(" 또는 ") || "—"}</b></div></div>`;
+    const EGG6 = ["인상 시작", "인상 지속", "고점 동결", "인하 시작", "인하 지속", "저점 동결"];
+    const nx = (st.next || []).map(x => x.key[0]);
+    const cyc = `<div class="cyc"><div class="cgrp" style="color:var(--muted)">${EGG6.map(n => `<div style="width:${100 / 6}%">${n}</div>`).join("")}</div>
+      <div class="cbar">${EGG6.map((n, i) => { const c = String(i + 1); return `<div class="${c === (key || "")[0] ? "on" : nx.includes(c) ? "nx" : ""}" style="background:${SC[c]}" title="${esc(n)}">${c}</div>`; }).join("")}</div>
+      ${(st.next || []).length ? `<div class="cnote">${st.next.map(x => `<div>${x.when === "동결이면" && x.date ? `${+x.date.slice(5, 7)}/${+x.date.slice(8)}까지 동결이면` : esc(x.when)} → <b>${x.key === key ? "지금 단계 그대로" : esc(x.label)}</b> · 주식 ${esc(x.stock)}%</div>`).join("")}</div>` : ""}</div>`;
     const sy = m.story || {};
     let bsv = ""; try { bsv = bsVerdict(m); } catch (e) {}
     box.innerHTML = `${bsv}${(m.changes || []).map(c => `<div class="malert">🚨 ${esc(c)}</div>`).join("")}${m.guard && m.guard.on && !(m.changes || []).some(c => c.includes("긴급")) ? `<div class="malert">🛡 긴급 모드 켜짐${m.guard.since ? " (" + esc(m.guard.since) + "부터)" : ""} — 주식을 절반으로 줄인 비중이에요</div>` : ""}
       <div class="today mtoday"><div class="th">🌐 기준금리 ${esc(st.ffr || "")}${st.last_move ? ` · ${esc(String(st.last_move).slice(5))}` : ""}</div>
-      <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(st.name)}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
+      <div class="tr"><span class="act" style="background:${col}">${esc(st.code)}</span><span class="nm">${esc(String(st.name || "").replace(/\(.*/, ""))}${/\((.*)\)/.test(st.name || "") ? `<small style="display:block;font-size:13px;font-weight:600">${esc(st.name.match(/\((.*)\)/)[1])}</small>` : ""}</span><span class="mlv" style="background:${lv[0]};color:${lv[1]}">리스크 ${lv[2]} ${rk.points}/10</span></div>
       ${cyc}
-      ${rpLine(m.rate_phase)}
       ${swLine(m.sell_watch)}
       ${cwLine(cw)}
-      ${m.expect_watch && m.expect_watch.on ? `<div class="ln" style="color:#fb923c">📈 <b>인상 예상 신호 → 주식 −10%p</b> <small>(2년물−기준금리 +${esc(m.expect_watch.gap)}%p)</small></div>` : ""}
+      ${m.expect_watch && m.expect_watch.on ? `<div class="ln" style="color:#fb923c">📈 <b>인상 예상 신호 → 주식 ${esc(m.expect_watch.adj ? m.expect_watch.adj + "%p" : "그대로")}</b> <small>(2년물−기준금리 +${esc(m.expect_watch.gap)}%p)</small></div>` : ""}
       ${sy.para ? `<div class="ln">${esc((sy.para[0].split(/(?<=요\.)\s/)[1] || sy.para[0]).trim().replace(/^지금은 그중 .{0,40}? 단계로,\s*/, ""))}</div>${sy.para[1] && /추가 인상|인하를 예상/.test(sy.para[1]) ? `<div class="ln warn">⚠️ ${esc(oneLine(sy.para[1]))}</div>` : ""}` : ""}
-      <div class="mw"><div class="mwh">권장 비중 <small>(국면·리스크 반영)</small></div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
-      <div class="mwp">퇴직연금용<small>(%)</small>: 주식 ${pw.VOO} · 금 ${pw.GLD} · 장기채 ${pw.TLT} · MMF ${pw.SGOV}</div>
+      <div class="mw"><div class="mwh">권장 비중 <small>(달걀이론)</small></div><div class="wbar">${bar}</div><div class="wleg">${leg}</div>
+      <div class="mwp">퇴직연금용<small>(%)</small>: 주식 ${pw.VOO} · 금 ${pw.GLD}${+pw.TLT > 0 ? ` · 장기채 ${pw.TLT}` : ""} · 달러 ${pw.SGOV}</div>
       <div class="ev">📅 ${(m.events || []).slice(0, 3).map(e => `<b>${esc(e.date.slice(5))}</b> ${esc(e.name)}`).join(" · ")}</div></div></div>
       ${more(`${sy.para ? sy.para.map(x => `<p>${esc(x)}</p>`).join("") : ""}${chkHtml(sy.checks)}
         <p class="muted">근거: ${esc(st.why)}<br>기준금리 ${esc(st.ffr)} · 전략: <b style="color:var(--ink)">${esc(st.plan)}</b></p>
@@ -1561,16 +1537,16 @@ const HELP = {
 };
 
 HELP.macro = `<h3>📖 세계거시경제현황 봇</h3>
-  <p>미국 금리 흐름으로 지금이 <b>금리 사이클 몇 단계</b>인지 정하고, 단계별로 주식·장기채·금·BTC·현금 비중을 권해요.</p>
-  <h4>무엇을 보나</h4><ul><li>기준금리·국채금리·물가·고용 → 13단계 중 지금 단계</li><li>리스크 점수(0~10점), VIX, 회사채 스프레드, 통화량(M2)</li></ul>
+  <p>미국 금리 흐름으로 지금이 <b>금리 사이클 몇 단계</b>인지 정하고, 단계별로 <b>미국 3대지수·금·달러</b> 비중을 권해요.</p>
+  <h4>무엇을 보나</h4><ul><li>기준금리 변경 이력 → <b>달걀이론 6단계</b> 중 지금 단계</li><li>첫 인하 뒤에는 팔기 신호 3가지(빅컷·VIX·달러)</li><li>물가·고용·국채금리·리스크 점수(0~10점)·통화량(M2)은 참고로 보여 줘요(단계와 비중은 안 바꿔요)</li></ul>
   <h4>언제 알려 주나</h4><ul><li><b>매일 아침(화~토 07:20)</b>: 밤사이 급변(VIX 급등, S&P500 ±2.5%, 금리 급변 등)이 있으면 🔔 조기 경보 → 전체 리포트와 주간 브리핑이 자동으로 이어서 돌아요.</li>
   <li><b>일요일 08:30</b>: 주간 전체 리포트</li></ul>
   <h4>🛡 긴급 모드</h4><p>회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상이면 켜져요 → <b>주식을 절반으로</b>. S&P500이 10주선을 되찾으면 풀려요. 20가지 방어 장치 중 검증 1위였어요.</p>
-  <h4>검증 결과</h4><p>2005~2026년, 단계별 비중대로 했을 때 <b>연 +8.9% · 최대 낙폭 −15%</b>. 3-2(인하 확산) 단계가 폭락이 가장 많았던 구간이라 비중을 가장 방어적으로 둬요.</p>
-  <h4>🚦 연준 6단계 신호 (2026-12-19~)</h4><p>1990~2026년 S&amp;P500을 금리 흐름 6단계와 연준 돈(총자산 26주 변화)으로 나눠 봤어요. <b>첫 인하 뒤 6개월</b>이 12개월 안 −20% 폭락 확률 46%로 1위(평소 14%), <b>인하 중 연준이 돈을 풀 때(QE)</b>가 +20% 폭등 확률 86%로 1위였어요. 카드의 🚦 줄이 지금 단계와 신호예요(표시용). 이 결과로 <b>3-2 인하 확산 주식을 40→20</b>으로 줄였어요(앞·뒤 11년 모두 샤프 개선).</p>
-  <h4>🔒 퇴직연금 주식 바닥 20%·상한 85% (2026-12-19~)</h4><p>퇴직연금의 <b>실질 주식</b>(혼합형 펀드 안의 주식 몫 포함)은 <b>최소 20%, 최대 85%</b>로 담아요. 주식이 55% 넘는 단계(2-1·2-2·2-3·3-1·C-2)는 <b>+15%p</b> 더 담고(3-3 인하 후 미세 재인상은 제외), 그 몫은 금 → 장기채 → 현금 순서로 가져와요. 직접 위험자산은 법정 한도 70%를 지키고, 그 위는 혼합형(0052S0)으로 채워요. 모자라면 MMF → 장기채 → 금 순서로 옮겨 주식을 20%까지 채워요. 단, <b>위기 단계(C-1 위기 발발)</b>는 바닥 없이 표대로 주식을 1%까지 줄여요. 3-2 인하 확산은 퇴직연금에서도 20%로 담아요. 📈 인상 예상 신호가 켜진 1-1·1-2·1-3도 20% 밑으로 내려가지 않아요. (검증: 앞 11년 샤프 1.15→1.16, 뒤 1.32→1.33, 수익 +1.0~1.2%p/년, 뒤 최대낙폭 −11.9→−13.1%)</p>
-  <h4>📈 인상 예상 신호 (2026-12-19~, 비중 반영)</h4><p>2년물 금리가 기준금리 상단보다 <b>0.75%p 이상</b> 높으면 시장이 0.5%p 넘는 인상을 예상한다는 뜻이에요. 그러면 단계 표 주식을 <b>10%p</b> 줄여 현금으로 둬요(위기 단계 제외). 배율 때문에 퇴직연금 실질 주식은 약 20%p 줄어요. S&amp;P500 1987~2026 검증에서 앞·뒤 모두 1등이었고, 2022년엔 첫 인상보다 1.9개월 먼저 켜졌어요. 퇴직연금 검증은 뒤 11년만 좋아지고 앞 11년은 조금 나빠졌어요. 켜지면 카드에 📈 줄이 보여요.</p>
-  <h4>🧯 인하기 매도 점검 (2026-12-19~)</h4><p>금리 인하가 다가오거나(2-3) 인하기(3-1·3-2)일 때만 켜져요. 5가지를 봐요: <b>VIX 25 이상</b> · <b>달러지수 13주 +7%</b> · <b>6개월 안 0.5%p 빅컷</b> · <b>회사채 스프레드 급등</b>(Baa +0.5%p 또는 하이일드 +1.0%p) · <b>연준 성명 뉘앙스</b>(위기형 단어가 보험형보다 2개 이상 많으면 위기형). 🔴 = 성명이 위기형이거나 빅컷 + 다른 신호(성명이 보험성이면 🟠까지) · 🟠 = 2개 이상 · 🟢 = 보유. <b>비중은 자동으로 안 바꿔요.</b> 성명 판독은 단어 규칙이라 참고용이에요(과거 17번 중 10번 맞힘, 보험성을 위기로 잘못 본 적은 없지만 2001·2020 위기는 놓침). 최종 판단은 루이스 님이 성명을 보고 해요.</p>
+  <h4>🥚 달걀이론 6단계 (2026-12-24~)</h4><p><b>1 인상 시작</b>(첫 인상부터 6개월) → <b>2 인상 지속</b> → <b>3 고점 동결</b>(마지막 인상 2개월 뒤) → <b>4 인하 시작</b>(첫 인하부터 6개월) → <b>5 인하 지속</b> → <b>6 저점 동결</b>(마지막 빅컷 3개월 뒤, 빅컷이 없었으면 마지막 인하 3개월 뒤) → 다시 1이에요. 인하 뒤 1년 안에 1~2번(합 0.5%p까지) 다시 올리면 <b>5단계의 '금리 재인상'</b>으로 봐요. 계속 올리면 2, 멈추면 3, 내리면 4로 가요.</p>
+  <h4>🧯 팔기 신호</h4><p>첫 인하 뒤 <b>빅컷 0.5% 이상 · VIX 25 이상 · 달러 3개월 +7% 이상</b> 중 하나라도 켜지면 주식을 20%로 줄여요. 한 번 켜지면 그 인하 흐름이 끝날 때까지 켜진 것으로 봐요.</p>
+  <h4>검증 결과</h4><p>2005~2026년 원화 기준으로 <b>연 13.3% · 최대 하락 −14.8%</b>였어요. 옛 13단계는 14.0% · −18.1%, 3대지수를 그냥 보유하면 13.5% · −21.2%예요. 과거 성적을 본 뒤에 정한 비중이고, 금리 재인상 규칙은 검증하지 않았어요.</p>
+  <h4>🔒 퇴직연금 비중</h4><p>직접 위험자산 한도 70%와 혼합형(0052S0) 30%를 다 써도 주식과 금은 합쳐 85%까지예요. 그래서 3·4단계는 주식 72.5%를 지키고 금을 12.5%로 줄여요. 나머지는 달러 MMF예요.</p>
+  <h4>📈 인상 예상 신호 (2026-12-19~, 비중 반영)</h4><p>2년물 금리가 기준금리 상단보다 <b>0.75%p 이상</b> 높으면 시장이 0.5%p 넘는 인상을 예상한다는 뜻이에요. 그러면 주식을 <b>20%p</b> 줄여 달러로 둬요(20% 밑으로는 안 줄여요). 2022년엔 첫 인상보다 1.9개월 먼저 켜졌어요.</p>
   <h4>🚨 복합 전조 신호 (2026-12-21~, 알림 전용)</h4><p>6가지를 매일 아침 봐요: <b>장단기 역전</b>(10년−3개월, 최근 18개월 안) · <b>삼 법칙</b>(실업률 3개월 평균이 12개월 최저보다 0.5%p↑) · <b>신용 스프레드</b>(BAA−AAA가 12개월 평균보다 0.25%p↑) · <b>S&amp;P 변동성 25%↑</b>(21일 실현) · <b>S&amp;P 10개월선 아래</b> · <b>6개월 0.5%p 인하</b>. <b>2개 이상이면 경보가 켜지고</b>, S&amp;P가 10개월선 위로 오르거나 1개 이하가 되면 꺼져요. 켜지거나 꺼지면 텔레그램으로 알려요. 1954~2026 S&amp;P −15% 넘는 하락 10번 중 9번 켜졌지만, 켜진 27번 중 18번은 1~2달 만에 꺼졌어요. 원화 연금에 비중까지 자동으로 옮기면 22년 앞·뒤 모두 지금 봇보다 낮아서 <b>비중은 자동으로 안 바꿔요.</b> 경보가 뜨면 다른 지표와 함께 보고 직접 정해요.</p>
   <h4>🎯 판단 채점 (12/17~, 기록만)</h4><p>날마다 남긴 리스크·권장 비중을 <b>1·3·6개월 뒤</b> S&P500·코스피 실제 결과와 맞춰 봐요. 경고(보통·높음) 뒤에 −5% 하락이 왔는지, 권장 비중이 주식60·채권40보다 나았는지. 일요일마다 채점하고 결론은 2027-12-01 연간 점검 때 내요.</p>
   <p class="muted">※ 실전 기대치는 백테스트보다 낮게(연 6~8%, 낙폭 −25~−30%) 잡는 게 안전해요.</p>`;
@@ -1578,8 +1554,8 @@ HELP.pension = `<h3>📖 퇴직연금 주간 브리핑 봇</h3>
   <p>거시경제 봇의 금리 사이클 단계를 <b>퇴직연금 9개 ETF 비중</b>으로 바꿔서, 이번 주에 사고팔 게 있는지 알려 줘요.</p>
   <h4>언제 사고파나 (이 세 가지 때만)</h4><ul><li>금리 사이클 <b>단계가 바뀔 때</b></li><li>자산 비중이 목표에서 <b>±5%p 넘게</b> 벗어날 때</li><li><b>긴급 모드</b>가 켜지거나 꺼질 때</li></ul>
   <p>그 밖에는 지지선이 깨져도 바로 팔지 않고 <b>신규 매수만 멈춰요</b>. 잦은 매매는 비용만 늘었어요.</p>
-  <h4>퇴직연금 규칙</h4><ul><li>위험자산 70% 한도 → 혼합형(0052S0, 절반이 주식)으로 실질 주식을 채워요.</li><li>BTC는 담을 수 없어서 빼고 계산해요.</li><li>S&P500·나스닥·다우 사이는 <b>지금 보유 비율대로</b> 늘리거나 줄여요.</li></ul>
-  <h4>쓰는 법</h4><ul><li>'보유 비중 수정'에 지금 비중을 넣고 실행 → '⚖️ 자산 리밸런싱' 표의 추천대로.</li><li>FOMC·CPI가 가까우면 <b>발표 뒤 다시 확인</b>하고 실행해요.</li><li><b>매년 2월 입금액</b>은 모자란 자산에 먼저 넣으면 팔지 않고 리밸런싱돼요.</li></ul>`;
+  <h4>퇴직연금 규칙</h4><ul><li>위험자산 70% 한도 → 혼합형(0052S0, 절반이 주식)으로 실질 주식을 채워요.</li><li>달걀이론에는 장기채가 없어서 목표가 0이에요.</li><li>S&P500·나스닥·다우 사이는 <b>지금 보유 비율대로</b> 늘리거나 줄여요.</li></ul>
+  <h4>쓰는 법</h4><ul><li>'보유 비중 수정'에 지금 비중을 넣고 실행 → '⚖️ 자산 리밸런싱' 표의 추천대로.</li><li>FOMC가 가까우면 <b>발표 뒤 다시 확인</b>하고 실행해요.</li><li><b>매년 2월 입금액</b>은 모자란 자산에 먼저 넣으면 팔지 않고 리밸런싱돼요.</li></ul>`;
 HELP.btc = `<h3>📖 비트코인 투자분석 봇</h3>
   <p>비트코인을 <b>반감기 사이클 중심</b>으로 판단해요.</p>
   <h4>무엇을 보나 (비중)</h4><ul><li>반감기 위치 40% · 통화량(M2) 20% · 금리 10% · 차트 퀀트 30%</li></ul>
