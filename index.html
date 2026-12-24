@@ -115,7 +115,11 @@ details#pfBox summary,details#cycBox summary,details#verBox summary,details#capB
 .cwt th:first-child,.cwt td:first-child{text-align:left;white-space:normal;width:21%}.cwt td:first-child b{display:block;font-size:14.5px}.cwt td:first-child span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}
 .cwt th{color:var(--muted);font-weight:600;font-size:13.5px;letter-spacing:-.3px}
 .bsnow{background:linear-gradient(180deg,#2a2006,#1a1505);border:2px solid #d4a72c;border-radius:12px;padding:8px 12px;margin:0 0 10px}.bsnow .bh{font-size:18px;font-weight:800;color:#fde68a}.bsnow .bh b{font-size:19px}.bsnow .bl{font-size:13.5px;line-height:1.4;margin-top:3px;color:var(--ink)}.bsnow .bl small{color:var(--muted)}
-.bst{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.bst th,.bst td{padding:5px 4px;border-bottom:1px solid #1f2937;text-align:left;vertical-align:top}.bst th{color:var(--muted);font-weight:600;font-size:13px}.bst td.n{text-align:right;white-space:nowrap;font-weight:700}.bst td small{display:block;color:var(--muted);font-size:12px;line-height:1.25}.bst tr.buy td:first-child{color:#22c55e}.bst tr.sell td:first-child{color:#f43f5e}.bst tr.now td{background:#312e81;color:#fff}
+.cwt.act td{border-bottom:none;padding-bottom:0}.cwt.act tr.al td{border-bottom:1px solid #1f2937;padding:2px 4px 8px;text-align:left;white-space:normal;width:auto;font-size:13.5px;line-height:1.35;color:var(--muted);font-weight:500}.cwt.act tr.al b{display:inline;font-size:14px}.cwt.act tr.al.buy b{color:#22c55e}.cwt.act tr.al.add b{color:#86efac}.cwt.act tr.al.sell b{color:#f43f5e}.cwt.act tr.al.now td{color:#e0e7ff}.cwt.act tr.al.now.sell b{color:#fda4af}.cwt.act tr.al.now.buy b{color:#86efac}
+.cwt.act tr.grp td{padding:12px 4px 2px;font-weight:800;font-size:14.5px;border-bottom:1px solid #334155;text-align:left;width:auto}
+.stp{display:flex;align-items:flex-end;gap:3px;margin:8px 0 2px}.stp>div{flex:1;min-width:0;text-align:center;font-size:11.5px;line-height:1.25;color:var(--muted)}.stp i{display:block;border-radius:4px 4px 0 0;background:#475569;min-height:2px}.stp .buy i{background:#22c55e}.stp .add i{background:#86efac}.stp .sell i{background:#f43f5e}.stp .now{color:#fff;font-weight:800}.stp .now i{outline:2px solid #fde68a}.stp em{display:block;font-style:normal;height:15px;white-space:nowrap}
+.stk{font-size:13px;color:var(--muted);margin:2px 0 4px}
+.cyclink{background:none;border:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 0;text-align:left;width:100%}.cyclink small{color:var(--muted);font-weight:500}
 .cwt tr.now td{background:#312e81;color:#fff;font-weight:800}.cwt tr.now td span{color:#c7d2fe}.cwt td.hi{color:#fde68a;font-weight:700}.cwt td.zero{color:#64748b}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow span{flex:1;font-size:14px}.wrow input{width:92px;flex:none;text-align:right}
 .sumline{margin-top:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px}
@@ -165,7 +169,7 @@ button.fitbtn.fold{background:#1f2937;color:#c7d2fe;min-height:40px;width:100%;f
 .top header{margin:0 0 5px;gap:8px}.top header img{width:24px;height:24px;border-radius:6px}.top h1{font-size:16px}.top .sub{font-size:12px;margin-left:auto}
 .quick{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .quick button{width:100%;min-height:26px;padding:0 1px;font-size:11.5px;letter-spacing:-.4px;font-weight:700;border-radius:8px;background:#1f2937;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card{scroll-margin-top:var(--toph,110px)}
+.card,#cycBox{scroll-margin-top:var(--toph,110px)}
 .card>button,.card>div>button.slate2{min-height:48px;font-size:16px}
 .card h2{font-size:16px}.card{padding:14px}.card.flash{outline:2px solid var(--acc);outline-offset:2px}
 /* 봇 카드 사이 황금색 두 줄 구분선 (실행 버튼 황금색과 같은 색) */
@@ -315,8 +319,8 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
     <h2><span class="ttl">거시경제 리포트</span> <span class="h2r"><a class="dashlink" href="https://claude.ai/artifact/GsyQK5KCRSmRNBAKH3cSZt" target="_blank" rel="noopener" title="금리 사이클 대시보드 (새 창)" aria-label="금리 사이클 대시보드 새 창으로 열기">📈</a><button type="button" class="replink" data-rep="macro" data-title="거시경제 리포트" title="봇이 만든 HTML 리포트 보기" aria-label="거시경제 리포트 HTML 리포트 보기">📑</button><span class="badge" id="b-macro">확인 중</span></span></h2>
     <button class="gold toprun" id="btn-macro">세계거시경제현황</button>
     <div id="macroBody"><p class="muted">불러오는 중…</p></div>
-    <details id="bsBox"><summary>🛒 주식 사고파는 때 한눈에</summary>
-      <div id="bsTable"></div>
+    <details id="cycBox"><summary>📊 금리 단계별 비중 · 사고파는 때</summary>
+      <div id="cycTable"></div>
     </details>
     <div style="height:12px"></div>
     <button type="button" class="helpbtn" data-help="macro">📖 봇 설명</button>
@@ -345,9 +349,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
       <label class="chk"><input type="checkbox" id="pfSave" checked> 저장해서 다음 주 자동 브리핑에도 쓰기</label>
       <p class="muted" style="margin:6px 0 0">이 칸을 고친 경우에만 값을 보내요. 고치지 않으면 저장된 값을 그대로 써요.</p>
     </details>
-    <details id="cycBox"><summary>📊 금리 사이클 단계별 자산 비중</summary>
-      <div id="cycTable"></div>
-    </details>
+    <button type="button" class="cyclink" id="cycLink">📊 금리 단계별 비중 · 사고파는 때 <small>→ 거시경제</small></button>
     <div style="height:12px"></div>
     <button type="button" class="helpbtn" data-help="pension">📖 봇 설명</button>
   </div>
@@ -678,34 +680,31 @@ function eqSplit(rows) {           // 주식 칸을 지금 들고 있는 S&P·�
   return t > 0 ? [sp / t, nq / t, dw / t] : [1, 0, 0];
 }
 function setCycSplit(rows) { CYC_SPLIT = eqSplit(rows); renderCycleTable(null); }
-// 주식 사고파는 때 한눈에 (2026-12-19 금리 사이클 검증 정리 — 퇴직연금 실질 주식, 리스크 낮음 기준)
-const BUY_SELL = [["buy","사기①","4-1","인하 후 동결 6개월",44.5,"주식 다시 담기 (재진입)"],
-  ["","유지","4-2","인상 예고",46.5,""],
-  ["sell","팔기①","1-1","첫 인상",22.5,"주식 절반 넘게 줄이기"],
-  ["sell","팔기②","📈","2년물−기준금리 ≥0.75%p",20,"큰 인상 예상 → 바닥(20%)까지"],
-  ["buy","사기②","2-1","인상 멈춤 2개월",72.5,"주식 늘리기 시작"],
-  ["","늘리기","2-2·2-3","동결 지속 → 인하 준비",85,"상한 85%까지"],
-  ["","유지","3-1","첫 인하",71.5,"🧯 매도 점검 신호 지켜보기"],
-  ["sell","팔기③","3-2","인하 확산",20,"폭락 1위 구간 → 바닥(20%)"],
-  ["","유지","3-3","인하 후 미세 재인상",57.5,"+15%p 제외 — 재인상 이어지는지 보고 판단"],
-  ["sell","위기","C-1","위기 발발",1,"바닥 예외 → 거의 다 팔기"],
-  ["buy","사기③","C-2","위기 후 회복",82.5,"크게 다시 담기"]];
-function buySellTable(code) {
-  const rows = BUY_SELL.map(r => `<tr class="${r[0]}${r[2].split("·").includes(code) ? " now" : ""}"><td><b>${esc(r[1])}</b></td><td>${esc(r[2])} ${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ""}</td><td class="n">${r[4]}</td></tr>`).join("");
-  return `<table class="bst"><tr><th style="width:24%">할 일</th><th>언제 (단계)</th><th style="width:18%;text-align:right">주식<small class="u">(%)</small></th></tr>${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:14px">퇴직연금 실질 주식 기준이에요(리스크 낮음). 위기 단계 말고는 최소 20%·최대 85%예요. 🧯 매도 점검과 🚦 6단계 신호는 알림만 하고 비중은 직접 판단해요.</p>`;
-}
-function renderBuySell(code) { const el = $("bsTable"); if (el) el.innerHTML = buySellTable(code); }
-renderBuySell(null);
-// 거시경제 카드 맨 위 황금 박스: 지금 단계가 위 표의 '사기·팔기·위기' 줄에 해당할 때만 그 줄을 그대로 띄워요(평소엔 안 보임)
+// 단계별로 할 일과 시작되는 때 (macro_cycle.py _stage_at_old 판정 규칙 그대로 — 비중은 단계가 바뀌는 날 바뀌어요). 단계: [종류, 할 일, 언제, 한마디]
+const CYC_ACT = {"1-1": ["sell","팔기①","첫 인상을 한 날","절반 넘게 줄이기"],
+  "1-2": ["","낮게 유지","6개월 안에 인상 3번, 또는 한 번에 0.5%p 인상",""],
+  "1-3": ["","낮게 유지","첫 인상 3개월 뒤, 인상이 느려질 때",""],
+  "2-1": ["buy","사기②","마지막 인상 2개월 뒤","크게 늘리기"],
+  "2-2": ["add","더 담기","마지막 인상 5개월 뒤","실질금리가 2% 이상이면 3개월 뒤"],
+  "2-3": ["add","더 담기","2년물이 기준금리보다 0.5%p 낮아질 때","상한 85%까지"],
+  "3-1": ["","유지","첫 인하를 한 날","🧯 매도 점검 신호 지켜보기"],
+  "3-2": ["sell","팔기③","6개월 안에 두 번째 인하를 한 날","폭락 1위 구간 → 바닥까지"],
+  "3-3": ["","유지","인하 뒤 18개월 안에 인상 1~2번(합 0.5%p까지)","한 번 더 올리면 인상기로 바뀌어 팔기"],
+  "4-1": ["buy","사기①","마지막 인하 3개월 뒤","다시 담기"],
+  "4-2": ["","유지","마지막 인하 3개월 뒤 + 2년물이 기준금리보다 0.25%p 높을 때",""],
+  "C-1": ["sell","위기","0.5%p 급한 인하 + VIX 35 이상(또는 하이일드 스프레드 7% 이상)","바닥 예외 → 거의 다 팔기"],
+  "C-2": ["buy","사기③","기준금리가 0%대(상단 0.25%)로 내려온 뒤","크게 다시 담기"]};
+const CYC_GRP = {"1-1": ["① 인상기","#f97316"], "2-1": ["② 고점 동결기","#facc15"], "3-1": ["③ 인하기","#22c55e"], "4-1": ["④ 저점 동결기","#a78bfa"], "C-1": ["위기","#f43f5e"]};
+// 거시경제 카드 맨 위 황금 박스: 지금 단계가 CYC_ACT의 '사기·팔기·위기' 줄에 해당할 때만 그 줄을 그대로 띄워요(평소엔 안 보임)
 function bsVerdict(m) {
   const code = m && m.stage ? m.stage.code : null; if (!code) return "";
-  let row = BUY_SELL.find(r => r[0] && r[2].split("·").includes(code));
-  if (m.expect_watch && m.expect_watch.on && !code.startsWith("C")) row = BUY_SELL.find(r => r[2] === "📈");
+  const w = CYC_W.find(r => r[0] === code), a = CYC_ACT[code]; if (!w || !a) return "";
+  let row = a[0] === "buy" || a[0] === "sell" ? [a[0], a[1], `${code} ${w[1]}`, a[2], w[2], a[3]] : null;
+  if (m.expect_watch && m.expect_watch.on && !code.startsWith("C")) row = ["sell", "팔기②", "📈 인상 예상 신호", "2년물−기준금리 ≥0.75%p", w[7], `지금 단계(${code}) 기준이에요`];
   if (!row) return "";
   const buy = row[0] === "buy", c = buy ? "#22c55e" : "#f43f5e";
   return `<div class="bsnow"><div class="bh">${buy ? "🟢" : "🔴"} 현재는 <b style="color:${c}">${buy ? "살 시기" : "팔 시기"}</b>입니다</div>
-    <div class="bl"><b style="color:${c}">${esc(row[1])}</b> — ${esc(row[2])} ${esc(row[3])} → 연금 실질 주식 <b>${row[4]}%</b>${row[5] ? `<br><small>${esc(row[5])}</small>` : ""}</div></div>`;
+    <div class="bl"><b style="color:${c}">${esc(row[1])}</b> — ${esc(row[2])} (${esc(row[3])}) → 연금 실질 주식 <b>${row[4]}%</b>${row[5] ? `<br><small>${esc(row[5])}</small>` : ""}</div></div>`;
 }
 function renderCycleTable(m) {
   if (m) CYC_M = m; m = CYC_M;
@@ -720,8 +719,18 @@ function renderCycleTable(m) {
   const IDX = [2, 3, 4, 5, 6, 7];
   const max = IDX.map(i => Math.max(...rowsV.map(r => r[i])));
   const H = `<tr><th>단계</th>${["S&amp;P", "나스닥", "다우", "장기채", "금", "현금", "📈<br>주식"].map(x => `<th>${x}<small class="u">(%)</small></th>`).join("")}</tr>`;
-  const rows = rowsV.map(r => `<tr class="${r[0] === code ? "now" : ""}"><td><b>${r[0]}</b><span>${esc(r[1])}</span></td>${
-    IDX.map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}<td>${r[8]}</td></tr>`).join("");
+  let since = "";                          // 지금 단계 줄에만: 마지막 금리 변경 뒤 며칠째
+  const lm = m && m.stage && /^(\d{4}-\d{2}-\d{2}) ([+-])/.exec(m.stage.last_move || "");
+  if (lm) since = `마지막 ${lm[2] === "+" ? "인상" : "인하"}(${+lm[1].slice(5, 7)}/${+lm[1].slice(8)}) 뒤 ${Math.max(0, Math.floor((Date.now() - new Date(lm[1] + "T00:00:00+09:00")) / 864e5))}일째`;
+  const rows = rowsV.map((r, k) => { const a = CYC_ACT[r[0]], g = CYC_GRP[r[0]], n = r[0] === code ? " now" : "";
+    return `${g ? `<tr class="grp"><td colspan="8" style="color:${g[1]}">${g[0]}</td></tr>` : ""}<tr class="${n}"><td><b>${r[0]}</b><span>${esc(r[1])}</span></td>${
+    IDX.map((i, j) => `<td class="${r[i] === 0 ? "zero" : (r[i] === max[j] ? "hi" : "")}">${r[i]}</td>`).join("")}<td>${r[8]}</td></tr>
+    <tr class="al ${a[0]}${n}"><td colspan="8">${n ? `👉 지금 여기${since ? " · " + since : ""}<br>` : ""}<b>${a[1]} → 주식 ${CYC_W[k][2]}%</b> · ${esc(a[2])}${a[3] ? ` <small>(${esc(a[3])})</small>` : ""}</td></tr>`; }).join("");
+  const steps = `<div class="stk">단계별 주식 비중(%) · <span style="color:#22c55e">■</span> 사기 <span style="color:#86efac">■</span> 더 담기 <span style="color:#f43f5e">■</span> 팔기 <span style="color:#94a3b8">■</span> 유지</div>
+    <div class="stp">${CYC_W.map(r => `<div class="${CYC_ACT[r[0]][0]}${r[0] === code ? " now" : ""}">${Math.round(r[2])}<i style="height:${Math.round(r[2] * 0.8)}px"></i>${r[0]}<em>${r[0] === code ? "지금" : ""}</em></div>`).join("")}</div>
+    <p style="margin:4px 0 0;font-size:14.5px">사고파는 날은 <b>그 단계로 바뀌는 첫날</b>이에요. 각 단계 아랫줄이 그 첫날이 되는 때예요.</p>`;
+  const ew = m && m.expect_watch;
+  const exp = `<p style="margin:10px 0 0;font-size:14.5px"><b style="color:#f43f5e">📈 팔기②</b> · 위기만 빼고 어느 단계에서든, 2년물이 기준금리 상단보다 <b>0.75%p 이상</b> 높아지면 주식을 '📈 주식' 칸까지 줄여요.${ew && ew.gap != null ? ` 지금 ${ew.gap > 0 ? "+" : ""}${esc(ew.gap)}%p → <b>${ew.on ? "켜짐" : "꺼짐"}</b>` : ""}</p>`;
   let now = "";
   if (m && m.weights) {
     const f = m.weights.final || {}, p = m.weights.pension || {};
@@ -734,10 +743,15 @@ function renderCycleTable(m) {
       <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금: 위험자산 70% 한도${p.MIX ? ` · 혼합형(0052S0) ${v(p.MIX)}% 포함(절반 주식)` : ""}.${m.weights.m2adj ? " " + esc(m.weights.m2adj) + "." : ""}</p>`;
   }
   const pct = sp.map(x => Math.round(x * 100));
-  $("cycTable").innerHTML = `<table class="cwt">${H}${rows}</table>
-    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 85%</b>예요. 주식 55% 넘는 단계는 +15%p 더 담아요(3-3 제외, 직접 위험자산은 70% 한도라 넘는 몫은 혼합형). 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 인상 예상 신호(2년물−기준금리 ≥0.75%p)가 켜지면 주식이 마지막 칸만큼으로 줄고 그만큼 현금이 늘어요(위기 단계는 제외). 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${now}`;
+  $("cycTable").innerHTML = `${steps}<table class="cwt act">${H}${rows}</table>${exp}
+    <p class="muted" style="margin:6px 0 0;font-size:15px">퇴직연금 목표 비중이에요(리스크 낮음 기준, 2026-12-19 반영). 주식은 혼합형(0052S0) 안의 주식 몫까지 합친 실질 비중이고, <b>최소 20%(위기 단계는 예외)·최대 85%</b>예요. 주식 55% 넘는 단계는 +15%p 더 담아요(3-3 제외, 직접 위험자산은 70% 한도라 넘는 몫은 혼합형). 봇은 '주식' 전체만 정하고, S&amp;P·나스닥·다우는 지금 보유 비율(${pct.join(" : ")})대로 나눠요. 노란 글씨 = 그 자산이 가장 많은 단계. 📈 신호로 줄인 주식은 현금으로 둬요. 🧯 매도 점검과 🚦 6단계 신호는 알림만 하고 비중은 직접 판단해요. 리스크가 보통·높음이면 주식이 조금 더 줄고, 긴급 모드가 켜지면 주식을 절반으로 줄여요.</p>${now}`;
 }
 renderCycleTable(null);
+$("cycLink").addEventListener("click", () => {     // 주간 브리핑 → 거시경제 카드의 합친 표로
+  const d = $("cycBox"); d.open = true;
+  if (document.body.dataset.view !== "all") location.hash = "#c-macro";
+  setTimeout(() => d.scrollIntoView({behavior: "smooth", block: "start"}), 250);
+});
 
 function rpLine(rp) {               // 연준 6단계 + 연준 돈(QE/QT) → 폭락·폭등 신호 한 줄 (2026-12-19 금리 사이클 보고서)
   if (!rp || !rp.phase) return "";
@@ -774,7 +788,6 @@ async function loadMacro() {
     const m = await readJson("macro_state.json");
     let cw = null; try { cw = await readJson("composite_state.json"); } catch (e) {}
     try { renderCycleTable(m); } catch (e) {}
-    try { renderBuySell(m.stage ? m.stage.code : null); } catch (e) {}
     const st = m.stage, rk = m.risk, lv = LVC[rk.level] || LVC.Medium, col = SC[(st.code || "X")[0]] || "#94a3b8";
     const ind = Object.fromEntries((m.indicators || []).map(i => [i.name, i]));
     const pick = (n, lbl) => { const i = ind[n]; return `<div><span>${esc(lbl)}</span><b>${!i || i.v === null ? "확인 불가" : esc((typeof i.v === "number" ? (Math.abs(i.v) >= 100 ? i.v.toLocaleString("ko-KR") : i.v) : i.v)) + esc(i.u)}</b></div>`; };
@@ -1374,7 +1387,7 @@ function fitCards() {
       if (card.querySelector(".pofold.open")) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
       const keep = new Set();                                       // 버튼은 그대로 두고 다시 쓰기(지웠다 새로 만들면 PC 마우스 클릭이 빗나가요)
-      // 카드에 따로 펼쳐 둔 표(예: 🛒 사고파는 때)는 닫힌 높이로 계산 → 펼쳐도 위 본문이 쪼그라들지 않게
+      // 카드에 따로 펼쳐 둔 표(예: 📊 단계별 비중)는 닫힌 높이로 계산 → 펼쳐도 위 본문이 쪼그라들지 않게
       const openX = [...card.querySelectorAll(":scope > details[open]")].reduce((t, d) => { const sm = d.querySelector(":scope > summary"); return t + d.getBoundingClientRect().height - (sm ? sm.getBoundingClientRect().height : 0); }, 0);
       const total = card.getBoundingClientRect().height - openX;
       if (total <= avail) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
