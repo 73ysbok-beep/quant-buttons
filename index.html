@@ -46,6 +46,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .chip{font-size:14px;font-weight:600;min-height:36px;width:auto;padding:0 12px;background:#1f2937;color:var(--ink);border-radius:99px}
 .lock{background:#2b1d05;border:1px solid #5c3d0a;color:#fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
+.crash .cts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ct{border-radius:10px;padding:7px 10px;background:#0e141b;border-left:4px solid #64748b}.ct.g{border-color:#22c55e}.ct.y{border-color:#facc15}.ct.r{border-color:#ef4444;background:#3b0d0d}.ct small{display:block;font-size:13px;color:var(--muted);font-weight:600}.ct b{display:block;font-size:21px;font-weight:900;line-height:1.25;white-space:nowrap}.ct span{display:block;font-size:13px}.crash>.ln{margin-top:8px}
+.crt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px;margin-top:6px}.crt th,.crt td{padding:3px 2px;border-bottom:.5px solid #334155;text-align:left;vertical-align:middle;word-break:keep-all}.crt th{color:var(--muted);font-size:13px;font-weight:600}.crt .r{text-align:right}.crt td.r{white-space:nowrap;font-weight:700}.crt td small{display:block;font-size:12.5px;color:var(--muted);line-height:1.25}.crt tr.gp td{color:#fde68a;font-size:13px;font-weight:700;padding-top:7px}#c-crash .cwt td:first-child{width:55%}.crt tr:last-child td{border-bottom:0}
 .runs{list-style:none;margin:0;padding:0}
 .runs li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .runs li:first-child{border-top:0}
@@ -282,7 +284,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 <div id="vbar"><button type="button" id="homeBtn">🏠 시작 화면</button></div>
 <nav class="quick" id="quick" hidden>
   <button data-go="c-macro">🌐 거시</button><button data-go="c-lt">🔭 장기</button><button data-go="c-pension">💼 브리핑</button><button data-go="c-btc">₿ 비트코인</button><button data-go="c-quant">📈 퀀트</button>
-  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-usfc">🇺🇸 미국</button><button data-go="c-backtest">🧪백테스트</button><button data-go="c-plan">🗓 일정표</button>
+  <button data-go="c-preclose">🎯 코스피</button><button data-go="c-preopen">🌅 개장전</button><button data-go="c-paper">🌙 3단계</button><button data-go="c-usfc">🇺🇸 미국</button><button data-go="c-crash">🚨 폭락</button><button data-go="c-plan">🗓 일정표</button>
 </nav>
 </div>
 
@@ -417,25 +419,10 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
     <button type="button" class="helpbtn" data-help="usfc">📖 봇 설명</button>
   </div>
 
-  <div class="card" id="c-backtest">
-    <h2><span class="ttl">백테스트</span> <span class="h2r"><button type="button" class="replink" data-rep="backtest" data-title="백테스트" title="봇이 만든 HTML 리포트 보기" aria-label="백테스트 HTML 리포트 보기">📑</button><span class="badge" id="b-backtest">확인 중</span></span></h2>
-    <button class="gold toprun" id="btn-backtest">백테스트 실행</button>
-    <div id="backtestBody"></div>
-    <details><summary>설정 바꾸기</summary>
-      <div class="row">
-        <div><label for="years">장기 검증 기간(년)</label><input id="years" inputmode="numeric" value="10"></div>
-        <div><label for="cost">왕복 비용(%)</label><input id="cost" inputmode="decimal" value="0.01"></div>
-      </div>
-    </details>
-    <div id="gatesBody"></div>
-    <details id="verBox"><summary>🔬 검증 실행 버튼 (5개)</summary>
-    <button class="slate" id="btn-cycle" style="margin-top:8px">🔄 금리 사이클 자산배분 검증 (약 5분)</button>
-    <button class="slate" id="btn-crash" style="margin-top:8px">🛡 폭락 방어 장치 검증 (약 5분)</button>
-    <button class="slate" id="btn-surge" style="margin-top:8px">🚀 급등 신호 검증 (약 3분)</button>
-    <button class="slate" id="btn-accum" style="margin-top:8px">🧺 바닥 매집 검증 실행 (8개 자산 · 약 5분)</button>
-    <button class="slate" id="btn-gates" style="margin-top:8px">🪜 주봉 관문 검증 실행 (5개 자산 · 약 5분)</button>
-    </details>
-    <button type="button" class="helpbtn" data-help="backtest">📖 봇 설명</button>
+  <div class="card" id="c-crash">
+    <h2><span class="ttl">🚨 폭락 알람</span> <span class="badge" id="b-crash">확인 중</span></h2>
+    <div id="crashBody"><p class="muted">불러오는 중…</p></div>
+    <button type="button" class="helpbtn" data-help="crash">📖 봇 설명</button>
   </div>
 
 
@@ -482,7 +469,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
     <button type="button" data-nav="c-preopen"><span class="hi">🌅</span><b>개장 전 청산</b></button>
     <button type="button" data-nav="c-paper"><span class="hi">🌙</span><b>삼성·하이닉스 3단계</b></button>
     <button type="button" data-nav="c-usfc"><span class="hi">🇺🇸</span><b>미국 3대 지수</b></button>
-    <button type="button" data-nav="c-backtest"><span class="hi">🧪</span><b>백테스트</b></button>
+    <button type="button" data-nav="c-crash"><span class="hi">🚨</span><b>폭락 알람</b></button>
     <button type="button" data-nav="c-plan"><span class="hi">🗓</span><b>검증 일정표</b></button>
     <button type="button" data-nav="c-set"><span class="hi">⚙️</span><b>실행 기록·설정</b></button>
   </div>
@@ -500,7 +487,7 @@ body[data-view=sum] #app:not([hidden])~#sumView{display:block}
 {
 const API = "https://api.github.com";
 const HOLIDAYS = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-03-01","2027-05-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-31"]);
-const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/Pre-?Open Exit Alert|preopen_exit\.yml$/i, usfc:/US 3 Index|us-forecast\.yml$/i, lt:/Long-term Forecast|kospi-longterm\.yml$/i, backtest:/backtest/i, gates:/gates/i};
+const MATCH = {macro:/macro/i, btc:/btc/i, preclose:/pre-?close/i, quant:/quant/i, pension:/pension/i, preopen:/Pre-?Open Exit Alert|preopen_exit\.yml$/i, usfc:/US 3 Index|us-forecast\.yml$/i, lt:/Long-term Forecast|kospi-longterm\.yml$/i};
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("qb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -546,7 +533,7 @@ async function connect() {
 }
 function renderMap(all) {
   const opts = all.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
-  const names = {macro: "거시 리포트", btc: "비트코인", preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", usfc: "미국 3대 지수", lt: "코스피 장기 예측", backtest: "백테스트"};
+  const names = {macro: "거시 리포트", btc: "비트코인", preclose: "KOSPI 판정", quant: "퀀트 분석", pension: "연금 브리핑", preopen: "청산 봇", usfc: "미국 3대 지수", lt: "코스피 장기 예측"};
   $("wfMap").innerHTML = Object.keys(names).map(k => `<label for="map-${k}">${names[k]}</label><select id="map-${k}"><option value="">(없음)</option>${opts}</select>`).join("");
   for (const k of Object.keys(names)) {
     const sel = $("map-" + k); sel.value = wf[k] ? wf[k].id : "";
@@ -557,12 +544,10 @@ function renderMap(all) {
 function badges() {
   for (const k of Object.keys(MATCH)) {
     const b = $("b-" + k) || {}, w = wf[k];
-    if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true;
-      if (k === "gates") { $("btn-" + k).textContent = "🪜 주봉 관문 검증 — gates-study.yml을 올리면 켜져요"; $("btn-accum").disabled = true; $("btn-cycle").disabled = true; $("btn-crash").disabled = true; $("btn-surge").disabled = true; } continue; }
+    if (!w) { b.textContent = "연결 안 됨"; b.className = "badge no"; $("btn-" + k).disabled = true; continue; }
     const off = w.state !== "active";
     b.textContent = off ? "꺼져 있음" : "준비됨"; b.className = "badge " + (off ? "no" : "ok");
     $("btn-" + k).disabled = off || (k === "preclose" && inLockWindow());
-    if (k === "gates") { $("btn-accum").disabled = off; $("btn-cycle").disabled = off; $("btn-crash").disabled = off; $("btn-surge").disabled = off; }
   }
   $("lockMsg").hidden = !inLockWindow();
 }
@@ -574,7 +559,7 @@ async function run(key, inputs = {}, bid) {
   btn.disabled = true; btn.textContent = "요청 보내는 중…";
   try {
     await gh(`/repos/${cfg.repo}/actions/workflows/${w.id}/dispatches`, {method: "POST", body: JSON.stringify({ref: branch, inputs})});
-    toast(key === "backtest" ? "백테스트를 시작했어요. 10~20분 뒤 결과가 와요." : key === "gates" ? "주봉 관문 검증을 시작했어요. 5분쯤 뒤 텔레그램과 이 화면에 결과가 와요." : key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : key === "macro" ? "거시 리포트를 만들고 있어요. 1~2분 뒤 텔레그램과 이 화면에 반영돼요." : key === "btc" ? "비트코인 분석 중이에요. 3~5분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
+    toast(key === "pension" ? "브리핑을 만들고 있어요. 2~4분 뒤 텔레그램으로 와요." : key === "macro" ? "거시 리포트를 만들고 있어요. 1~2분 뒤 텔레그램과 이 화면에 반영돼요." : key === "btc" ? "비트코인 분석 중이에요. 3~5분 뒤 텔레그램으로 와요." : "실행했어요. 1~3분 뒤 텔레그램으로 와요.");
     pollUntil = Date.now() + 6 * 60e3; setTimeout(loadRuns, 4000);
   } catch (e) { toast(explain(e), 5000); }
   btn.textContent = label; badges();
@@ -1079,20 +1064,65 @@ async function loadPreclose() {
      ${pos ? `<p class="muted" style="margin:4px 0">모의 보유 중 · 평가 ${pos.unreal_pct > 0 ? "+" : ""}${esc(pos.unreal_pct)}%</p>` : ""}`,
     s.updated, `<p>${esc(s.filter || "")}</p>` + (c ? `<p>${esc(c.detail || "")}</p>` + (c.perf ? `<p class="muted">모의 누적 ${c.perf.ret_pct > 0 ? "+" : ""}${esc(c.perf.ret_pct)}% · ${esc(c.perf.n)}회 · 승률 ${esc(c.perf.win ?? "—")}% · MDD ${esc(c.perf.mdd_pct)}%</p>` : "") : ""));
 }
-async function loadBacktest() {
-  const s = await tryJson("backtest_state.json"), box = $("backtestBody");
-  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
-  const lines = (s.text || "").split("\n").filter(x => x.trim());
-  box.innerHTML = sumBox("🧪 최근 백테스트 결과", `<pre>${esc(lines.slice(0, 4).join("\n"))}</pre>`, s.updated, lines.length > 4 ? `<pre>${esc(lines.slice(4).join("\n"))}</pre>` : "");
+// ── 🚨 폭락 알람: 여러 봇이 저장한 위험 신호를 읽어서 한곳에 모아 보여주기만 해요 (2026-12-24 루이스 님 요청, 비중 규칙은 그대로)
+//    macro_state(긴급 모드·팔기 신호·인상 예상) · composite_state(복합 전조 6개) · alarm_state(코스피 4개) · risk_watch_state(하루 급변)
+const RW = {kospi: ["코스피", 2, "−2%↓", "−3%↓", "−5%↓"], vkospi: ["VKOSPI", 2, "+15%↑", "+30%↑"], "ES=F": ["S&P500 선물", 2, "−1.5%↓", "−2.5%↓", "−4%↓"], "NQ=F": ["나스닥 선물", 2, "−1.5%↓", "−2.5%↓", "−4%↓"],
+  fx_up: ["환율 급등", 2, "1%↑", "1.5%↑"], fx_dn: ["환율 급락", 2, "1%↓", "1.5%↓"], btc: ["비트코인", 2, "−10%↓", "−15%↓"]};
+function crashJudge(m, cw, al, rw) {
+  const today = kst().toISOString().slice(0, 10), yday = new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10);
+  const days = t => t ? (Date.now() - new Date(t.replace(" ", "T") + ":00+09:00")) / 864e5 : 99;
+  const g = (m && m.guard) || {}, e = (m && m.expect_watch) || {}, st = (m && m.stage) || {}, sw = (m && m.sell_watch) || {};
+  const shocks = Object.keys(rw || {}).filter(d => d >= yday).sort().flatMap(d => Object.entries(rw[d]).filter(([k]) => RW[k]).map(([k, n]) => ({d, k, n, t: `${RW[k][0]} ${RW[k][1 + n] || ""}`, big: n >= RW[k][1]})));
+  const usBig = shocks.some(x => x.big && /=F$/.test(x.k)), krBig = shocks.some(x => x.big && x.k === "kospi");
+  const move = [g.on && "회사채 위험", st.sell_on && "팔기 신호", e.on && "인상 예상"].filter(Boolean);
+  const sig = (al && al.sig) || {}, ks = Object.values(sig).filter(x => x && x.state), buy = ks.filter(x => x.state === "buy").length;
+  const usNa = !m || !cw || g.na || e.on == null, usOld = m && cw && Math.max(days(m.updated), days(cw.updated)) > 4, krOld = al && days(al.updated) > 5;
+  // 미국·연금: 비중 규칙이 켜지면 방어, 복합 전조 경보나 미국 선물 급락이면 주의. 자료가 없거나 오래되면 '평소'라고 하지 않아요
+  const us = move.length ? ["r", "방어", move.join("·") + " 켜짐"] : (cw && cw.on) || usBig ? ["y", "주의", cw && cw.on ? `복합 전조 ${cw.score}/6` : "미국 선물 급락"]
+    : usNa || usOld ? ["n", "확인 불가", usNa ? "자료를 못 받았어요" : "자료가 오래됐어요"] : ["g", "평소", "폭락 신호 없음"];
+  const kr = krBig ? ["y", "주의", "코스피 하루 급락"] : ks.length < 4 || krOld ? ["n", "확인 불가", krOld ? "자료가 오래됐어요" : "자료를 못 받았어요"]
+    : buy >= 3 ? ["g", "평소", `매수 쪽 ${buy}/4`] : ["y", "주의", `매수 쪽 ${buy}/4`];
+  return {us, kr, shocks, buy, kn: ks.length, g, e, st, sw, move};
 }
-async function loadGates() {
-  const s = await tryJson("gates_state.json"), box = $("gatesBody");
-  if (!s || s.__perm) { box.innerHTML = s ? permMsg : ""; return; }
-  const lines = (s.text || "").split("\n").filter(x => x.trim());
-  const head = lines.find(x => x.startsWith("📌")) || lines[0] || "";
-  const l0 = lines[0] || "";
-  const ttl = l0.startsWith("🚀") ? "🚀 급등 신호 검증" : l0.startsWith("🛡") ? "🛡 폭락 방어 장치 검증" : l0.startsWith("🔄") ? "🔄 금리 사이클 자산배분 검증" : l0.startsWith("🧺") ? "🧺 바닥 매집 검증" : "🪜 주봉 관문 검증";
-  box.innerHTML = sumBox(ttl, `<p style="margin:4px 0">${esc(head.replace("📌 ", ""))}</p>`, s.updated, `<pre>${esc(lines.slice(3).join("\n"))}</pre>`);
+async function loadCrash() {
+  const box = $("crashBody"), b = $("b-crash");
+  const [m0, cw0, al0, rw0] = await Promise.all(["macro_state.json", "composite_state.json", "alarm_state.json", "risk_watch_state.json"].map(tryJson));
+  if (m0 && m0.__perm) { box.innerHTML = permMsg; b.textContent = "권한 필요"; b.className = "badge no"; return; }
+  const ok = x => x && !x.__perm ? x : null, m = ok(m0), cw = ok(cw0), al = ok(al0), rw = ok(rw0);
+  const J = crashJudge(m, cw, al, rw), {g, e, st, sw} = J, sg = (x, n = 2) => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(n);
+  const D = {r: "🔴", y: "🟡", g: "🟢", n: "❔"}, md = d => d ? esc(d.slice(5, 10).split("-").map(Number).join("/")) : "";
+  const tile = (h, x) => `<div class="ct ${x[0]}"><small>${h}</small><b>${D[x[0]]} ${x[1]}</b><span>${esc(x[2])}</span></div>`;
+  const row = (dot, nm, sub, now, line) => `<tr><td><b>${dot} ${nm}</b>${sub ? `<small>${sub}</small>` : ""}</td><td class="r">${now}</td><td class="r">${line}</td></tr>`;
+  const on3 = (x, na) => na ? "❔" : x ? "🔴" : "⚪";
+  const stock = m && m.weights && m.weights.final ? m.weights.final.VOO : null;
+  const act = J.us[0] === "r" ? "이미 줄인 비중이에요" : J.us[0] === "y" ? "그대로 두고 함께 점검해요" : J.us[0] === "g" ? "그대로 들고 가요" : "자료가 오면 다시 봐요";
+  box.innerHTML = `<div class="today crash"><div class="cts">${tile("미국·연금", J.us)}${tile("코스피", J.kr)}</div>
+      ${stock != null ? `<div class="ln">권장 주식 ${esc(stock)}% · ${act}</div>` : `<div class="ln">${act}</div>`}
+      <table class="crt"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup>
+        <tr><th>신호</th><th class="r">지금</th><th class="r">켜지는 선</th></tr>
+        <tr class="gp"><td colspan="3">켜지면 주식 비중이 바뀌어요</td></tr>
+        ${row(on3(g.on, !m || g.na), "회사채 위험", "주식 절반으로 (긴급 모드)", g.jump == null ? "—" : sg(g.jump) + "%p", "+0.75%p")}
+        ${row(on3(st.sell_on, !m), "팔기 신호", "주식 20%로", !m ? "—" : sw.active ? `${esc(sw.n)}/3` : "대기", sw.active ? "1개" : "첫 인하 뒤")}
+        ${row(on3(e.on, !m || e.on == null), "인상 예상", "주식 −20%p", e.gap == null ? "—" : sg(e.gap) + "%p", "+0.75%p")}
+        <tr class="gp"><td colspan="3">알림만 와요, 함께 보고 정해요</td></tr>
+        ${row(!cw ? "❔" : cw.on ? "🟡" : "⚪", "복합 전조(미국)", "", cw ? `${esc(cw.score)}/6` : "—", "2개")}
+        ${row(!rw ? "❔" : J.shocks.some(x => x.big) ? "🟡" : "⚪", "하루 급변", J.shocks.length ? esc(J.shocks.map(x => x.t).slice(-2).join(" · ")) : "", !rw ? "—" : J.shocks.length ? `${J.shocks.length}건` : "없음", "−3%")}
+        ${row(J.kn < 4 ? "❔" : J.buy >= 3 ? "⚪" : "🟡", "코스피 신호", "", J.kn < 4 ? "—" : `매수 ${J.buy}/4`, "2개 이하")}
+      </table></div>
+    ${more(`<p><b>과거 성적</b> <span class="muted">(이미 해 둔 검증 결과)</span></p>
+      <table class="crt"><colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+      <tr><td><b>회사채 위험</b></td><td>2005~26 최대 낙폭 −19% → −14%, 연수익 10.1 → 10.4%. 뒤 11년은 있으나 없으나 같았어요(옛 비중표 기준).</td></tr>
+      <tr><td><b>팔기 신호</b></td><td>금리 고점~인하기만 본 결과. 앞 5번: 수익 +19.0%(보유 +18.4%), 낙폭 −10.6%(보유 −30.5%). 뒤 2번: 수익 +28.6%(보유 +50.1%), 낙폭 −8.1%(보유 −26.4%).</td></tr>
+      <tr><td><b>인상 예상</b></td><td>S&amp;P500 낙폭 앞 −49 → −39%, 뒤 −57 → −48%. 연금 비중에 넣으면 효과가 거의 없었어요.</td></tr>
+      <tr><td><b>복합 전조</b></td><td>1954~2026 −15% 넘는 하락 10번 중 9번 켜짐. 대신 2005~26에 켜진 27번 중 18번은 1~2달 만에 꺼진 헛신호라, 비중까지 바꾸면 손해였어요.</td></tr>
+      <tr><td><b>하루 급변</b></td><td>상식으로 정한 선이라 과거 성적은 없어요.</td></tr>
+      <tr><td><b>코스피 신호</b></td><td>매수 쪽 3개↑일 때만 보유: 뒤 11년 연 16.1%(보유 8.6%), 낙폭 −20%(보유 −48%), 큰 하락 8번 중 7번 피함. 단 KODEX 200으로는 앞 11년에 보유보다 못했어요(3.6 vs 5.0%).</td></tr></table>
+      <p><b>코스피 신호 4개</b></p><table class="crt"><colgroup><col style="width:60%"><col style="width:22%"><col style="width:18%"></colgroup><tr><th>신호</th><th class="r">지금</th><th class="r">바뀐 날</th></tr>
+      ${Object.keys((al && al.names) || {}).map(k => { const x = (al.sig || {})[k] || {}; return `<tr><td>${esc(al.names[k])}</td><td class="r">${x.state === "buy" ? "매수 쪽" : x.state === "sell" ? "매도 쪽" : "—"}</td><td class="r">${md(x.since)}</td></tr>`; }).join("")}</table>
+      ${cwMore(cw)}
+      ${swMore(m && m.sell_watch)}
+      ${g.why ? `<p class="muted">🛡 ${esc(g.why)}</p>` : ""}${e.head ? `<p class="muted">${esc(e.head)}</p>` : ""}<div class="t2">미국 ${esc(((m && m.updated) || "—").slice(5))} · 코스피 ${esc(((al && al.updated) || "—").slice(5))} KST</div>`)}`;
+  b.textContent = m && m.updated ? `${md(m.updated)} ${m.updated.slice(11)} 기준` : "자료 없음"; b.className = "badge " + (m && m.updated ? "ok" : "no");
 }
 // 개장 전 핵심: 봇이 남긴 preopen_state.key (없으면 overnight_log 마지막 기록 + combo_state로 같은 규칙 계산)
 const won = v => Math.round(v).toLocaleString("ko-KR");
@@ -1651,11 +1681,17 @@ HELP.plan = `<h3>📖 검증 일정표</h3>
   <ul><li>60일·120일짜리 검증은 <b>진행 막대 n/60일</b>이 매일 늘어나요. 끝나는 날은 남은 거래일(주말·휴장 제외)로 계산해요.</li>
   <li>결론이 나도 규칙은 바로 바꾸지 않아요. <b>1년 실운용</b> 원칙대로, 2027-12-01 연간 점검 때 반영할지 정해요.</li>
   <li>새로 검증을 시작하면 이 표에 함께 추가돼요.</li></ul>`;
-HELP.backtest = `<h3>📖 백테스트 봇</h3>
-  <p>과거 자료로 <b>"이 규칙대로 했다면?"</b>을 계산해서, 규칙이 실제로 도움이 되는지 확인해요.</p>
-  <h4>백테스트 실행</h4><p>마감 전 선매수 판정 규칙을 정한 기간(기본 10년)과 비용으로 다시 돌려 봐요.</p>
-  <h4>🔬 검증 실행 버튼 5개</h4><ul><li>금리 사이클 자산배분 · 폭락 방어(긴급 모드) · 급등 신호 · 바닥 매집 · 주봉 관문</li></ul>
-  <h4>과최적화 막기</h4><ul><li><b>앞 11년 자료로 고르고, 뒤 11년으로 확인</b>해요. 두 기간 모두 좋아야 믿어요.</li><li>실전 기대치는 백테스트 수익의 절반, 낙폭은 2~3배로 잡는 게 안전해요.</li></ul>`;
+HELP.crash = `<h3>📖 폭락 알람</h3>
+  <p>여러 봇에 흩어진 폭락·위험 신호를 <b>한 화면에 모아</b> 보여줘요. 새 규칙은 없고, 주식 비중을 정하는 규칙도 그대로예요.</p>
+  <h4>색깔</h4><ul><li>🔴 <b>방어</b>: 주식 비중을 줄이는 신호(회사채 위험·팔기 신호·인상 예상) 중 하나가 켜짐</li><li>🟡 <b>주의</b>: 미국은 복합 전조 2개↑ 또는 미국 선물 −2.5%↓, 코스피는 매수 쪽 2개 이하 또는 하루 −3%↓. 비중은 자동으로 안 바뀌어요.</li><li>🟢 <b>평소</b>: 켜진 신호 없음 · ❔ <b>확인 불가</b>: 자료가 없거나 오래됨</li></ul>
+  <h4>신호 6가지</h4><ul><li><b>회사채 위험(긴급 모드)</b>: 회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상 → 주식 절반. S&P500이 10주선을 되찾으면 꺼져요.</li>
+  <li><b>팔기 신호</b>: 첫 금리 인하 뒤 빅컷 0.5%p·VIX 25·달러 3개월 +7% 중 하나 → 주식 20%. 인하 전에는 '대기'예요.</li>
+  <li><b>인상 예상</b>: 2년물 금리가 기준금리 상단보다 0.75%p 넘게 높음 → 주식 −20%p.</li>
+  <li><b>복합 전조</b>: 장단기 역전·실업률·신용 스프레드·변동성·10개월선·금리 인하 중 2개↑.</li>
+  <li><b>하루 급변</b>: 코스피·VKOSPI·환율·미국 선물·비트코인이 하루에 크게 움직임. 어제와 오늘 알림만 보여줘요.</li>
+  <li><b>코스피 신호</b>: 이동평균선·주봉 RSI·VIX·만기 전 외국인 선물 4개. 매수 쪽 3개 이상이면 평소예요.</li></ul>
+  <h4>겹치는 신호</h4><ul><li><b>변동성(VIX)</b>은 팔기 신호·복합 전조·하루 급변·코스피 신호에 모두 들어 있어요. 그래서 켜진 개수를 그냥 더하면 같은 일을 여러 번 세게 돼요.</li><li>코스피 신호의 VIX는 방향이 반대예요. 공포가 클 때를 <b>사는 때</b>로 봐요.</li></ul>
+  <h4>언제 바뀌나</h4><p>미국 신호는 화~토 아침과 일요일, 코스피 신호는 평일 16:40, 하루 급변은 장중 매시와 밤에 두 번 봐요. 바뀌면 텔레그램으로도 와요.</p>`;
 
 HELP.biz = `<h3>💼 유료 버전 사업 준비사항</h3>
   <p class="lead"><b>결론:</b> 핵심은 <b>유사투자자문업 신고</b>예요. 신고 없이 돈을 받고 투자 신호를 주면 불법이고, 신고해도 <b>모든 회원에게 같은 내용만</b>(1:1 맞춤 ✕, 단톡방 ✕) 줄 수 있어요.</p>
@@ -1756,7 +1792,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".replink"); if (b) { e.preventDefault(); openReport(b.dataset.rep, b.dataset.title); return; }
   if (e.target.closest("#repClose, #repX")) closeReport();
 });
-function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPq(); loadPreclose(); loadPreopen(); loadPoCompare(); loadUsfc(); loadPaper(); loadBacktest(); loadGates(); }
+function loadAll() { loadPlan(); loadWatch(); loadMacro(); loadLt(); loadPension(); loadBtc(); loadQuant(); loadPq(); loadPreclose(); loadPreopen(); loadPoCompare(); loadUsfc(); loadPaper(); loadCrash(); }
 $("ticker").addEventListener("change", () => showQuant($("ticker").value.trim().toUpperCase()));
 
 $("btn-macro").addEventListener("click", () => run("macro", {mode: "weekly"}));
@@ -1774,32 +1810,6 @@ $("btn-quant").addEventListener("click", () => {
   const cap = $("capital").value.trim().replace(/[^0-9.]/g, ""), rp = $("riskpct").value.trim().replace(/[^0-9.]/g, "") || "1";
   store.set("capital", cap); store.set("riskpct", rp);
   run("quant", {ticker: t, capital: cap, risk_pct: rp});
-});
-$("btn-backtest").addEventListener("click", () => {
-  const y = $("years").value.trim() || "10", c = $("cost").value.trim() || "0.01";
-  if (!/^\d{1,2}$/.test(y) || !/^\d*\.?\d+$/.test(c)) { toast("기간과 비용 숫자를 확인해 주세요."); return; }
-  run("backtest", {years: y, cost_pct: c});
-});
-$("btn-gates").addEventListener("click", () => {
-  const c = $("cost").value.trim() || "0.10";
-  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
-  run("gates", {mode: "gates", cost_pct: c, start: "2000-01-01"});
-});
-$("btn-cycle").addEventListener("click", () => {
-  const c = $("cost").value.trim() || "0.10";
-  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
-  run("gates", {mode: "cycle", cost_pct: c, start: "2000-01-01"}, "btn-cycle");
-});
-$("btn-surge").addEventListener("click", () => run("gates", {mode: "surge", cost_pct: "0.01", start: "2000-01-01"}, "btn-surge"));
-$("btn-crash").addEventListener("click", () => {
-  const c = $("cost").value.trim() || "0.10";
-  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
-  run("gates", {mode: "crash", cost_pct: c, start: "2000-01-01"}, "btn-crash");
-});
-$("btn-accum").addEventListener("click", () => {
-  const c = $("cost").value.trim() || "0.10";
-  if (!/^\d*\.?\d+$/.test(c)) { toast("비용 숫자를 확인해 주세요."); return; }
-  run("gates", {mode: "accum", cost_pct: c, start: "2000-01-01"}, "btn-accum");
 });
 $("refreshBtn").addEventListener("click", loadRuns);
 $("resetBtn").addEventListener("click", () => { $("repo").value = cfg ? cfg.repo : $("repo").value; $("token").value = ""; $("app").hidden = true; $("setupCard").hidden = false; });
