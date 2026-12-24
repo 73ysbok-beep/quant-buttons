@@ -46,7 +46,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .chip{font-size:14px;font-weight:600;min-height:36px;width:auto;padding:0 12px;background:#1f2937;color:var(--ink);border-radius:99px}
 .lock{background:#2b1d05;border:1px solid #5c3d0a;color:#fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
-.crash .cts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ct{border-radius:10px;padding:7px 10px;background:#0e141b;border-left:4px solid #64748b}.ct.g{border-color:#22c55e}.ct.y{border-color:#facc15}.ct.r{border-color:#ef4444;background:#3b0d0d}.ct small{display:block;font-size:13px;color:var(--muted);font-weight:600}.ct b{display:block;font-size:21px;font-weight:900;line-height:1.25;white-space:nowrap}.ct span{display:block;font-size:13px}.crash>.ln{margin-top:8px}
+.crash .cts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ct{border-radius:10px;padding:7px 10px;background:#0e141b;border-left:4px solid #64748b}.ct.g{border-color:#3b82f6}.ct.y{border-color:#facc15}.ct.r{border-color:#ef4444;background:#3b0d0d}.ct small{display:block;font-size:13px;color:var(--muted);font-weight:600}.ct b{display:block;font-size:21px;font-weight:900;line-height:1.25;white-space:nowrap}.today.crash{margin-bottom:6px}.crash .ct{padding:5px 8px;text-align:center}.crash .ct small{display:block}.clg{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.3}.csec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;padding-bottom:2px;border-bottom:1.5px solid #d4a72c}.csec b{font-size:16.5px;font-weight:900;color:#fde68a;white-space:nowrap}.csec span{font-size:13px;color:var(--muted);white-space:nowrap}.cf summary{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cf{border-bottom:.5px solid #334155}.cf summary{margin:0;padding:5px 2px;color:#a5b4fc}.cf summary small{color:var(--muted)}.cnt2{font-size:12.5px;color:var(--muted);padding:2px 2px 3px}.crt.c3{margin-top:0;line-height:1.4}.crt.c3 th,.crt.c3 td{padding:2px}.today.crash{padding:7px 9px}#c-crash details.more{margin-top:0}
+@media (max-height:790px){.crash .ct{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 4px;border-left-width:3px}.crash .ct small{white-space:nowrap;font-size:12px}.crash .ct b{font-size:17px}.crt.c3{line-height:1.25;font-size:14px}.csec{margin-top:5px}.cf summary{padding:3px 2px}}.crt.c3 td:first-child{font-weight:700}.crt.c3 td small{font-weight:400}.crt.c3 i{font-style:normal;font-weight:400;font-size:12.5px;color:var(--muted)}.crt.c3 tr.on td{background:#2a1a0a}
 .crt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px;margin-top:6px}.crt th,.crt td{padding:3px 2px;border-bottom:.5px solid #334155;text-align:left;vertical-align:middle;word-break:keep-all}.crt th{color:var(--muted);font-size:13px;font-weight:600}.crt .r{text-align:right}.crt td.r{white-space:nowrap;font-weight:700}.crt td small{display:block;font-size:12.5px;color:var(--muted);line-height:1.25}.crt tr.gp td{color:#fde68a;font-size:13px;font-weight:700;padding-top:7px}#c-crash .cwt td:first-child{width:55%}.crt tr:last-child td{border-bottom:0}
 .runs{list-style:none;margin:0;padding:0}
 .runs li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -1090,37 +1091,59 @@ async function loadCrash() {
   if (m0 && m0.__perm) { box.innerHTML = permMsg; b.textContent = "권한 필요"; b.className = "badge no"; return; }
   const ok = x => x && !x.__perm ? x : null, m = ok(m0), cw = ok(cw0), al = ok(al0), rw = ok(rw0);
   const J = crashJudge(m, cw, al, rw), {g, e, st, sw} = J, sg = (x, n = 2) => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(n);
-  const D = {r: "🔴", y: "🟡", g: "🟢", n: "❔"}, md = d => d ? esc(d.slice(5, 10).split("-").map(Number).join("/")) : "";
-  const tile = (h, x) => `<div class="ct ${x[0]}"><small>${h}</small><b>${D[x[0]]} ${x[1]}</b><span>${esc(x[2])}</span></div>`;
-  const row = (dot, nm, sub, now, line) => `<tr><td><b>${dot} ${nm}</b>${sub ? `<small>${sub}</small>` : ""}</td><td class="r">${now}</td><td class="r">${line}</td></tr>`;
-  const on3 = (x, na) => na ? "❔" : x ? "🔴" : "⚪";
+  const D = {r: "🔴", y: "🟡", g: "🔵", n: "❔"}, md = d => d ? esc(d.slice(5, 10).split("-").map(Number).join("/")) : "";
+  const tile = (h, x) => `<div class="ct ${x[0]}"><small>${h}</small> <b>${D[x[0]]} ${x[1]}</b></div>`;
+  const col = r => r.na ? "n" : r.on ? "r" : r.near ? "y" : "g", fix = t => esc(String(t).replace(/-(?=\d)/g, "−"));
+  const row = r => `<tr${r.on ? ' class="on"' : ""}><td>${D[col(r)]} ${r.nm}</td><td class="r">${r.now}</td><td class="r">${r.line}</td></tr>`;
+  const tbl = (rows, h3, h1 = "신호") => `<table class="crt c3"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup><tr><th>${h1}</th><th class="r">지금</th><th class="r">${h3}</th></tr>${rows.map(row).join("")}</table>`;
+  const tally = rs => ["r", "y", "g", "n"].map(c => [c, rs.filter(r => col(r) === c).length]).filter(x => x[1]).map(x => D[x[0]] + x[1]).join(" ");
+  // 노란색(가까워짐)은 화면 표시용이에요: 켜지는 선의 80%부터. 알림·비중 규칙과 무관하고 검증하지 않은 기준 (2026-12-24)
+  const num = t => { const x = String(t == null ? "" : t).match(/[+-]?[\d,]*\.?\d+/); return x ? +x[0].replace(/,/g, "") : NaN; }, NEAR = 0.8;
+  // 미국 ① 켜지면 주식 비중이 바뀌는 신호 5개. 빅컷·VIX·달러는 첫 금리 인하 뒤(sw.active)에만 켜진 것으로 세요
+  const sv = Object.fromEntries((sw.signals || []).map(x => [x.key, x]));
+  const sell = (k, nm, line) => { const x = sv[k]; return {nm: nm + (m && !sw.active ? " <i>(인하 뒤)</i>" : ""), on: !!(sw.active && x && x.on), near: !!x && (x.on || (k !== "bigcut" && num(x.val) >= num(line) * NEAR)), na: !x || x.na, now: x ? fix(String(x.val).split(" · ")[0]) : "—", line}; };
+  const u1 = [{nm: "회사채 위험", on: !!g.on, near: g.jump >= .75 * NEAR || g.lv >= 4 * NEAR, na: !m || g.na, now: g.jump == null ? "—" : sg(g.jump) + "%p", line: "+0.75%p"},
+    {nm: "인상 예상", on: !!e.on, near: e.gap >= .75 * NEAR - 1e-9, na: !m || e.on == null, now: e.gap == null ? "—" : sg(e.gap) + "%p", line: "+0.75%p"},
+    sell("bigcut", "빅컷", "0.5%p"), sell("vix", "VIX", "25"), sell("dxy", "달러 3개월", fix(((sv.dxy || {}).rule || "+7%").replace(/ 이상.*/, "")))];
+  // 미국 ② 큰 하락을 미리 알리는 신호 6개(복합 전조, 2개부터 알림). 봇이 글로 남긴 값에서 숫자만 꺼내고, 모양이 다르면 글 그대로 보여줘요
+  const cs = (cw && cw.sig) || {}, cv = (cw && cw.val) || {}, nT = num(((cv.T || "").match(/\(([+-][\d.]+)%\)/) || [])[1]), nC = num(((cv.C || "").match(/최저 ([+-][\d.]+)/) || [])[1]), take = (k, re) => { const t = cv[k]; if (!t) return "—"; const x = t.match(re); return fix(x ? x[1] : t); };
+  const mt = (cv.T || "").match(/10개월선 ([\d,]+)/), mb = (cv.B || "").match(/^([\d.]+)%p \(12개월 평균 ([\d.]+)\)/);
+  const c6 = (k, nm, near, now, line) => ({nm, near, on: !!cs[k], na: cs[k] == null, now, line});
+  const u2 = [c6("T", "S&amp;P 10개월선", nT <= 2, take("T", /^([\d,]+)/), mt ? mt[1] + "↓" : "평균선↓"),
+    c6("V", "S&amp;P 변동성", num(cv.V) >= 25 * NEAR, take("V", /^([\d.]+%)/), "25%"),
+    c6("C", "장단기 금리 역전", nC <= .25, take("C", /최저 ([+-][\d.]+%p)/), "0%p↓"),
+    c6("S", "실업률 상승", num(cv.S) >= .5 * NEAR, take("S", /^([+-][\d.]+%p)/), "+0.5%p"),
+    c6("B", "회사채 금리 차이", !!mb && mb[1] - mb[2] >= .25 * NEAR - 1e-9, mb ? sg(mb[1] - mb[2]) + "%p" : take("B", /^([\d.]+%p)/), "+0.25%p"),
+    c6("F", "6개월 금리 인하", num(cv.F) <= -.5 * NEAR, take("F", /^([+-][\d.]+%p)/), "−0.5%p")];
+  // 하루 급변: 어제·오늘 나간 알림 가운데 가장 큰 것
+  const shk = (ks, nm, line) => { const a = J.shocks.filter(x => ks.includes(x.k)).sort((x, y) => y.n - x.n)[0];
+    return {nm, on: !!(a && a.big), near: !!a, na: !rw, now: !rw ? "—" : a ? RW[a.k][1 + a.n] : "없음", line, d: a && a.d}; };
+  const u3 = [shk(["ES=F", "NQ=F"], "미국 선물 하루 급락", "−2.5%")];
+  const KN = {R126: "이동평균선", RSI: "주봉 RSI", VIX: "VIX 공포 수준", EXP: "만기 전 외국인 선물"};
+  const k1 = Object.keys(KN).map(k => { const x = ((al && al.sig) || {})[k] || {}; return {nm: KN[k], on: x.state === "sell", na: !x.state, now: x.state === "sell" ? "파는 쪽" : x.state === "buy" ? "사는 쪽" : "—", line: md(x.since) || "—"}; });
+  const k2 = shk(["kospi"], "하루 급락 <i>(−3%부터)</i>", ""); k2.line = md(k2.d) || "—";
+  const kx = J.shocks.filter(x => /^(vkospi|fx_)/.test(x.k)).map(x => esc(x.t)).join(" · ");
   const stock = m && m.weights && m.weights.final ? m.weights.final.VOO : null;
-  const act = J.us[0] === "r" ? "이미 줄인 비중이에요" : J.us[0] === "y" ? "그대로 두고 함께 점검해요" : J.us[0] === "g" ? "그대로 들고 가요" : "자료가 오면 다시 봐요";
-  box.innerHTML = `<div class="today crash"><div class="cts">${tile("미국·연금", J.us)}${tile("코스피", J.kr)}</div>
-      ${stock != null ? `<div class="ln">권장 주식 ${esc(stock)}% · ${act}</div>` : `<div class="ln">${act}</div>`}
-      <table class="crt"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup>
-        <tr><th>신호</th><th class="r">지금</th><th class="r">켜지는 선</th></tr>
-        <tr class="gp"><td colspan="3">켜지면 주식 비중이 바뀌어요</td></tr>
-        ${row(on3(g.on, !m || g.na), "회사채 위험", "주식 절반으로 (긴급 모드)", g.jump == null ? "—" : sg(g.jump) + "%p", "+0.75%p")}
-        ${row(on3(st.sell_on, !m), "팔기 신호", "주식 20%로", !m ? "—" : sw.active ? `${esc(sw.n)}/3` : "대기", sw.active ? "1개" : "첫 인하 뒤")}
-        ${row(on3(e.on, !m || e.on == null), "인상 예상", "주식 −20%p", e.gap == null ? "—" : sg(e.gap) + "%p", "+0.75%p")}
-        <tr class="gp"><td colspan="3">알림만 와요, 함께 보고 정해요</td></tr>
-        ${row(!cw ? "❔" : cw.on ? "🟡" : "⚪", "복합 전조(미국)", "", cw ? `${esc(cw.score)}/6` : "—", "2개")}
-        ${row(!rw ? "❔" : J.shocks.some(x => x.big) ? "🟡" : "⚪", "하루 급변", J.shocks.length ? esc(J.shocks.map(x => x.t).slice(-2).join(" · ")) : "", !rw ? "—" : J.shocks.length ? `${J.shocks.length}건` : "없음", "−3%")}
-        ${row(J.kn < 4 ? "❔" : J.buy >= 3 ? "⚪" : "🟡", "코스피 신호", "", J.kn < 4 ? "—" : `매수 ${J.buy}/4`, "2개 이하")}
-      </table></div>
-    ${more(`<p><b>과거 성적</b> <span class="muted">(이미 해 둔 검증 결과)</span></p>
+  const sec = (t, n) => `<div class="csec"><b>${t}</b><span>${n}</span></div>`;
+  box.innerHTML = `<div class="today crash"><div class="cts">${tile("미국 3대지수", J.us)}${tile("코스피", J.kr)}</div></div>
+    <div class="clg">🔵 평소 · 🟡 가까워짐 · 🔴 켜짐</div>
+    ${sec("🇺🇸 미국 3대지수 폭락 신호", tally([...u1, ...u2, ...u3]))}
+    ${tbl(u1, "켜지는 선", `비중을 줄이는 신호 ${u1.length}개`)}
+    ${sw.active ? (st.sell_on && !u1.slice(2).some(r => r.on) ? '<div class="cnt2">앞서 켜진 팔기 신호가 이어지고 있어요.</div>' : "") : ""}
+    <details class="cf"><summary>미리 알리는 신호 6개 · <b>${tally(u2)}</b></summary>${tbl(u2, "켜지는 선")}<div class="cnt2">🔴 2개부터 알림이 와요. 비중은 자동으로 안 바뀌어요.</div></details>
+    <table class="crt c3 solo"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup>${u3.map(row).join("")}</table>
+    ${sec("🇰🇷 코스피 폭락 신호", tally([...k1, k2]))}
+    ${tbl([...k1, k2], "바뀐 날")}
+    ${kx ? `<div class="cnt2">어제·오늘 급변: ${kx}</div>` : ""}
+    ${more(`<p><b>켜지면 어떻게 되나</b></p><p>회사채 위험은 주식 절반, 인상 예상은 주식 −20%p, 빅컷·VIX·달러는 하나라도 켜지면 주식 20%예요.${stock != null ? ` 지금 권장 주식은 <b>${esc(stock)}%</b>예요.` : ""} 코스피는 사는 쪽이 2개 이하면 주의이고, 비중은 자동으로 안 바뀌어요.</p>
+      <p><b>과거 성적</b> <span class="muted">(이미 해 둔 검증 결과)</span></p>
       <table class="crt"><colgroup><col style="width:30%"><col style="width:70%"></colgroup>
       <tr><td><b>회사채 위험</b></td><td>2005~26 최대 낙폭 −19% → −14%, 연수익 10.1 → 10.4%. 뒤 11년은 있으나 없으나 같았어요(옛 비중표 기준).</td></tr>
-      <tr><td><b>팔기 신호</b></td><td>금리 고점~인하기만 본 결과. 앞 5번: 수익 +19.0%(보유 +18.4%), 낙폭 −10.6%(보유 −30.5%). 뒤 2번: 수익 +28.6%(보유 +50.1%), 낙폭 −8.1%(보유 −26.4%).</td></tr>
+      <tr><td><b>빅컷·VIX·달러</b></td><td>금리 고점~인하기만 본 결과. 앞 5번: 수익 +19.0%(보유 +18.4%), 낙폭 −10.6%(보유 −30.5%). 뒤 2번: 수익 +28.6%(보유 +50.1%), 낙폭 −8.1%(보유 −26.4%).</td></tr>
       <tr><td><b>인상 예상</b></td><td>S&amp;P500 낙폭 앞 −49 → −39%, 뒤 −57 → −48%. 연금 비중에 넣으면 효과가 거의 없었어요.</td></tr>
-      <tr><td><b>복합 전조</b></td><td>1954~2026 −15% 넘는 하락 10번 중 9번 켜짐. 대신 2005~26에 켜진 27번 중 18번은 1~2달 만에 꺼진 헛신호라, 비중까지 바꾸면 손해였어요.</td></tr>
+      <tr><td><b>미리 알리는 6개</b></td><td>1954~2026 −15% 넘는 하락 10번 중 9번 켜짐. 대신 2005~26에 켜진 27번 중 18번은 1~2달 만에 꺼진 헛신호라, 비중까지 바꾸면 손해였어요.</td></tr>
       <tr><td><b>하루 급변</b></td><td>상식으로 정한 선이라 과거 성적은 없어요.</td></tr>
-      <tr><td><b>코스피 신호</b></td><td>매수 쪽 3개↑일 때만 보유: 뒤 11년 연 16.1%(보유 8.6%), 낙폭 −20%(보유 −48%), 큰 하락 8번 중 7번 피함. 단 KODEX 200으로는 앞 11년에 보유보다 못했어요(3.6 vs 5.0%).</td></tr></table>
-      <p><b>코스피 신호 4개</b></p><table class="crt"><colgroup><col style="width:60%"><col style="width:22%"><col style="width:18%"></colgroup><tr><th>신호</th><th class="r">지금</th><th class="r">바뀐 날</th></tr>
-      ${Object.keys((al && al.names) || {}).map(k => { const x = (al.sig || {})[k] || {}; return `<tr><td>${esc(al.names[k])}</td><td class="r">${x.state === "buy" ? "매수 쪽" : x.state === "sell" ? "매도 쪽" : "—"}</td><td class="r">${md(x.since)}</td></tr>`; }).join("")}</table>
-      ${cwMore(cw)}
-      ${swMore(m && m.sell_watch)}
+      <tr><td><b>코스피 신호</b></td><td>사는 쪽 3개↑일 때만 보유: 뒤 11년 연 16.1%(보유 8.6%), 낙폭 −20%(보유 −48%), 큰 하락 8번 중 7번 피함. 단 KODEX 200으로는 앞 11년에 보유보다 못했어요(3.6 vs 5.0%).</td></tr></table>
       ${g.why ? `<p class="muted">🛡 ${esc(g.why)}</p>` : ""}${e.head ? `<p class="muted">${esc(e.head)}</p>` : ""}<div class="t2">미국 ${esc(((m && m.updated) || "—").slice(5))} · 코스피 ${esc(((al && al.updated) || "—").slice(5))} KST</div>`)}`;
   b.textContent = m && m.updated ? `${md(m.updated)} ${m.updated.slice(11)} 기준` : "자료 없음"; b.className = "badge " + (m && m.updated ? "ok" : "no");
 }
@@ -1376,7 +1399,7 @@ function fitCards() {
     const avail = window.innerHeight - (topEl ? topEl.getBoundingClientRect().height : 0) - 24;
     document.querySelectorAll("#app > .card").forEach(card => {
       const bodies = [...card.querySelectorAll(FIT_SEL)].filter(b => !b.closest(".fitbody") || b.classList.contains("fitbody"));
-      bodies.forEach(b => { if (!b.dataset.fitOpen && b.querySelector("details.more[open]")) b.dataset.fitOpen = "1";   // 안쪽을 펼쳐 둔 곳은 다시 자르지 않아요
+      bodies.forEach(b => { if (!b.dataset.fitOpen && b.querySelector("details.more[open], details.cf[open]")) b.dataset.fitOpen = "1";   // 안쪽을 펼쳐 둔 곳은 다시 자르지 않아요
         if (!b.dataset.fitOpen) { b.style.maxHeight = ""; b.classList.remove("clamped", "fitctl"); } });
       if (card.querySelector(".pofold.open")) { card.querySelectorAll(":scope > .fitbtn").forEach(x => x.remove()); return; }
       if (bodies.some(b => b.dataset.fitOpen)) return;              // 펼쳐 둔 카드는 그대로
@@ -1424,10 +1447,11 @@ document.addEventListener("click", e => {
 });
 // 안쪽 '자세히 보기'를 직접 열고 닫을 때도 카드 상태를 맞춰요
 document.addEventListener("toggle", e => {
-  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("more")) return;
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !/^(more|cf)$/.test(d.className)) return;
   const b = d.parentElement && d.parentElement.closest(".card > div[id$='Body'], .card > .fitbody"); if (!b) return;
+  if (d.open && d.className === "cf" && !b.classList.contains("clamped")) { b.dataset.fitOpen = "1"; return; }
   if (d.open && !b.dataset.fitOpen) fitOpen(b);
-  else if (!d.open && b.dataset.fitOpen && !b.querySelector("details.more[open]") && !b.classList.contains("fitctl")) { delete b.dataset.fitOpen; fitSoon(); }
+  else if (!d.open && b.dataset.fitOpen && !b.querySelector("details.more[open], details.cf[open]") && !b.classList.contains("fitctl")) { delete b.dataset.fitOpen; fitSoon(); }
 }, true);
 window.addEventListener("resize", fitSoon);
 fitObs.observe(document.getElementById("app"), {childList: true, subtree: true, characterData: true});
@@ -1683,14 +1707,15 @@ HELP.plan = `<h3>📖 검증 일정표</h3>
   <li>새로 검증을 시작하면 이 표에 함께 추가돼요.</li></ul>`;
 HELP.crash = `<h3>📖 폭락 알람</h3>
   <p>여러 봇에 흩어진 폭락·위험 신호를 <b>한 화면에 모아</b> 보여줘요. 새 규칙은 없고, 주식 비중을 정하는 규칙도 그대로예요.</p>
-  <h4>색깔</h4><ul><li>🔴 <b>방어</b>: 주식 비중을 줄이는 신호(회사채 위험·팔기 신호·인상 예상) 중 하나가 켜짐</li><li>🟡 <b>주의</b>: 미국은 복합 전조 2개↑ 또는 미국 선물 −2.5%↓, 코스피는 매수 쪽 2개 이하 또는 하루 −3%↓. 비중은 자동으로 안 바뀌어요.</li><li>🟢 <b>평소</b>: 켜진 신호 없음 · ❔ <b>확인 불가</b>: 자료가 없거나 오래됨</li></ul>
-  <h4>신호 6가지</h4><ul><li><b>회사채 위험(긴급 모드)</b>: 회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상 → 주식 절반. S&P500이 10주선을 되찾으면 꺼져요.</li>
-  <li><b>팔기 신호</b>: 첫 금리 인하 뒤 빅컷 0.5%p·VIX 25·달러 3개월 +7% 중 하나 → 주식 20%. 인하 전에는 '대기'예요.</li>
+  <h4>항목 색</h4><p>🔵 평소 · 🟡 가까워짐 · 🔴 켜짐(코스피 4개는 파는 쪽). 노란색은 <b>켜지는 선의 80%</b>부터예요. 장단기 금리는 0까지 0.25%p 안쪽, S&P 10개월선은 위로 2% 안쪽, 하루 급락은 미국 선물 −1.5%·코스피 −2%부터예요. 빅컷·VIX·달러는 첫 금리 인하 전이면 선을 넘어도 노란색까지만 가요.</p><p class="muted">노란색 기준은 눈으로 보기 쉽게 정한 값이고 <b>검증하지 않았어요</b>. 알림과 비중 규칙에는 쓰지 않아요.</p>
+  <h4>맨 위 신호등</h4><ul><li>🔴 <b>방어</b>: 주식 비중을 줄이는 신호(회사채 위험·인상 예상·빅컷·VIX·달러) 중 하나가 켜짐</li><li>🟡 <b>주의</b>: 미국은 미리 알리는 신호 2개↑ 또는 미국 선물 −2.5%↓, 코스피는 사는 쪽 2개 이하 또는 하루 −3%↓. 비중은 자동으로 안 바뀌어요.</li><li>🔵 <b>평소</b>: 위 두 경우가 아님 · ❔ <b>확인 불가</b>: 자료가 없거나 오래됨</li></ul>
+  <h4>🇺🇸 미국 3대지수</h4><p><b>켜지면 주식 비중을 줄이는 신호 5개</b></p><ul><li><b>회사채 위험(긴급 모드)</b>: 회사채 스프레드가 13주 최저보다 0.75%p 넘게 오르거나 4% 이상 → 주식 절반. S&P500이 10주선을 되찾으면 꺼져요.</li>
   <li><b>인상 예상</b>: 2년물 금리가 기준금리 상단보다 0.75%p 넘게 높음 → 주식 −20%p.</li>
-  <li><b>복합 전조</b>: 장단기 역전·실업률·신용 스프레드·변동성·10개월선·금리 인하 중 2개↑.</li>
-  <li><b>하루 급변</b>: 코스피·VKOSPI·환율·미국 선물·비트코인이 하루에 크게 움직임. 어제와 오늘 알림만 보여줘요.</li>
-  <li><b>코스피 신호</b>: 이동평균선·주봉 RSI·VIX·만기 전 외국인 선물 4개. 매수 쪽 3개 이상이면 평소예요.</li></ul>
-  <h4>겹치는 신호</h4><ul><li><b>변동성(VIX)</b>은 팔기 신호·복합 전조·하루 급변·코스피 신호에 모두 들어 있어요. 그래서 켜진 개수를 그냥 더하면 같은 일을 여러 번 세게 돼요.</li><li>코스피 신호의 VIX는 방향이 반대예요. 공포가 클 때를 <b>사는 때</b>로 봐요.</li></ul>
+  <li><b>빅컷 · VIX · 달러</b>: 첫 금리 인하 뒤 한 번에 0.5%p 인하, VIX 25, 달러지수 3개월 +7% 중 하나 → 주식 20%. 인하 전에는 넘어도 세지 않아요.</li></ul>
+  <p><b>큰 하락을 미리 알리는 신호 6개</b>: S&P 10개월선, 변동성, 장단기 금리 역전, 실업률, 회사채 금리 차이, 6개월 금리 인하. 2개부터 알림이 오고 비중은 안 바뀌어요.</p>
+  <p><b>미국 선물 하루 급락</b>: 밤 12시와 3시쯤 확인해요. 텔레그램은 −1.5%부터, 여기서는 −2.5%부터 켜져요.</p>
+  <h4>🇰🇷 코스피</h4><p>이동평균선·주봉 RSI·VIX·만기 전 외국인 선물 4개가 사는 쪽인지 파는 쪽인지 봐요. 사는 쪽이 3개 이상이면 평소, 2개 이하면 주의예요. 하루 −3%부터는 급락으로 켜져요. VKOSPI·환율 급변은 있을 때만 아래에 적어요.</p>
+  <h4>겹치는 신호</h4><ul><li><b>변동성(VIX)</b>은 미국과 코스피 신호 여러 개에 들어 있어요. 그래서 켜진 개수를 그냥 더하면 같은 일을 여러 번 세게 돼요.</li><li>코스피 신호의 VIX는 방향이 반대예요. 공포가 클 때를 <b>사는 때</b>로 봐요.</li></ul>
   <h4>언제 바뀌나</h4><p>미국 신호는 화~토 아침과 일요일, 코스피 신호는 평일 16:40, 하루 급변은 장중 매시와 밤에 두 번 봐요. 바뀌면 텔레그램으로도 와요.</p>`;
 
 HELP.biz = `<h3>💼 유료 버전 사업 준비사항</h3>
