@@ -1504,6 +1504,8 @@ async function loadPlan() {
   let b30 = null; try { b30 = await readJson("bond30_state.json"); } catch (e) {}
   let lus = null; try { lus = await readJson("luis126_state.json"); } catch (e) {}
   const lusn = lus && lus.shadow ? (lus.shadow.rows || []).length : 0, lusnow = lus && lus.shadow && lus.shadow.now;
+  let bol = null; try { bol = await readJson("boll_shadow_state.json"); } catch (e) {}
+  const boln = bol && bol.shadow ? bol.shadow.n : 0, bolnow = bol && bol.shadow && bol.shadow.now;
   const ald = als ? (als.days || []).length : 0, ale = als ? (als.events || []).length : 0;
   const shn = als && als.shadow ? (als.shadow.rows || []).length : 0, shnow = als && als.shadow && als.shadow.now;
   const cwd = cws ? (cws.days || []).length : 0, cwe = cws ? (cws.events || []).filter(e => e.on).length : 0;
@@ -1539,6 +1541,7 @@ async function loadPlan() {
     {name: "복합 전조 신호 알림", sub: "6개 중 2개↑ 경보 · 켜지면 같이 보고 비중 결정 · 알림·기록만", start: "12/21", n: cwd, t: 0, end: "2027-12-01", note: `${cwd}일 기록 · 경보 ${cwe}번`},
     {name: "알람 3개↑ 코스피 그림자", sub: "매수 쪽 3개 이상이면 코스피 100%, 아니면 0% · 보유와 누적 수익 비교 · 비중 자동 변경 없음", start: "12/21", n: shn, t: 0, end: "2027-12-01", note: shnow ? `${shn}일 · 그림자 ${shnow.eq > 0 ? "+" : ""}${shnow.eq}% / 보유 ${shnow.hold > 0 ? "+" : ""}${shnow.hold}%` : "기록 시작 전"},
     {name: "1:2:6 매매법 그림자", sub: "매수 RSI 10·MACD 20·구름 하단 30·돌파 40 / 매도 RSI 10·MACD 40·구름 상단 30·하단 나머지 · 코스피 · 비중·점수 안 바꿈", start: "12/22", n: lusn, t: 0, end: "2027-12-01", note: lusnow ? `${lusn}일 · 그림자 ${lusnow.eq > 0 ? "+" : ""}${lusnow.eq}% / 보유 ${lusnow.hold > 0 ? "+" : ""}${lusnow.hold}% · 지금 비중 ${lus.w}%` : (lus ? `기록 시작 전 · 지금 비중 ${lus.w}%` : "기록 시작 전")},
+    {name: "볼린저 밴드 매도법 그림자", sub: "상승장에서 상단 근처까지 오른 뒤 중앙선 아래로 내려오면 전량 매도 · 밴드 하단에 닿거나 상단을 다시 넘으면 매수 · KODEX 200 · 실제 매매 안 바꿈", start: "12/28", n: boln, t: 0, end: "2027-12-01", note: bolnow ? `${boln}일 · 그림자 ${bolnow.eq > 0 ? "+" : ""}${bolnow.eq}% / 보유 ${bolnow.hold > 0 ? "+" : ""}${bolnow.hold}% · 지금 비중 ${bol.w}%` : (bol ? `기록 시작 전 · 지금 비중 ${bol.w}%` : "기록 시작 전")},
     {name: "코스피 알람 신호 4개", sub: "이동평균선·주봉 RSI·VIX·만기 외국인 선물 → 바뀌면 알림 · 비중은 같이 판정 · 알림·기록만", start: "12/21", n: ald, t: 0, end: "2027-12-01", note: `${ald}일 기록 · 알림 ${ale}번`},
     {name: "코스피 폭락 경고 2단계", sub: "🟡 누적선 꺾임 · 🔴 RSI·MACD 하락 다이버전스까지 겹침 → 뒤 20거래일 안 −10% 확인 · 비중 자동 변경 없음", start: "12/28", n: kcs ? kcs.live_days : 0, t: 0, end: "2027-12-01", note: kcs && kcs.live_days ? `${kcs.live_days}일 기록 · 🟡 ${kcl.filter(x => x.level === "y").length}번 · 🔴 ${kcl.filter(x => x.level === "r").length}번` : "기록 시작 전"},
     {name: "미국 30년 국채 봇", sub: "매달 말 비중 0·50·100% + 빅신호 3개월 vs TLT 계속 보유·현금 · 실제 비중 안 바꿈", start: "12/31", n: b30 ? b30.months : 0, t: 0, end: "2027-12-01", note: b30 && b30.months ? `${b30.months}개월 기록 · 지금 ${b30.official.w}%` + (b30.equity ? ` · 봇 ${b30.equity.rule > 0 ? "+" : ""}${b30.equity.rule}% / 보유 ${b30.equity.hold > 0 ? "+" : ""}${b30.equity.hold}%` : "") : "기록 시작 전"},
